@@ -62,13 +62,13 @@ const faceOn=(f,x,y,bg,man)=>{const q=faceH(f,x,y,man);return q?over(q.d,q.h,bg)
 const hair=(x,y)=>{const u=x+.07*sin(y*5+1)+.04*sin(y*11);return .58+.07*sin(u*38)+.05*sin(u*13+y*2)};
 /* ---------- звери ---------- */
 const beast=(f,R,feat,bg=.06)=>(x,y)=>{const d=f(x,y);if(d>.03)return bg;const h=.38+.55*pil(d,R)+(feat?feat(x,y,d):0);return over(d,h,bg)};
-const L=[];const A=(n,tag,f)=>L.push([n,tag,f]);
+const L=[];const A=(n,tag,f,D)=>L.push([n,tag,f,D]);
 const girl=(x,y,bg)=>{const d=fF(x,y),bun=hypot(x+.66,y-.62)-.2,cap=max(d,hairY(x)-.02-y);let v=bg;
   if(bun<.03)v=over(bun,.55+.32*pil(bun,.16)+.04*sin(atan2(y-.62,x+.66)*9+hypot(x+.66,y-.62)*20),v);
   const q=faceH(fF,x,y);if(q){let h=q.h;const hm=sm(.04,-.04,cap);h+=hm*(.06+.018*comb(x,y,-.62,.62));v=over(q.d,h,v)}return v};
-A('Профиль девушки на волнах','f',(x,y)=>girl(x,y,wav(x,y,9,.17,.26)));
+A('Профиль девушки на волнах','f',(x,y)=>girl(x,y,wav(x,y,9,.17,.26)),180);
 A('Лицо из волн','f',(x,y)=>{const X=x*1.08-.22,Y=y*1.02,d=fF(X,Y),bend=exp(-max(0,d)/.18),s=.5+.5*sin(y*18-2.4*bend*sm(.6,-.2,x));const q=faceH(fF,X,Y);const fig=q?q.h:0;return over(d,.12+.88*fig*(.86+.14*s),.12+.24*s)});
-A('Девушка с волосами','f',(x,y)=>{const X=x+.15,dF=fF(X,y),dH=fHr(X,y),bg=wav(x,y,7,.1,.2);let v=bg;if(dH<.02)v=over(dH,hair(X,y)+.12*pil(dH,.2),v);const q=faceH(fF,X,y);if(q){const hm=sm(.04,-.04,max(dF,hairY(X)-.02-y));v=over(q.d,q.h+hm*(.07+.018*comb(X,y,-.5,.3)),v)}return v});
+A('Девушка с волосами','f',(x,y)=>{const X=x+.15,dF=fF(X,y),dH=fHr(X,y),bg=wav(x,y,7,.1,.2);let v=bg;if(dH<.02)v=over(dH,hair(X,y)+.12*pil(dH,.2),v);const q=faceH(fF,X,y);if(q){const hm=sm(.04,-.04,max(dF,hairY(X)-.02-y));v=over(q.d,q.h+hm*(.07+.018*comb(X,y,-.5,.3)),v)}return v},180);
 A('Мужской профиль','f',(x,y)=>faceOn(fM,x,y,.14+.05*sin(y*12),1));
 A('Поцелуй: два профиля','f',(x,y)=>{const bg=wav(x,y,10,.08,.16);let v=girl((x+.4)*1.2,y*1.15,bg);const b=faceH(fM,(.4-x)*1.2,y*1.15,1);if(b)v=over(b.d,b.h,v);return v});
 const torso=(x,y)=>{const d=fT(x,y);if(d>.03)return null;const h=.36+.4*pil(d,.42)
@@ -79,12 +79,43 @@ const torso=(x,y)=>{const d=fT(x,y);if(d>.03)return null;const h=.36+.4*pil(d,.4
   -.035*(exp(-(((y+.42-1.1*(abs(x)-.32))/.03)**2))*sm(.45,.25,abs(x))*sm(.05,.2,abs(x)))
   +.04*(g(x,y,-.38,-.45,.12,.2)+g(x,y,.38,-.45,.12,.2));
   return {d,h}};
-A('Женский торс','f',(x,y)=>{const q=torso(x,y);return q?over(q.d,q.h,.08):.08});
+A('Женский торс','f',(x,y)=>{const q=torso(x,y);return q?over(q.d,q.h,.08):.08},200);
 A('Торс на волнах','f',(x,y)=>{const q=torso(x*1.25,y*1.05),bg=wav(x,y,8,.14,.22);return q?over(q.d,q.h,bg):bg});
 A('Три фигуры в рамках','f',(x,y)=>{const k=floor((x+1.5)),u=(x+1.5)-k-.5;const fr=max(abs(u)-.42,abs(y)-.9);if(fr>0)return 0;const rim=sm(-.05,-.03,fr);const q=torso(u*2.25,y*1.05),inn=q?over(q.d,q.h,.12):.12;return mix(inn,.72,rim)});
 const fHand=(x,y)=>{let d=cap(x,y,-.02,-1,-.02,-.2,.2,.22);d=smin(d,max(abs(x+.03)-.2,abs(y+.06)-.2)-.11,.1);
   for(const[a,b,c,e,r0,r1]of[[-.21,.14,-.27,.74,.072,.058],[-.06,.2,-.06,.86,.075,.06],[.09,.18,.13,.79,.072,.058],[.22,.11,.32,.56,.062,.05],[-.25,-.1,-.5,.18,.085,.068]])d=smin(d,cap(x,y,a,b,c,e,r0,r1),.04);return d};
 A('Рука в полосах','f',(x,y)=>{const d=fHand(x,y),bg=.16+.08*sin(y*24);if(d>.03)return bg;let h=.42+.48*pil(d,.13);for(const[a,b]of[[-.24,.48],[-.06,.56],[.11,.5],[.27,.36]])h-=.03*g(x,y,a,b,.06,.012);return over(d,h,bg)});
+
+/* ---------- лицо анфас и губы (по видео) ---------- */
+// рельеф лица анфас: центр лица в нуле, ширина ±.55, рот открыт на op (0..1)
+const LIPU=[[-1.12,-.02],[-.86,.12],[-.52,.27],[-.22,.34],[-.08,.28],[0,.26],[.08,.28],[.22,.34],[.52,.27],[.86,.12],[1.12,-.02],[.76,.03],[.45,.09],[.15,.12],[0,.11],[-.15,.12],[-.45,.09],[-.76,.03]];
+const LIPD=[[-1.12,-.02],[-.76,-.07],[-.45,-.17],[0,-.2],[.45,-.17],[.76,-.07],[1.12,-.02],[.9,-.2],[.6,-.42],[.25,-.53],[0,-.55],[-.25,-.53],[-.6,-.42],[-.9,-.2]];
+const MOUTH=[[-1.0,-.02],[-.76,.03],[-.45,.09],[-.15,.12],[0,.11],[.15,.12],[.45,.09],[.76,.03],[1.0,-.02],[.76,-.07],[.45,-.17],[0,-.2],[-.45,-.17],[-.76,-.07]];
+const fLU=sp(LIPU,10),fLD=sp(LIPD,10),fMo=sp(MOUTH,10);
+const smax=(a,b,k=.1)=>-smin(-a,-b,k);
+const faceF=(x,y,op=0)=>{const X=abs(x),wy=.57-.15*sm(-.15,-.75,y)+.02*g(0,y,0,.0,1,.15),e=1-(x/wy)**2-((y-.02)/.8)**2;if(e<=-.15)return {h:0,e};
+  let h=.55*pow(max(0,e),.65)
+   +.25*sm(.3,-.12,y)*sm(-.27,-.14,y)*exp(-((x/(.045+.07*sm(.12,-.2,y)))**2))   // нос
+   +.07*g(x,y,0,-.16,.06,.05)+.08*(g(x,y,-.07,-.19,.05,.035)+g(x,y,.07,-.19,.05,.035))-.08*(g(x,y,-.045,-.225,.02,.012)+g(x,y,.045,-.225,.02,.012))
+   -.16*g(X,y,.2,.17,.12,.08)+.08*g(X,y,.2,.165,.065,.035)                         // глазницы и глаза
+   +.03*exp(-(((y-.2-1.5*(X-.2)**2)/.012)**2))*sm(.32,.27,X)*sm(.08,.13,X)      // веки
+   +.07*g(X,y,.21,.3,.15,.035)                                                  // брови
+   +.08*g(X,y,.28,-.04,.15,.13)                                                 // скулы
+   -.025*g(x,y,0,-.3,.02,.04)                                                   // ложбинка над губой
+             // верхняя губа
+                                                // нижняя губа
+   +.06*g(x,y,0,-.63,.12,.08)                                                   // подбородок
+   ;
+  const k=.155,lx=x/k,ly=(y+.385)/k,lu=fLU(lx,ly),ld=fLD(lx,ly+op*.35),mo=fMo(lx,ly*(1-op*.4)+op*.12);h+=.022*g(x,y,0,-.38,.2,.1);if(op>0&&mo<0)h-=op*.3*pil(mo,.12);else if(op===0)h-=.02*exp(-((ly/.06)**2))*sm(1.05,.8,abs(lx));h+=.06*pil(lu,.2)*sm(.06,-.06,lu)+.07*pil(ld,.25)*sm(.06,-.06,ld);   // рот
+  return {h:h*sm(-.02,.15,e),e}};
+const hairFlow=(x,y,cx=0,cy=0,k=14)=>{const a=atan2(y-cy,x-cx),R=hypot(x-cx,y-cy);return .32+.14*sin(a*k+R*3+1.2*sin(R*4))+.12*sin(R*5-a*2)*sm(.4,1,R)};
+A('Лицо анфас','f',(x,y)=>{const q=faceF(x,y*1.05);return smax(.12,.08+.92*q.h*1.05,.08)},220);
+A('Лицо в волнах волос','f',(x,y)=>{const q=faceF(x*1.25,y*1.2+.05),bg=hairFlow(x,y,0,.1)*(1-.75*sm(-.3,.0,q.e));return smax(bg,.12+.88*q.h,.1)},220);
+A('Лицо, запрокинутое вверх','f',(x,y)=>{const c=cos(.42),s=sin(.42),u=(x*c+y*s)*1.25+.1,v=(-x*s+y*c)*1.2,bg0=hairFlow(x,y,-.25,.0,16),bg=bg0;const q=faceF(u,v,.7);return smax(bg*(1-.75*sm(-.3,0,q.e)),.12+.88*q.h,.1)},220);
+A('Большие губы','f',(x,y)=>{y-=.08;const u=fLU(x,y),d=fLD(x,y+.17),m=fMo(x,(y+.07)*.62);let v=.12+.14*exp(-((x/1.6)**2+((y+.1)/.8)**2));
+  if(m<.02){const teeth=sm(.0,-.06,y-.1+.0)*0;v=over(m,.0+.14*sm(.12,.06,y)*sm(.0,.05,y)*sm(.7,.45,abs(x)),v,.02)}
+  if(u<.02)v=over(u,.3+.62*pil(u,.17)+.04*g(x,y,0,.2,.1,.05)-.03*g(x,y,0,.3,.04,.05),v,.015);
+  if(d<.02)v=over(d,.32+.68*pil(d,.24)+.03*sin(x*22)*pil(d,.2)*.4,v,.015);return v},300);
 A('Кошка','a',beast(fC,.18,(x,y)=>.06*g(x,y,-.38,.46,.1,.08)-.04*g(x,y,-.38,.5,.03,.015)+.05*g(x,y,.25,-.6,.15,.25)-.04*exp(-(((x-.15)/.025)**2))*sm(-.95,-.6,y)*sm(-.4,-.6,y)));
 A('Слон','a',beast(fE,.24,(x,y)=>.1*g(x,y,-.48,.26,.16,.22)-.06*exp(-(((hypot((x+.48)/.16,(y-.26)/.22)-1)/.12)**2))-.04*g(x,y,-.73,.3,.025)+.05*exp(-(((y+.05-.6*(x+.75))/.025)**2))*sm(-.92,-.82,x)*sm(-.62,-.72,x)));
 A('Воющий волк','a',(x,y)=>{const d=fW(x,y),mo=hypot(x-.55,y-.55)-.24,bg=over(mo,.32+.18*pil(mo,.2),.06);if(d>.03)return bg;const h=.4+.5*pil(d,.17)+.05*g(x,y,-.36,.25,.08,.2)-.04*g(x,y,-.27,.68,.025);return over(d,h,bg)});
@@ -113,7 +144,7 @@ A('Капля-пламя','n',beast(fDr,.32,(x,y,d)=>.08*sin(x*18+y*6)*pil(d,.3)
 A('Сердце из волн','g',(x,y)=>{const X=x*1.1,Y=y*1.1+.15,q=(X*X+Y*Y-.5)**3-X*X*Y**3,a=sm(.004,-.004,q);return mix(.14+.08*sin(y*14),.58+.3*sin(y*14),a)});
 A('Спираль-раковина','g',(x,y)=>{const R=r(x,y)+.001,a=atan2(y,x);return .5+.45*sin(a+log(R)*6)*min(1,R*2)});
 A('Дюна со стены на пол','w',(x,y)=>{const t=(y+1)/2;return .1+.9*sm(-.2,.9,x*.6+t*.8-.3)*(.75+.25*sin(y*7+x*2))});
-const base=PAT.L.length;L.forEach(([n,tag,f],i)=>PAT.L.push({id:base+i,gr:'photo',n,tag,f}));
+const base=PAT.L.length;L.forEach(([n,tag,f,D],i)=>PAT.L.push({id:base+i,gr:'photo',n,tag,f,D}));
 PAT.GR.photo='По вашим фото';PAT.TG.a='Звери';
 PAT.SIL={FACE:cr(FACE,6),MAN:cr(MAN,6),TORSO,CAT:cr(CAT,6),ELE:cr(ELE,6),WOLF:cr(WOLF,6),HORSE:cr(HORSE,6),OWL,DOLPH:cr(DOLPH,6),BIRD:cr(BIRD,6),DROP:cr(DROP,6),DEER:cr(mirror(DEERH),6),HAND:cr([[-.25,-1],[-.22,-.4],[-.45,-.1],[-.62,.12],[-.55,.2],[-.32,.05],[-.3,.62],[-.22,.65],[-.16,.25],[-.12,.78],[-.03,.8],[0,.28],[.07,.82],[.16,.8],[.14,.25],[.24,.7],[.32,.66],[.28,.05],[.25,-.4],[.3,-1]],4)};PAT.poly=poly;
 })();

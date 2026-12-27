@@ -103,7 +103,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else if(d.p&&b.closest('#sub')){sheet+=+d.p;sub()}
   else if(d.g){gr=d.g;draw()}else if(d.y){tg=d.y;draw()}
   else if(d.ob){const i=+d.ob,T=OBJ.L[i];S.ob={...S.ob,t:i,W:T.W,H:T.H,L:T.L,pts:[],bulge:0};pk=-1;S.name='Модель «'+T.n+'»';$('pname').value=S.name;change();if(mode!=='ready'&&mode!=='explode')setMode('ready');panel.querySelectorAll('[data-ob]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
-  else if(d.pat){S.pat=+d.pat;S.src='lib';if(/^Панно «/.test(S.name)){S.name='Панно «'+PAT.L[S.pat].n+'»';$('pname').value=S.name}change();if(mode!=='ready'&&mode!=='explode')setMode('ready');panel.querySelectorAll('[data-pat]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  else if(d.pat){S.pat=+d.pat;S.src='lib';if(PAT.L[S.pat].D&&S.D<PAT.L[S.pat].D){S.D=PAT.L[S.pat].D;toast('Для этого узора глубина увеличена до '+S.D+' мм')}if(/^Панно «/.test(S.name)){S.name='Панно «'+PAT.L[S.pat].n+'»';$('pname').value=S.name}change();if(mode!=='ready'&&mode!=='explode')setMode('ready');panel.querySelectorAll('[data-pat]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
   else if(d.v){const[p,v]=d.v.split('|');put(p,p==='ob.rod'?+v:v);if(p==='type'){tab=v==='obj'?'obj':'pat';pk=-1;if(v==='obj'&&/^Панно/.test(S.name)){S.name='Модель «'+OBJ.L[S.ob.t].n+'»';$('pname').value=S.name}else if(v!=='obj'&&/^Модель/.test(S.name)){S.name='Панно «'+PAT.L[S.pat].n+'»';$('pname').value=S.name}}const y=panel.scrollTop;change();draw();panel.scrollTop=y}
   else if(d.sh){[S.v.big.sw,S.v.big.sh]=d.sh.split(',').map(Number);const y=panel.scrollTop;change();draw();panel.scrollTop=y}
   else if(d.a)AC[d.a](b);
