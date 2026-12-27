@@ -1,3 +1,11 @@
+// ---- своя проверка новой версии: при открытии, при возврате на экран и раз в 5 минут
+const APPV=4;var APPN='27.12, №4';
+(()=>{let last=0,off=0;const go=async()=>{try{const sw=navigator.serviceWorker,r=sw&&await sw.getRegistration();if(r){const w0=r.active;await r.update();const w=r.installing||r.waiting;if(w)await Promise.race([new Promise(k=>w.addEventListener('statechange',()=>{if(w.state==='activated')k()})),new Promise(k=>setTimeout(k,25000))])}}catch(e){}try{location.reload()}catch(e){}};
+  async function chk(f){const n=Date.now();if(!f&&n-last<60000)return;last=n;try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const q=await r.json();if(!(q.v>APPV)||q.v<=off||document.getElementById('newv'))return;
+    const d=document.createElement('div');d.id='newv';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:9999;max-width:520px;margin:auto;background:#232426;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #0006';
+    const t=document.createElement('span');t.style.flex='1 1 180px';t.textContent='Вышла новая версия программы. Проект сохранён.';const b=document.createElement('button');b.className='btn p';b.textContent='Обновить';b.onclick=()=>{b.disabled=true;b.textContent='Обновляю…';go()};const x=document.createElement('button');x.className='btn';x.style.cssText='background:none;color:#fff;border-color:#777';x.textContent='Позже';x.onclick=()=>{off=q.v;d.remove()};d.append(t,b,x);document.body.append(d)}catch(e){}}
+  document.addEventListener('click',e=>{const u=e.target.closest('[data-upd]');if(u){u.disabled=true;u.textContent='Обновляю…';go()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',()=>chk());addEventListener('focus',()=>chk());setInterval(()=>{if(!document.hidden)chk()},300000);setTimeout(()=>chk(1),2500)})();
 // Интерфейс
 const $=i=>document.getElementById(i);
 const LSK='mebelkit-pro',store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -308,11 +316,3 @@ $('edB').checked=edOn;$('edB').addEventListener('change',e=>{edOn=e.target.check
  last=JSON.stringify(S);try{V3.init($('cv'),{pick,frame:plus})}catch(e){$('info').textContent='3D не запустился в этом браузере: '+e.message}
  calcAll();panel();V3.view(curV);cloudInit();if(document.fonts)document.fonts.ready.then(()=>V3.poke())}
 
-// ---- своя проверка новой версии: при открытии, при возврате на экран и раз в 5 минут
-const APPV=3;var APPN='27.12, №3';
-(()=>{let last=0,off=0;const go=async()=>{try{const sw=navigator.serviceWorker,r=sw&&await sw.getRegistration();if(r){const w0=r.active;await r.update();const w=r.installing||r.waiting;if(w)await Promise.race([new Promise(k=>w.addEventListener('statechange',()=>{if(w.state==='activated')k()})),new Promise(k=>setTimeout(k,25000))])}}catch(e){}try{location.reload()}catch(e){}};
-  async function chk(f){const n=Date.now();if(!f&&n-last<60000)return;last=n;try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const q=await r.json();if(!(q.v>APPV)||q.v<=off||document.getElementById('newv'))return;
-    const d=document.createElement('div');d.id='newv';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:9999;max-width:520px;margin:auto;background:#232426;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #0006';
-    const t=document.createElement('span');t.style.flex='1 1 180px';t.textContent='Вышла новая версия программы. Проект сохранён.';const b=document.createElement('button');b.className='btn p';b.textContent='Обновить';b.onclick=()=>{b.disabled=true;b.textContent='Обновляю…';go()};const x=document.createElement('button');x.className='btn';x.style.cssText='background:none;color:#fff;border-color:#777';x.textContent='Позже';x.onclick=()=>{off=q.v;d.remove()};d.append(t,b,x);document.body.append(d)}catch(e){}}
-  document.addEventListener('click',e=>{const u=e.target.closest('[data-upd]');if(u){u.disabled=true;u.textContent='Обновляю…';go()}});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',()=>chk());addEventListener('focus',()=>chk());setInterval(()=>{if(!document.hidden)chk()},300000);setTimeout(()=>chk(1),2500)})();
