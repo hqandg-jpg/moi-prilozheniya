@@ -1,5 +1,5 @@
 // Офлайн-работа: после первого открытия приложение хранится на устройстве.
-const CACHE = "kupol@09ffe6c6b8";
+const CACHE = "kupol@dde485c069";
 const FILES = ["./", "app.js", "apple-touch-icon.png", "calc.js", "core.js", "files.js", "furn.js", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pdf.js", "vendor/assets.js", "vendor/bambu-a1.js", "vendor/libs.js", "view.js"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => null)))).then(() => self.skipWaiting()));

@@ -47,8 +47,8 @@ function field(S,d,as,bs){ // матрица высот [ребро][точка]
   if(sm>db*.6){const R=Math.round(sm/db);for(let p=0;p<2;p++)for(let i=0;i<n;i++){const a=Z[i],o=new Float32Array(K);let s=0;const g=k=>a[k<0?0:k>=K?K-1:k];for(let k=-R;k<=R;k++)s+=g(k);for(let k=0;k<K;k++){o[k]=s/(2*R+1);s+=g(k+R+1)-g(k-R)}Z[i]=o}}
   if(sm>da*.6){const R=Math.round(sm/da);for(let p=0;p<2;p++)for(let k=0;k<K;k++){const a=Z.map(z=>z[k]);for(let i=0;i<n;i++){let s=0;for(let j=-R;j<=R;j++)s+=a[Math.max(0,Math.min(n-1,i+j))];Z[i][k]=s/(2*R+1)}}}
   for(const z of Z)for(const v of z){if(v<l2)l2=v;if(v>h2)h2=v}
-  const q2=h2-l2||1,pw=Math.pow(2,-S.mod.con/50),ed=S.mod.edge/100*.35;
-  for(let i=0;i<n;i++){const [e0,e1]=ed?extent(S,d,as[i]):[0,1];for(let k=0;k<K;k++){let v=Math.pow(cl01((Z[i][k]-l2)/q2),pw);if(S.mod.inv)v=1-v;if(ed){const w=ed*Math.min(d.A,d.B),m=Math.min(as[i]-as[0],as[n-1]-as[i],bs[k]-e0,e1-bs[k])/w;v*=cl01(m)*(2-cl01(m))}Z[i][k]=v}}
+  const PT=(S.pts||[]).map(p=>({x:p.x,y:p.y,a:p.a/100,r2:(p.r/100*2)**2})),hu2=Math.min(d.A,d.B)/2,q2=h2-l2||1,pw=Math.pow(2,-S.mod.con/50),ed=S.mod.edge/100*.35;
+  for(let i=0;i<n;i++){const [e0,e1]=ed?extent(S,d,as[i]):[0,1];for(let k=0;k<K;k++){let v=Math.pow(cl01((Z[i][k]-l2)/q2),pw);if(S.mod.inv)v=1-v;if(PT.length){const X=(d.hz?bs[k]/d.B:as[i]/d.A),Y=(d.hz?1-as[i]/d.A:bs[k]/d.B);for(const p of PT){const dx=(X-p.x)*(d.hz?d.B:d.A)/hu2,dy=(Y-p.y)*(d.hz?d.A:d.B)/hu2;v+=p.a*Math.exp(-(dx*dx+dy*dy)/p.r2)}v=cl01(v)}if(ed){const w=ed*Math.min(d.A,d.B),m=Math.min(as[i]-as[0],as[n-1]-as[i],bs[k]-e0,e1-bs[k])/w;v*=cl01(m)*(2-cl01(m))}Z[i][k]=v}}
   return Z}
 /* ---------- выборки под фрезу ---------- */
 const circ=(x,y,r)=>{const p=[];for(let i=0;i<20;i++)p.push([x+r*Math.cos(i*Math.PI/10),y+r*Math.sin(i*Math.PI/10)]);return p};
@@ -56,7 +56,7 @@ const circ=(x,y,r)=>{const p=[];for(let i=0;i<20;i++)p.push([x+r*Math.cos(i*Math
 function bones(cs,d,ax){if(d.dog==='none'||!d.d)return[];const r=d.d/2+.05;return cs.map(([u,v,a,b])=>d.dog==='diag'?circ(u+a*r*.7071,v+b*r*.7071,r):(d.dog==='side')===(ax==='u')?circ(u+a*r,v,r):circ(u,v+b*r,r))}
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
 /* ---------- сборка модели ---------- */
-function build(S,k,fast){const d=dims(S,k),warn=[],{t,tb,A,B,cl}=d;let n=Math.max(3,Math.floor((A+d.gap)/(t+d.gap)));n=Math.min(n,260);const pitch=(A-t)/(n-1),gap=pitch-t;
+function build(S,k,fast){if(S.type==='obj')return OBJ.build(S,k,fast);const d=dims(S,k),warn=[],{t,tb,A,B,cl}=d;let n=Math.max(3,Math.floor((A+d.gap)/(t+d.gap)));n=Math.min(n,260);const pitch=(A-t)/(n-1),gap=pitch-t;
   let as=Array.from({length:n},(_,i)=>i*pitch+t/2);
   // где идут опорные пояса
   const sh=S.shape,fr=sh==='round'||sh==='hex'?[.4,.6]:sh==='arch'?[.18,.52]:B>1400*Math.max(.3,d.q)&&d.q>.6?(sh==='rect'?[.12,.5,.88]:[.21,.5,.79]):sh==='rect'?[.2,.8]:[.24,.76],half=S.mount==='lock'||S.mount==='panel'?d.hb*.55+d.f:d.hb*.6+d.f,bands=fr.map(q=>q*B);

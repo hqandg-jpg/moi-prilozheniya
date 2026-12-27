@@ -1,5 +1,5 @@
 // Офлайн-работа: после первого открытия приложение хранится на устройстве.
-const CACHE = "karta@e936b3f727";
+const CACHE = "karta@a1c4b6bb82";
 const FILES = ["./", "adm/A.json", "adm/B.json", "adm/C.json", "adm/D.json", "adm/E.json", "adm/F.json", "adm/G.json", "adm/H.json", "adm/I.json", "adm/J.json", "adm/K.json", "adm/L.json", "adm/M.json", "adm/N.json", "adm/O.json", "adm/P.json", "adm/Q.json", "adm/R.json", "adm/S.json", "adm/T.json", "adm/U.json", "adm/V.json", "adm/W.json", "adm/Y.json", "adm/Z.json", "app.js", "apple-touch-icon.png", "core.js", "engine.js", "export.js", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pdffont.js", "vendor/clipper.js", "vendor/jspdf.umd.min.js", "vendor/three.min.js", "view.js", "worker.js", "world.json"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => null)))).then(() => self.skipWaiting()));
