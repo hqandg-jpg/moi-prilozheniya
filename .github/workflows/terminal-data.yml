@@ -17,5 +17,5 @@ jobs:
           mkdir out && cd out && git init -q -b terminal-data
           (git fetch -q --depth 1 "https://github.com/$GITHUB_REPOSITORY" terminal-data && git show FETCH_HEAD:raw.json > raw.json) || rm -f raw.json
           cd .. && python3 .github/terminal-data.py out/raw.json
-          cd out && git add raw.json && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Данные для терминала"
+          cd out && git add raw.json status.txt && git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Данные для терминала"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" terminal-data
