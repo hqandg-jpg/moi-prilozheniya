@@ -10,7 +10,7 @@ const JN={conf:'Конфирмат',confd:'Конфирмат + шкант',mini
 const _A=['x','y','z'],_S=['sx','sy','sz'];
 const thickAx=p=>{const s=[p.sx,p.sy,p.sz];let b=0;for(let i=1;i<3;i++)if(Math.abs(s[i]-p.T)<Math.abs(s[b]-p.T)-.05||(s[i]<s[b]&&Math.abs(s[i]-p.T)<.06))b=i;return b};
 function inPoly(pts,x,z,m){const t=(x,z)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};return t(x-m,z-m)&&t(x+m,z-m)&&t(x-m,z+m)&&t(x+m,z+m)}
-function handlePos(p,up,y0,G){const t=G.handle,d=p.door,D=G.dr;if(p.tip||(t!=='bar'&&t!=='knob')||!d||d.down&&!d.last)return null;const kn=t==='knob';
+function handlePos(p,up,y0,G){const t=p.hty||'none',d=p.door,D=G.dr;if(p.tip||(t!=='bar'&&t!=='knob')||!d||d.down&&!d.last)return null;const kn=t==='knob';
   if(d.pull||d.lift||d.down){const cc=kn?0:[320,256,224,192,160,128,96,64,32].find(v=>v<=D.ccD&&v<=p.sx-60)||32,y=d.lift?D.hTop:p.sy-(p.sy<160?Math.min(D.hTop,p.sy/2):D.hTop),x=p.sx/2;return kn?[[x,y]]:[[x-cc/2,y],[x+cc/2,y]]}
   const W=d.hz!==undefined?p.sz:p.sx,cc=kn?0:Math.min(D.cc,p.sy-80),x=(d.hz!==undefined||d.hx)?D.hX:W-D.hX,yy=y0+p.y;
   const y=up||yy>1500?D.hY:yy+p.sy<1100?p.sy-D.hY-cc:Math.min(Math.max(D.hY,1050-yy),p.sy-D.hY-cc);return kn?[[x,y]]:[[x,y],[x,y+cc]]}
@@ -48,18 +48,17 @@ function drill(m,G,c){
     [[r.x0,1],[r.x1,-1]].forEach(([x,s])=>{const q=panels.find(p=>thickAx(p)===0&&Math.abs((s>0?hi(p,0):lo(p,0))-x)<.6);if(!q)return;xs.filter(v=>v<r.NL-5).forEach(v=>add(q,0,s,[x,r.row,r.z-v],5,12,'направляющая',{chk:!R.ok}))});
     if(D.fr&&R.fx&&!r.inner){const f=P.find(p=>p.key==='front'+r.k);if(f)[r.x0+R.fx,r.x1-R.fx].forEach(x=>[0,32].forEach(dy=>add(f,2,-1,[x,r.row+R.fy+dy,f.z],10,12,'крепление фронта ящика',{chk:!R.ok})))}});
   // --- петли
-  const hk=hingeKey(m,G),pat=HPAT(hk),hchk=!(hk==='b110'||hk==='b107');
+  
   P.filter(p=>p.door&&!p.door.nh&&(p.door.hx!==undefined||p.door.hz!==undefined)&&!p.glass).forEach(p=>{
-    const d=p.door,i=d.hz!==undefined?2:0,j=2-i,W=sz(p,i),far=i===2?d.hz>0:d.hx>0,n=hingeN(p.sy,W,p.T).n,back=i===0?-1:(m.side==='R'?1:-1);
+    const d=p.door,i=d.hz!==undefined?2:0,j=2-i,W=sz(p,i),far=i===2?d.hz>0:d.hx>0,hk=p.fam||hingeKey(m,G),pat=HPAT(hk),hchk=!(hk==='b110'||hk==='b107'),n=p.hn||hingeN(p.sy,W,p.T).n,back=i===0?-1:(m.side==='R'?1:-1);
     const edge=far?hi(p,i):lo(p,i);let q=null;
-    if(p.ry===undefined)q=panels.filter(b=>thickAx(b)===i&&lo(b,1)<=p.y+60&&hi(b,1)>=p.y+p.sy-60).map(b=>({b,fa:far?edge-lo(b,i):hi(b,i)-edge})).filter(z=>z.fa>1&&z.fa<=z.b.T+3).sort((a,b)=>b.fa-a.fa)[0];
-    let TB=5,cr=false;if(q){cr=q.fa<9.5;TB=r1(q.fa-(cr?1.5:11));if(TB<3||TB>7){c.warn.push(`${p.name}: накладка ${r1(q.fa)} мм, нужна другая площадка петли`);TB=Math.max(3,Math.min(7,TB))}}
-    if(cr){const nm=HINGES[hk],h=c.hw.find(h=>h.n===nm);if(h){h.q-=n;if(h.q<=0)c.hw.splice(c.hw.indexOf(h),1);const n2=nm+', полунакладная';const e=c.hw.find(h=>h.n===n2);if(e)e.q+=n;else c.hw.push({n:n2,q:n,note:''})}}
+    if(p.ry===undefined)q=panels.filter(b=>thickAx(b)===i&&lo(b,1)<=p.y+60&&hi(b,1)>=p.y+p.sy-60).map(b=>({b,fa:far?edge-lo(b,i):hi(b,i)-edge})).filter(z=>z.fa>(p.inset?-4:1)&&z.fa<=z.b.T+3).sort((a,b)=>b.fa-a.fa)[0];
+    let TB=5,cr=false;if(q){cr=q.fa<10&&!p.inset;TB=p.inset?4.5:r1(q.fa-(cr?1.5:11));if(TB<3||TB>7){c.warn.push(`${p.name}: накладка ${r1(q.fa)} мм, нужна другая площадка петли`);TB=Math.max(3,Math.min(7,TB))}}
     const obs=P.filter(b=>b.grp==='body'&&b.mat==='c'&&thickAx(b)===1&&/^(sh|fsh|ish)/.test(b.key)).map(b=>[b.y-6,b.y+b.sy]).concat((c.run||[]).map(r=>[r.row-3,r.row+3]));
     const e0=Math.min(+D.hEnd,p.sy*.22);for(let k=0;k<n;k++){let y=p.y+e0+(p.sy-2*e0)*k/(n-1);const dir=k<n/2?1:-1;for(let t=0;t<8;t++){const o=obs.find(o=>y+22>o[0]&&y-22<o[1]);if(!o)break;y=dir>0?o[1]+23:o[0]-23}
       y=r1(y);const cu=far?edge-TB-17.5:edge+TB+17.5,sg=far?-1:1,bf=back<0?lo(p,j):hi(p,j);
       add(p,j,back,W3(i,cu,1,y,j,bf),35,13,'чашка петли',{chk:hchk});[-1,1].forEach(v=>add(p,j,back,W3(i,cu+sg*pat[1],1,y+v*pat[0]/2,j,bf),D.hfix==='d8'?8:3,D.hfix==='d8'?13:3,'крепление петли',{chk:hchk}));
-      if(q){const s=far?-1:1,x=s>0?hi(q.b,i):lo(q.b,i),fz=back<0?hi(q.b,j):lo(q.b,j);[-16,16].forEach(v=>add(q.b,i,s,W3(i,x,1,y+v,j,fz+back*D.plate),5,13,'площадка петли',{chk:hchk}))}}});
+      if(q){const s=far?-1:1,x=s>0?hi(q.b,i):lo(q.b,i),fz=back<0?hi(q.b,j):lo(q.b,j);[-16,16].forEach(v=>add(q.b,i,s,W3(i,x,1,y+v,j,fz+back*(D.plate+(p.inset?p.T:0))),5,13,'площадка петли',{chk:hchk}))}}});
   // --- ручки, ножки
   if(D.handles)P.forEach(p=>{const h=handlePos(p,up,c.d.y0,G);if(!h)return;const i=p.door.hz!==undefined?2:0,j=2-i;h.forEach(v=>add(p,j,1,W3(i,lo(p,i)+v[0],1,p.y+v[1],j,hi(p,j)),5,p.T,'ручка',{thr:1}))});
   const bt=P.find(p=>p.key==='bottom');if(D.legs&&bt)c.vis.filter(v=>v.k==='leg').forEach(v=>add(bt,1,-1,[v.x+39,bt.y,v.z+39],3,3,'центр ножки'));
@@ -68,7 +67,7 @@ function drill(m,G,c){
   P.forEach(p=>{const t=thickAx(p),H=p.holes;for(let i=0;i<H.length;i++)for(let j=H.length-1;j>i;j--){const a=H[i],b=H[j];if(a.ax!==t||b.ax!==t)continue;const ds=Math.hypot(...[0,1,2].filter(q=>q!==t).map(q=>a.o[q]-b.o[q]));
       if(ds<.7&&a.d===b.d&&(a.s===b.s||a.thr||b.thr||a.dep+b.dep>p.T-2)){if(a.s!==b.s&&!a.thr){a.thr=1;a.dep=p.T}if(a.k!==b.k&&!a.k.includes(b.k))a.k+=' / '+b.k;a.chk=a.chk||b.chk;H.splice(j,1);continue}
       if((a.s===b.s||a.thr||b.thr||a.dep+b.dep>p.T-1)&&ds<(a.d+b.d)/2+1.5&&!(/петли/.test(a.k)&&/петли/.test(b.k))&&!/центр/.test(a.k+b.k)){const w=`${p.name}: отверстия «${a.k}» и «${b.k}» слишком близко, сдвиньте полку или ящик`;if(!c.warn.includes(w))c.warn.push(w)}}})}
-const _calc0=calc;calc=function(m,G){const c=_calc0(m,G);if(m.kind==='cab'&&!m.dw)mount(m,G,c);if(m.kind!=='gap'&&G.dr)drill(m,G,c);return c};
+const _calc0=calc;calc=function(m,G){const c=_calc0(m,G);if(m.kind==='cab')post(m,G,c);if(m.kind==='cab'&&!m.dw)mount(m,G,c);if(m.kind!=='gap'&&G.dr)drill(m,G,c);return c};
 
 // ---- вид детали для присадки: какая пласть, где верх и перед
 function drillView(p){const T=thickAx(p),R=[0,1,2].filter(i=>i!==T),sz=[p.sx,p.sy,p.sz];let L=R[0],B=R[1];if(Math.abs(sz[L]-p.L)>.2||(Math.abs(sz[B]-p.L)<.2&&B===1))[L,B]=[B,L];

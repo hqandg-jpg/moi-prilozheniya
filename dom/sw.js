@@ -1,8 +1,8 @@
 // Офлайн-работа: после первого открытия приложение хранится на устройстве.
-const CACHE = "dom@2d36936789";
-const FILES = ["./", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "index.html", "js/app.js", "js/calc.js", "js/cat.js", "js/model.js", "js/plan.js", "js/view3d.js", "manifest.webmanifest", "../lib/three/three.min.js"];
+const CACHE = "dom@cc5b72487d";
+const FILES = ["./", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "index.html", "js/ai.js", "js/app.js", "js/calc.js", "js/cat.js", "js/conv.js", "js/furn.js", "js/model.js", "js/plan.js", "js/style.js", "js/view3d.js", "js/walls.js", "manifest.webmanifest", "../lib/pdfjs/pdf.min.js", "../lib/pdfjs/pdf.worker.min.js", "../lib/three/three.min.js"];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => null)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => null)))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   const pre = CACHE.split('@')[0] + '@';

@@ -19,7 +19,7 @@ function defaults(){return{
  grainF:'v',rot:true,kerf:4,trim:10,minRest:100,
  ledUnder:true,ledUnderP:20,custom:[],sysOv:{},
  hgrUp:'c806',hgrLow:'c807',cam:{},camCut:true,tip:'',tipM:'bore',tipY:100,
- legF:90,legB:60,legS:50,dr:typeof DR0==='undefined'?null:JSON.parse(JSON.stringify(DR0))}}
+ hsLow:'side',hsUp:'side',hsTall:'side',hdOv:{},slOv:{},legF:90,legB:60,legS:50,dr:typeof DR0==='undefined'?null:JSON.parse(JSON.stringify(DR0))}}
 // Ножки Häfele AXILO 78: монтажная высота, регулировка от/до, артикул
 const AXILO=[[60,53,80,'637.76.351'],[80,70,100,'637.76.352'],[100,90,120,'637.76.353'],[125,115,145,'637.76.354'],[150,140,170,'637.76.355'],[200,190,220,'637.76.357']];
 const axilo=h=>AXILO.filter(a=>h>=a[1]&&h<=a[2]).sort((a,b)=>Math.abs(a[0]-h)-Math.abs(b[0]-h))[0];
@@ -55,6 +55,7 @@ const CAT=[
  {g:'Пеналы',id:'tfi',n:'Пенал под встроенный холодильник',m:{lvl:'tall',W:600,topMode:'full',back:false,fr:{w:560,h:1780,d:550,split:717},link:true,cols:[col([row('fridge',{h:1780}),row('door2',{sh:0})])]}},
  {g:'Пеналы',id:'tff',n:'Под отдельный холодильник',m:{lvl:'tall',W:640,topMode:'full',back:false,free:true,fr:{w:595,h:1850,d:650,air:10,up:50},link:true,cols:[col([row('niche'),row('door2',{sh:0})])]}},
  {g:'Пеналы',id:'tov',n:'Пенал: духовка и микроволновка',m:{lvl:'tall',W:600,topMode:'full',back:true,ov:{on:true,w:560,h:595},mw:{on:true,w:560,h:380},link:true,cols:[col([row('drawer',{h:283}),row('drawer',{h:283}),row('oven',{h:595}),row('micro',{h:380}),row('doorL',{sh:1})])]}},
+ {g:'Спальня и ванная',id:'wcl',n:'Угловой гардеробный Г-образный',m:{lvl:'tall',W:900,WB:900,H:2400,D:600,minus:0,corner:'L',asm:'up',topMode:'full',cols:[col([row('open',{sh:4})])]}},
  {g:'Спальня и ванная',id:'war',n:'Шкаф для одежды',m:{lvl:'tall',W:1000,topMode:'full',asm:'up',cols:[col([row('door2',{sh:1,shY:[1250],rod:true,inn:2,innH:200})])]}},
  {g:'Спальня и ванная',id:'war2',n:'Шкаф с полками',m:{lvl:'tall',W:500,topMode:'full',asm:'up',cols:[col([row('doorL',{sh:5})])]}},
  {g:'Спальня и ванная',id:'night',n:'Прикроватная тумба',m:{lvl:'low',W:450,H:450,D:420,minus:0,legs:40,topMode:'full',free2:true,plinth:false,cols:[col([row('drawer'),row('drawer')])]}},
@@ -118,9 +119,11 @@ function mdims(m,G){
   const legs=nn(m.legs,h.legs);
   const H=nn(m.H,m.lvl==='up'?h.upH:m.lvl==='tall'?h.tallH+h.legs-legs:h.lowH);
   const bk=m.back!==false;
-  const dc=Math.round(D-minus-(G.fInc?ft:0)-(G.bInc&&bk?bt:0));
+  let fIn=G.fInc,sl=0,ends=[true,true],fF=ft;
+  if(m.wr){const x=WCTX.get(m)||{};D=nn(m.D,600);sl=x.sl?+x.sl.dep||100:0;ends=[x.first!==false,x.last!==false];if(x.sl||!(x.fr===undefined?wrFr(m):x.fr)){fIn=false;fF=0}}
+  const dc=Math.round(D-nn(m.minus,m.wr?0:minus)-(fIn?ft:0)-(G.bInc&&bk?bt:0));
   const g=m.gap||{};
-  return{W,H,D,minus,t,ft,bt,dt:G.dt,dc,legs,bk,f0:bt+dc,front:bt+dc+ft,
+  return{sl,ends,W,H,D,minus,t,ft,bt,dt:G.dt,dc,legs,bk,f0:bt+dc,front:bt+dc+fF,
     y0:m.lvl==='up'?h.upY+h.upH-H:legs,gS:nn(g.S,G.gapS)/2,gT:nn(g.T,G.gapT),gB:nn(g.B,G.gapB),gM:nn(g.M,G.gapM)}}
 
 function matOf(m,G,k){const o=m.own||{};
@@ -196,6 +199,7 @@ function calc(m,G){
      if((G.handle==='bar'||G.handle==='knob')&&!tipOf(m,G))HW('Ручка',dg?1:2)}
     common();if(m.side==='R')mirror();return{parts,hw,warn,vis,d,zones,run}}
 
+  if(m.wr)return calcW({m,G,d,P,V,HW,drawer,common,parts,hw,warn,vis,zones,run,zb});
   // ---- обычный прямоугольный корпус (и прямой угловой) ----
   const blind=m.corner==='blind',pk=nn(m.cp,G.cornerP),fx0=blind?f0+ft+pk+d.gM:d.gS;
   const cols=m.cols,n=cols.length,inn=W-2*t-(n-1)*t;
@@ -282,12 +286,12 @@ function calc(m,G){
     if(r.shY&&r.shY.length){let y=a;const o=[];for(let i=0;i<n;i++){const c=r.shY[i];if(c===null||c===undefined||c===''){const left=n-i;const free=(b-y-left*t)/(left+1);y=y+free}else y=y+(+c);o.push(r1(y));y+=t}
       if(y>b)warn.push('Полки не помещаются по высоте');return o}
     const g=(b-a-n*t)/(n+1);return Array.from({length:n},(_,i)=>r1(a+g*(i+1)+t*i))}
-  function drawer(k,nm,x0,x1,yb,fh,inner,r,grp){
-    const id=r.sys||m.sys||G.sys,S=sysOf(G,id),LW=r1(x1-x0),dep=dc-3-(planked?t:0)-(inner?ft+15:0);
+  function drawer(k,nm,x0,x1,yb,fh,inner,r,grp,o){
+    const id=r.sys||m.sys||G.sys,S=sysOf(G,id),LW=r1(x1-x0),dep=o?o.dep:dc-3-(planked?t:0)-(inner?ft+15:0);
     let NL=r.nl?+r.nl:Math.max(0,...S.nl.filter(v=>v<=dep));
     if(!NL){warn.push('Глубины корпуса не хватает для направляющих '+S.n);return}
     if(NL>dep)warn.push(`Направляющая ${NL} мм длиннее внутренней глубины ${dep} мм`);
-    const fz=inner?f0-ft-12:f0,z0=fz-NL,by=yb+(inner?14:22),nt=`${S.n}, NL ${NL}`;
+    const fz=o?o.fz:inner?f0-ft-12:f0,z0=fz-NL,by=yb+(inner?14:22),nt=`${S.n}, NL ${NL}`;
     if(inner)P('if'+k,'Фронт ящика '+nm,'c','B',x0+4,yb+2,fz,LW-8,Math.min(fh,+r.innF||140),t,{e:fe,grp});
     const fhh=inner?Math.min(fh,+r.innF||140):fh;
     if(S.ty==='metal'){
@@ -311,7 +315,7 @@ function calc(m,G){
       P('df'+k,`Передняя стенка ящика ${nm}`,'d','B',x+dt,fy,fz-dt,iw,h2,dt,{grp,e:[1,0,0,0]});P('dr'+k,`Задняя стенка ящика ${nm}`,'d','B',x+dt,fy,zz,iw,h2,dt,{grp,e:[1,0,0,0]});
       HW(`${S.n}, NL ${NL}`,1,'пара направляющих');run.push({k,id,x0,x1,y:yb,NL,z:fz,inner,box:y,mid:y+Hs/2})}
     if(m.ledD){V(x0+15,by+60,fz-14,LW-30,6,8,'led',{grp});HW('LED-лента в ящиках',r1((LW-30)/1000),'м')}
-    if(!inner&&G.handle==='none')HW('Механизм открывания нажатием (TIP-ON / push)',1);
+    if(!inner&&hdId(m,G,{key:'front'+k})==='none')HW('Механизм открывания нажатием (TIP-ON / push)',1);
   }
   function common(){
     if(m.lvl==='up')HW('Навес регулируемый',m.corner==='L'||m.corner==='diag'?3:n2(W));
@@ -342,7 +346,7 @@ function calc(m,G){
 // ---------- расстановка ----------
 function wallsOf(S){const G=S.G,o=[{w:'A',L:G.LA}];if(G.shape==='U'||(G.shape==='L'&&G.corner==='L'))o.unshift({w:'B',L:G.LB});if(G.shape==='U'||(G.shape==='L'&&G.corner==='R'))o.push({w:'C',L:G.LC});return o}
 function layout(S){
-  plNb(S);const G=S.G,h=heights(G),W=wallsOf(S),has=w=>W.some(x=>x.w===w),cL=has('B'),cR=has('C');
+  plNb(S);const RUNS=wrCtx(S);const G=S.G,h=heights(G),W=wallsOf(S),has=w=>W.some(x=>x.w===w),cL=has('B'),cR=has('C');
   const res={},over=[],pl=[];const F=G.fillT;
   const first=W[0].w,last=W[W.length-1].w;
   const doWall=(wl,resv)=>{
@@ -390,14 +394,14 @@ function layout(S){
     const chk=arr=>arr.forEach(o=>{const m=o.m,d=mdims(m,G);if(m.kind==='gap')return;
       const other=mdims({lvl:lv==='up'?'up':'low',W:1,cols:[]},G).front;
       if(m.corner&&(m.corner!=='blind')&&m.side===side&&((m.lvl==='up')===(lv==='up')))v=Math.max(v,m.WB||m.W);
-      else{const hit=side==='L'?o.X<other+G.cornerP:o.X+o.wd>LA-other-G.cornerP;if(hit)v=Math.max(v,d.front+nn(m.cp,G.cornerP))}});
+      else if(m.corner&&m.corner!=='blind'&&m.side===side&&isT(m,G))v=Math.max(v,m.WB||m.W);else{const hit=side==='L'?o.X<other+G.cornerP:o.X+o.wd>LA-other-G.cornerP;if(hit)v=Math.max(v,d.front+nn(m.cp,G.cornerP))}});
     chk(A[lv].filter(o=>lv==='low'||1));if(lv==='up')chk(A.low.filter(o=>isT(o.m,G)));return v};
   if(cL)doWall(W.find(x=>x.w==='B'),{low:reserve('L','low'),up:reserve('L','up')});
   if(cR)doWall(W.find(x=>x.w==='C'),{low:reserve('R','low'),up:reserve('R','up')});
   res.resv={L:{low:cL?reserve('L','low'):0,up:cL?reserve('L','up'):0},R:{low:cR?reserve('R','low'):0,up:cR?reserve('R','up'):0}};
   let no=0;const all=[];
   ['low','up'].forEach(lv=>W.forEach(x=>res[x.w][lv].forEach(o=>{o.w=x.w;o.lv=lv;if(o.m.kind!=='gap')o.no=++no;all.push(o)})));
-  return{W,res,over,all,h,first,last}}
+  RUNS.forEach(r=>{const o=all.find(q=>q.m===r.ms[0]);r.no=o&&o.no});return{W,res,over,all,h,first,last,runs:RUNS.filter(r=>res[r.w])}}
 
 function fitModule(S,m,want,min){ // уменьшает ширину, пока не поместится
   const ov=()=>layout(S).over.reduce((s,o)=>s+o.by,0);
@@ -425,7 +429,7 @@ function project(S){
       let y=dd.y0,hh=dd.H;if(G.fillH==='front'){y+=dd.gB;hh-=dd.gB+dd.gT}else if(G.fillH==='floor'&&lv==='low'){y=0;hh=dd.H+dd.legs}
       GP(`fill${w}${lv}${sd}`,`Планка у стены (${lv==='low'?'низ':'верх'}, ${sd==='L'?'слева':'справа'})`,G.fillMat==='f'?(lv==='up'?'u':'f'):'c',w,X,y,dd.front-depth,G.fillT,hh,depth,'V')}));
     // пробеги: цоколь, верхний цоколь, столешница
-    const runs=(arr,ok,ext)=>{const o=[];arr.forEach(q=>{if(!ok(q))return;const a=q.X,b=q.X+q.wd,l=o[o.length-1];if(l&&Math.abs(l[1]-a)<1){l[1]=b;l[2].push(q)}else o.push([a,b,[q]])});return o};
+    const runs=(arr,ok,ky)=>{const o=[];arr.forEach(q=>{if(!ok(q))return;const a=q.X,b=q.X+q.wd,l=o[o.length-1];if(l&&Math.abs(l[1]-a)<1&&(!ky||ky(l[2][0])===ky(q))){l[1]=b;l[2].push(q)}else o.push([a,b,[q]])});return o};
     const adj=(rn,lv,off)=>{ // продлить/обрезать у угла
       const A0=L.res.A;rn.forEach(r=>{
         if(w==='A'){const a=r[2][0].m,b=r[2][r[2].length-1].m;if(r[0]<off&&(L.res.B))r[0]=off;if(r[1]>LL-off&&L.res.C)r[1]=LL-off;
@@ -441,7 +445,7 @@ function project(S){
       return rn.filter(r=>r[1]-r[0]>5)};
     const cut=(a,b,f)=>{let n=Math.ceil((b-a)/SH),s=(b-a)/n;for(let i=0;i<n;i++)f(a+s*i,s,n>1?` ${i+1}`:'')};
     if(G.plOn){const off=dl.front-G.plSet,ph=h.legs-(G.plMinus?+G.plM:0);
-      if(ph>10)ext(adj(runs(R.low,q=>q.m.plinth!==false&&(q.m.kind==='cab'||q.m.kind==='filler')&&!q.m.free&&!q.m.hang||(q.m.kind==='plank'&&(p=>p.y0>=ph-1||p.z1<=off-G.ft||p.z0>=off)(q.c.d.pl))),'low',off),'low',off).forEach((r,i)=>cut(r[0],r[1],(x,s,k)=>GP(`pl${w}${i}${k}`,`Цоколь нижний, стена ${w}${k}`,G.plMat==='c'?'c':'f',w,x,0,off-G.ft,s,ph,G.plMat==='c'?G.t:G.ft,'B')))}
+      if(ph>10)ext(adj(runs(R.low,q=>q.m.plinth!==false&&(q.m.kind==='cab'||q.m.kind==='filler')&&!q.m.free&&!q.m.hang||(q.m.kind==='plank'&&(p=>p.y0>=ph-1||p.z1<=off-G.ft||p.z0>=off)(q.c.d.pl)),q=>q.m.wr?q.c.d.front:0),'low',off),'low',off).forEach((r,i)=>cut(r[0],r[1],(x,s,k)=>GP(`pl${w}${i}${k}`,`Цоколь нижний, стена ${w}${k}`,G.plMat==='c'?'c':'f',w,x,0,(r[2]&&r[2][0]&&r[2][0].m.wr?r[2][0].c.d.front-G.plSet:off)-G.ft,s,ph,G.plMat==='c'?G.t:G.ft,'B')))}
     if(h.topP>10){const tal=R.low.filter(q=>q.m.lvl==='tall'&&nn(q.m.H,null)===null||q.m.kind==='plank'&&Math.abs(q.c.d.pl.y1-h.upY-h.upH)<1),
         dep=du.front-G.topPSet,upy=h.upY+h.upH;
       ext(adj(runs(R.up,q=>q.m.kind!=='gap'&&!(q.m.kind==='plank'&&q.c.d.pl.y1>upy+1)),'up',dep),'up',dep).forEach((r,i)=>cut(r[0],r[1],(x,s,k)=>GP(`tp${w}${i}${k}`,`Цоколь верхний, стена ${w}${k}`,'u',w,x,upy,dep-G.ft,s,h.topP,G.ft,'B')));
@@ -454,12 +458,13 @@ function project(S){
       if(w!=='A'&&!rn.length){const sd=w==='B'?'L':'R',ca=L.res.A.low.find(o=>o.m.corner==='L'&&o.m.side===sd);if(ca){const l=(ca.m.WB||ca.m.W)-over;if(l>5)gen.push({key:'wt'+w,name:`Столешница, стена ${w}`,mat:'wt',code:G.mat.w,w,X:w==='B'?LL-(ca.m.WB||ca.m.W):over,x:0,y:h.legs+h.lowH,z:0,sx:r1(l),sy:h.wt,sz:over,L:r1(l),B:over,T:h.wt,e:[0,0,0,0],note:'покупная столешница',or:'H'})}}}
     if(G.ledUnder){const rn=runs(R.up,q=>q.m.kind==='cab'&&!q.m.hood);rn.forEach(r=>{const l=r[1]-r[0];gen.push({key:'led'+w+r[0],vis:'led',w,X:r[0]+10,x:0,y:h.upY-7,z:du.dc*+0+ (du.f0-60),sx:l-20,sy:6,sz:12});hw.push({n:'LED-лента под верхними шкафами',q:r1(l/1000),note:'м'})})}
   });
+  {const pr={G,L,mods};slGen(S,pr,gen,hw,warn)}
   const hwSum=[];const addH=x=>{const e=hwSum.find(y=>y.n===x.n&&y.note===x.note);if(e)e.q=r1(e.q+x.q);else hwSum.push({...x})};
   mods.forEach(o=>o.c.hw.forEach(addH));hw.forEach(addH);
   // общий список деталей
   const list=[];
   mods.forEach(o=>o.c.parts.forEach((p,i)=>{p.no=`${o.no}.${i+1}`;p.pi=i+1;list.push({...p,mod:o.no,mid:o.m.id})}));
-  gen.filter(p=>!p.vis).forEach((p,i)=>{p.no=`Общ.${i+1}`;if(p.mat!=='wt')list.push({...p,mod:0})});
+  gen.filter(p=>!p.vis).forEach((p,i)=>{p.no=`Общ.${i+1}`;if(p.mat!=='wt'&&!p.buy)list.push({...p,mod:0})});
   return{L,G,h,mods,gen,hw:hwSum,warn,list}}
 
 // ---------- раскрой (гильотинный) ----------
@@ -496,6 +501,7 @@ function newState(kind){
   const a=(w,l,...ids)=>ids.forEach(i=>{const [id,W]=Array.isArray(i)?i:[i];const m=catM(id);if(W)m.W=W;S.items[w][l].push(m)});
   if(kind==='demo'){S.G.LA=3436;a('A','low','tfi','ld3','sink','dw60',['ld2',800],['cargo',200]);a('A','up',['u1',600],['u2',600],['uhood',600],['ulift',800],['uopen',200])}
   if(kind==='corner'){S.G.shape='L';S.G.LA=3000;S.G.LB=2400;S.G.name='Угловая кухня';const c=catM('cl');c.side='L';S.items.A.low.push(c);a('A','low','ovl',['ld2',800],['tov',600]);const u=catM('cul');u.side='L';S.items.A.up.push(u);a('A','up','uhood',['u2',800]);a('B','low','ld3','sink');a('B','up',['u1',500],['u2',800])}
+  if(kind==='wr'){Object.assign(S.G,{name:'Шкаф',wtOn:false,topP:0,ledUnder:false,plSet:20})}
   if(kind==='war'){Object.assign(S.G,{name:'Шкаф в спальню',LA:2036,plSet:0,wtOn:false,topP:0,lowMinus:0,ledUnder:false});a('A','low','war','war2','war2')}
   return S}
 if(typeof module!=='undefined')module.exports={plG,calc,layout,project,nesting,newState,catM,fitModule,mdims,heights,CAT,edgeSum};

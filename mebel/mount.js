@@ -6,7 +6,7 @@ const camOf=(G,k)=>Object.assign({},CAM0[k],G.cam&&G.cam[k]||{});
 const HGR=[['c806','Camar 806, малый: до 100 кг на пару'],['c807','Camar 807, большой: до 240 кг на пару'],['std','Другой навес, без присадки']];
 const TIPN=[['off','Нет'],['auto','TIP-ON, длину подобрать по высоте двери'],['short','TIP-ON короткий 956.1004, Ø10×50'],['long','TIP-ON длинный 956A1004, Ø10×76']];
 const hangOf=(m,G)=>m.kind!=='cab'||m.dw?null:m.lvl==='up'?(m.hgr||G.hgrUp):m.hang?(m.hgr||G.hgrLow):null;
-const tipOf=(m,G)=>{const v=m.tip||G.tip;return v&&v!=='off'?v:G.handle==='none'&&!m.tip&&v!=='off'?'auto':null};
+const tipOf=(m,G)=>{const v=m.tip||G.tip;return v&&v!=='off'?v:(m.hd||G.handle)==='none'&&!m.tip&&v!=='off'?'auto':null};
 const hingeKey=(m,G)=>tipOf(m,G)?'bt110':(m.hinge||G.hinge);
 HINGES.bt110='Blum CLIP top 110° без пружины (для TIP-ON)';
 function mount(m,G,c){
