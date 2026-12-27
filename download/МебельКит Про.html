@@ -1241,18 +1241,26 @@ const SYS0={
  legra:{n:'Blum LEGRABOX',f:'Blum',ty:'metal',bw:35,bl:10,rw:38,nl:NLS,h:[['N',66.5,39],['M',90.5,63],['K',128.5,101],['C',177,148],['F',241,212]]},
  antaro:{n:'Blum TANDEMBOX antaro',f:'Blum',ty:'metal',bw:75,bl:24,rw:87,nl:NLS,h:[['N',68.5,69],['M',83.6,84],['K',115.6,116],['C',167,167],['D',199,199]]},
  merivo:{n:'Blum MERIVOBOX',f:'Blum',ty:'metal',bw:51,bl:26,rw:51,nl:[270,300,350,400,450,500,550,600],h:[['N',68.5,60.5],['M',91,83],['K',129,121],['E',192,184]]},
- avan:{n:'Hettich AvanTech YOU',f:'Hettich',ty:'metal',bw:24,bl:21,rw:24,nl:NLS,h:[['77',77,77],['101',101,101],['139',139,139],['187',187,187],['251',251,251]],chk:'высоту задней стенки сверьте с картой Hettich'},
+ avan:{n:'Hettich AvanTech YOU',f:'Hettich',ty:'metal',bw:24,bl:21,rw:24,nl:NLS,h:[['101',101,54],['139',139,92],['187',187,140.5],['251',251,204.5]]},
+ atira:{n:'Hettich InnoTech Atira',f:'Hettich',ty:'metal',eb:28.5,ebB:51.5,ebR:63,bw:76.5,bl:-10,rw:88,xd:12,nl:[260,300,350,420,470,520,620],h:[['70',70,70],['144 с рейлингом',144,144],['176 с рейлингом',176,144]],chk:'боковина 176 обычно идёт со стальной задней стенкой Hettich, задняя из плиты бывает 70 и 144 мм'},
+ arci:{n:'Hettich ArciTech',f:'Hettich',ty:'metal',eb:31,ebB:52.5,ebR:64,bw:82.5,bl:24.5,rw:94,nl:NLS,h:[['94',94,70],['126',126,102],['186',186,162],['218',218,194],['250',250,226]],chk:'в каталоге подтверждена только задняя стенка 102 мм для боковины 126, остальные высоты сверьте'},
+ axis:{n:'GTV AXIS PRO',f:'GTV',ty:'metal',bw:75,bl:24,rw:87,nl:[250,300,350,400,450,500,550,600],h:[['A 86',86,84],['B 120',120,116],['C 168',168,167],['D 200',200,199]]},
  gtvmb:{n:'GTV Modern Box',f:'GTV',ty:'metal',bw:86,bl:24,rw:97,nl:[270,300,350,400,450,500,550],h:[['A 84',84,84],['B 135',135,135],['C 167',167,167],['D 199',199,199]],chk:'высоту задней стенки сверьте с картой GTV'},
  tandem:{n:'Blum TANDEM (скрытые, короб из плиты)',f:'Blum',ty:'wood',inn:42,sl:10,nl:[270,300,350,400,450,500,550,600],rec:13},
  movento:{n:'Blum MOVENTO (скрытые, короб из плиты)',f:'Blum',ty:'wood',inn:42,sl:10,nl:[270,300,350,400,450,500,550,600],rec:13},
  ball:{n:'Шариковые H45 (короб из плиты)',f:'GTV / Hettich',ty:'wood',out:25.4,sl:0,nl:[250,300,350,400,450,500,550,600,650,700]},
  roll:{n:'Роликовые (короб из плиты)',f:'GTV / Blum',ty:'wood',out:25,sl:0,nl:[250,300,350,400,450,500,550,600]},
+ mslide:{n:'GTV Modern Slide (скрытые, короб из плиты)',f:'GTV',ty:'wood',inn:42,sl:10,nl:[250,300,350,400,450,500,550],rec:13,chk:'внутреннюю ширину короба сверьте с картой GTV'},
+ sevslim:{n:'Sevroll SEVROLLBOX Slim',f:'Sevroll',ty:'metal',bw:75,bl:7,rw:87,nl:[270,300,350,400,450,500,550],h:[['84',84,68],['116',116,100],['167',167,151],['199',199,183]],chk:'задняя стенка стоит на дне, поэтому она ниже боковины на 16 мм'},
+ sevdx:{n:'Sevroll DXS-3D / DXP-3D (скрытые, короб из плиты)',f:'Sevroll',ty:'wood',inn:42,sl:10,nl:[250,300,350,400,450,500,550],rec:13,chk:'внутреннюю ширину короба сверьте с картой Sevroll'},
+ rejsul:{n:'Rejs Ultra Box',f:'Rejs',ty:'metal',bw:75,bl:24,rw:87,nl:[300,350,400,450,500,550],h:[['86',86,86],['118',118,118],['167',167,167],['199',199,199]]},
+ rejscf:{n:'Rejs Comfort Box',f:'Rejs',ty:'metal',bw:75,bl:7,rw:89,nl:[270,300,350,400,450,500],h:[['86',86,54],['140',140,108],['164',164,132],['204',204,172]],chk:'высоту задней стенки сверьте с картой Rejs'},
  own:{n:'Своя система (свои вычеты)',f:'',ty:'metal',bw:75,bl:24,rw:87,nl:NLS,h:[['1',84,84],['2',135,135],['3',199,199]]}
 };
 const HINGES={
  b110:'Blum CLIP top BLUMOTION 110°',b107:'Blum CLIP top BLUMOTION 107°',b155:'Blum CLIP top BLUMOTION 155°',b170:'Blum CLIP top 170°',b95:'Blum CLIP top BLUMOTION 95° (толстые и профильные двери)',
  s110:'Hettich Sensys 110°',s165:'Hettich Sensys 165°',g110:'GTV Prestige 110° с доводчиком',x110:'Накладная петля 110° без доводчика'};
-const LIFTS={hktop:'Blum AVENTOS HK top',hks:'Blum AVENTOS HK-S',hkxs:'Blum AVENTOS HK-XS',hf:'Blum AVENTOS HF top (складной)',hl:'Blum AVENTOS HL top (вертикальный)',hs:'Blum AVENTOS HS top (откидной вверх)',gas:'Газовый лифт'};
+const LIFTS={hktop:'Blum AVENTOS HK top',hks:'Blum AVENTOS HK-S',hkxs:'Blum AVENTOS HK-XS',hf:'Blum AVENTOS HF top (складной)',hl:'Blum AVENTOS HL top (вертикальный)',hs:'Blum AVENTOS HS top (откидной вверх)',gtvp:'GTV PD-LIFT-P2O (как HK-S)',gas:'Газовый лифт (GTV, Hettich, Rejs)'};
 
 </script>
 <script>
@@ -1300,8 +1308,10 @@ const CAT=[
  {g:'Нижние',id:'cargo',n:'Бутылочница',m:{lvl:'low',W:200,cols:[col([row('cargo')])]}},
  {g:'Нижние',id:'lopen',n:'Открытый с полками',m:{lvl:'low',W:300,cols:[col([row('open',{sh:2})])]}},
  {g:'Угловые',id:'cl',n:'Нижний угловой Г-образный',m:{lvl:'low',W:900,WB:900,corner:'L',topMode:'full',cols:[col([row('doorR')])]}},
+ {g:'Угловые',id:'clf',n:'Нижний угловой, двойной складной фронт',m:{lvl:'low',W:900,WB:900,corner:'L',cf:'fold1',topMode:'full',cols:[col([row('doorR')])]}},
  {g:'Угловые',id:'cb',n:'Нижний угловой прямой (слепой)',m:{lvl:'low',W:1100,corner:'blind',cols:[col([row('doorR')])]}},
  {g:'Угловые',id:'cul',n:'Верхний угловой Г-образный',m:{lvl:'up',W:600,WB:600,corner:'L',cols:[col([row('doorR',{sh:2})])]}},
+ {g:'Угловые',id:'culf',n:'Верхний угловой, двойной складной фронт',m:{lvl:'up',W:650,WB:650,corner:'L',cf:'fold1',cols:[col([row('doorR',{sh:2})])]}},
  {g:'Угловые',id:'cud',n:'Верхний угловой скошенный',m:{lvl:'up',W:600,WB:600,corner:'diag',cols:[col([row('doorR',{sh:2})])]}},
  {g:'Угловые',id:'cub',n:'Верхний угловой прямой (слепой)',m:{lvl:'up',W:700,corner:'blind',cols:[col([row('doorR',{sh:2})])]}},
  {g:'Верхние',id:'u1',n:'Верхний, одна дверь',m:{lvl:'up',W:450,cols:[col([row('doorL',{sh:2})])]}},
@@ -1337,7 +1347,7 @@ function heights(G){ // общий расчёт по высоте, одно по
   if(keys.includes(G.auto)){h[G.auto]=Math.max(0,rest);h.bal=Math.min(0,rest)}else h.bal=rest;
   h.upY=h.legs+h.lowH+h.wt+h.splash;h.tallH=h.upY+h.upH-h.legs;h.keys=keys;return h}
 
-function sysOf(G,id){return Object.assign({},SYS0[id]||SYS0.legra,G.sysOv&&G.sysOv[id]||{})}
+function sysOf(G,id){const s=SYS0[id]||SYS0.legra,e=s.eb?Math.max(8,s.eb-(+G.t||16)):0;return Object.assign({},s,e?{bw:r1(2*e+s.ebB),rw:r1(2*e+s.ebR)}:{},G.sysOv&&G.sysOv[id]||{})}
 function decor(G,code){return (G.custom||[]).find(d=>d.code===code)||DMAP[code]||DECORS[0]}
 
 // ---------- планка (форматка): высота по соседу, свои размеры, отступы ----------
@@ -1446,6 +1456,16 @@ function calc(m,G){
       const px=f0-0+ (sh)*Math.cos(a),pz=WB-(sh)*Math.sin(a);
       P('front0','Дверь угловая','f','F',px,fy,pz,wd,fh,ft,{e:fe,grp:'door',ry:a});const hn=hingeN(fh,wd,ft);parts[parts.length-1].door={hx:wd,rot:1};
       HW(HINGES[hingeKey(m,G)]+' + угловая площадка 45°',hn.n,'')}
+     else if(m.cf==='fold1'||m.cf==='fold2'||!m.cf&&!(pk>0)){ // двойной складной фронт: одна дверь на петлях 170°, вторая висит на ней
+      const two=m.cf==='fold2',s=f0+ft+d.gM,wa=(two?WB:W)-f0-d.gS,wb=(two?W:WB)-s-d.gS,nt={e:fe,grp:'door'};
+      const a=two?P('front1','Фронт складной, часть на петлях','f','R',f0,fy,f0,ft,fh,wa,nt):P('front0','Фронт складной, часть на петлях','f','F',f0,fy,f0,wa,fh,ft,nt);
+      const b=two?P('front0','Фронт складной, часть с ручкой','f','F',s,fy,f0,wb,fh,ft,nt):P('front1','Фронт складной, часть с ручкой','f','R',f0,fy,s,ft,fh,wb,nt);
+      const na=hingeN(fh,wa+wb,ft).n,nb=hingeN(fh,wb,ft).n;
+      if(a){a.door=two?{hz:wa,rot:-1,fa:1}:{hx:wa,rot:1,fa:1};a.fam='b170';a.hn=na}
+      if(a&&b)b.door=Object.assign(two?{hx:0,rot:-1}:{hz:0,rot:1},{nh:1,fold:a.key,fn:nb,pv:[f0+ft,f0+ft],fr:two?-1:1});
+      if(wa<170||wb<150)warn.push('Складной фронт слишком узкий: увеличьте левую или правую часть');
+      if(ft<15||ft>23)warn.push(`Складная петля 60° рассчитана на фронт 15–23 мм, а у вас ${ft} мм`);
+      HW(HINGES.b170,na);HW('Петля угловая складная Blum CLIP top 60° (79T8500)',nb,'между двумя фронтами');HW('Ответная планка под складную петлю',nb)}
      else{const s=f0+ft+(pk>0?pk+d.gM:d.gM);
       if(pk>0){P('cp1','Планка угловая 1','f','F',f0+ft,fy,f0,pk,fh,ft,{e:fe});P('cp2','Планка угловая 2','f','R',f0,fy,f0,ft,fh,pk+ft,{e:fe})}
       const w1=W-s-d.gS,w2=WB-s-d.gS;
@@ -1453,8 +1473,8 @@ function calc(m,G){
       const b=P('front1','Дверь угловая 2','f','R',f0,fy,s,ft,fh,w2,{e:fe,grp:'door2'});if(b)b.door={hz:w2,rot:-1};
       if(w1<150||w2<150)warn.push('Угловые двери слишком узкие: увеличьте левую или правую часть');
       const hn=hingeN(fh,w1,ft).n+hingeN(fh,w2,ft).n;
-      if(pk>0)HW(HINGES[hingeKey(m,G)],hn);else{HW(HINGES.b170,hingeN(fh,w1,ft).n);HW('Петля для складных дверей 60°',hingeN(fh,w1,ft).n)}}
-     if((G.handle==='bar'||G.handle==='knob')&&!tipOf(m,G))HW('Ручка',dg?1:2)}
+      HW(HINGES[hingeKey(m,G)],hn)}
+     if((G.handle==='bar'||G.handle==='knob')&&!tipOf(m,G))HW('Ручка',dg||parts.some(p=>p.door&&p.door.fold)?1:2)}
     common();if(m.side==='R')mirror();return{parts,hw,warn,vis,d,zones,run}}
 
   if(m.wr)return calcW({m,G,d,P,V,HW,drawer,common,parts,hw,warn,vis,zones,run,zb});
@@ -1519,7 +1539,7 @@ function calc(m,G){
       const hg=HINGES[hingeKey(m,G)],hnd=c=>{if(tipOf(m,G)&&DOORS[r.t]&&r.t!=='fridge')return;if(G.handle==='bar'||G.handle==='knob')HW('Ручка',c);else if(G.handle==='profile')HW('Профиль-ручка',r1(FW*c/1000),'м')};
       if(r.t==='doorL'||r.t==='doorR'){const R=blind?r.t==='doorR':r.t==='doorR';FN('front'+k,'Дверь',fxa,FW,q.y,q.h,'d'+k,R?{hx:FW,rot:1}:{hx:0,rot:-1});const h=hingeN(q.h,FW,ft);HW(hg,h.n);hnd(1);if(FW>650)warn.push(`Дверь шириной ${FW} мм: лучше сделать двойную`)}
       else if(r.t==='door2'){const w=Math.floor((FW-d.gM)/2*2)/2;FN('front'+k+'a','Дверь левая',fxa,w,q.y,q.h,'d'+k+'a',{hx:0,rot:-1});FN('front'+k+'b','Дверь правая',fxb-w,w,q.y,q.h,'d'+k+'b',{hx:w,rot:1});HW(hg,hingeN(q.h,w,ft).n*2);hnd(2)}
-      else if(r.t==='lift'){FN('front'+k,'Фронт подъёмный',fxa,FW,q.y,q.h,'d'+k,{lift:q.h});const kg=q.h*FW*ft*7.2e-7;HW(LIFTS[r.lift||G.lift],1,`фактор мощности ≈ ${Math.round(H*(kg+.3))}`);hnd(1)}
+      else if(r.t==='lift'){FN('front'+k,'Фронт подъёмный',fxa,FW,q.y,q.h,'d'+k,{lift:q.h,lid:r.lift||G.lift});const kg=q.h*FW*ft*7.2e-7;HW(LIFTS[r.lift||G.lift],1,`фактор мощности ≈ ${Math.round(H*(kg+.3))}`);hnd(1)}
       else if(r.t==='fixed')FN('front'+k,'Панель глухая',fxa,FW,q.y,q.h,'body');
       else if(r.t==='fridge'){const f=m.fr||{split:717};
         const a=Math.min(Math.max(150,+f.split||717),q.h-200);
@@ -1546,7 +1566,7 @@ function calc(m,G){
     const g=(b-a-n*t)/(n+1);return Array.from({length:n},(_,i)=>r1(a+g*(i+1)+t*i))}
   function drawer(k,nm,x0,x1,yb,fh,inner,r,grp,o){
     const id=r.sys||m.sys||G.sys,S=sysOf(G,id),LW=r1(x1-x0),dep=o?o.dep:dc-3-(planked?t:0)-(inner?ft+15:0);
-    let NL=r.nl?+r.nl:Math.max(0,...S.nl.filter(v=>v<=dep));
+    let NL=r.nl?+r.nl:Math.max(0,...S.nl.filter(v=>v+(S.xd||0)<=dep));
     if(!NL){warn.push('Глубины корпуса не хватает для направляющих '+S.n);return}
     if(NL>dep)warn.push(`Направляющая ${NL} мм длиннее внутренней глубины ${dep} мм`);
     const fz=o?o.fz:inner?f0-ft-12:f0,z0=fz-NL,by=yb+(inner?14:22),nt=`${S.n}, NL ${NL}`;
@@ -1596,6 +1616,7 @@ function calc(m,G){
   function mirror(){const MX=v=>r1(W-v);parts.forEach(p=>{if(p.poly){p.poly=p.poly.map(q=>[MX(q[0]),q[1]]).reverse()}
       if(p.ry){const c=Math.cos(p.ry),s=Math.sin(p.ry),ex=p.x+p.sx*c,ez=p.z-p.sx*s;p.x=MX(ex);p.z=r1(ez);p.ry=-p.ry;if(p.door)p.door={hx:0,rot:-1};return}
       p.x=MX(p.x+p.sx);
+      if(p.door&&p.door.fa&&p.door.hx!==undefined){p.door={hx:0,rot:-1,fa:1};return}if(p.door&&p.door.fold){const q=p.door;p.door=Object.assign({},q,q.hx!==undefined?{hx:p.sx}:{},{pv:[MX(q.pv[0]),q.pv[1]],fr:-q.fr});return}
       if(p.door){if(p.door.hx!==undefined)p.door=p.door.hx?{hx:0,rot:-1}:{hx:p.sx,rot:1};else if(p.door.hz!==undefined)p.door=Object.assign({},p.door,{rot:-p.door.rot})}
       if(p.key==='sideL'){p.key='sideR0'}});
     vis.forEach(v=>v.x=MX(v.x+v.sx))}
@@ -1937,23 +1958,52 @@ function makeDXF(NS){let o='0\nSECTION\n2\nENTITIES\n',oy=0;const ln=(l,a,b,c,d)
 <script>
 // Присадка: отверстия считаются по готовым деталям шкафа.
 // hole: o=[x,y,z] от угла детали (мм), ax ось сверления 0/1/2, s сторона (+1/-1), d диаметр, dep глубина, thr насквозь, k назначение, chk сверить с картой
-const DR0={on:true,joint:'conf',off:50,hEnd:100,plate:37,pinY:2.5,pinN:0,pinF:37,hfix:'d8',cc:160,ccD:320,hX:35,hY:50,hTop:45,handles:true,legs:true,runners:true,fr:false,sys:{}};
-const NLG=['до 270','300–350','400–500','от 550'];
-const XS0=[[37,197],[37,229],[37,261],[37,261,389]];
-const RUN0={legra:{h:38,fx:14,fy:13},antaro:{h:33,fx:15.5,fy:14.5},merivo:{h:33.5,fx:20.5,fy:14},avan:{h:37,fx:15,fy:14},gtvmb:{h:33,fx:15.5,fy:14.5},tandem:{h:37},movento:{h:37},ball:{h:0},roll:{h:10},own:{h:37,fx:15,fy:14}};
-const runOf=(G,id)=>Object.assign({h:37,xs:XS0,ok:false},RUN0[id]||{},G.dr.sys&&G.dr.sys[id]||{});
+const DR0={on:true,joint:'conf',off:50,hEnd:100,plate:37,pinY:2.5,pinN:0,pinF:37,hfix:'d8',cc:160,ccD:320,hX:35,hY:50,hTop:45,handles:true,legs:true,runners:true,lifts:true,fr:false,sys:{},lf:{}};
+const NLG=['до 270','300–380','400–420','450–520','от 550'],nlg=n=>n<290?0:n<390?1:n<440?2:n<540?3:4;
+const XS0=[[37,197],[37,229],[37,261],[37,261],[37,261,389]],XA=[[37,133],[37,165],[37,229],[37,261],[37,261]];
+// h: ряд отверстий от дна проёма; xs: отверстия от переднего края боковины; fx/fy: фронт; g: контур [ниже ряда, выше ряда]; src: откуда размеры; ok: взято из каталога производителя
+const BL='каталог Blum',RUN0={
+ legra:{h:38,fx:14,fy:13,xs:[[37,197],[37,261],[37,261],[37,261],[37,261,357]],g:[36,10],ok:true,src:BL},
+ antaro:{h:33,fx:15.5,fy:14.5,xs:XA,g:[31,10],ok:true,src:BL},
+ merivo:{h:54,fx:20.5,fy:-20.5,xs:[[37,197],[37,197],[37,261],[37,261],[37,261]],g:[52,8],ok:true,src:BL},
+ tandem:{h:37,xs:[[37,197],[37,261],[37,229],[37,261],[37,261]],g:[35,9],ok:true,src:BL},
+ movento:{h:38,xs:[[37,197],[37,261],[37,293],[37,293],[37,293]],g:[36,9],ok:true,src:BL},
+ avan:{h:37,fx:15,fy:14,xs:[[37,197],[37,261],[37,261],[37,293],[37,293]],src:'каталог Hettich, высота ряда не указана'},
+ atira:{h:39,fx:14,fy:12,xs:[[37,197],[37,197],[37,261],[37,293],[37,293]],src:'каталог Hettich, фронт сверить'},
+ arci:{h:54.5,fx:14,fy:0,src:'каталог Hettich, отверстия по длине сверить'},
+ axis:{h:44,fx:15.5,fy:3.5,xs:XA,g:[42,8],src:'карта GTV и расчёт мастерской'},
+ gtvmb:{h:33,fx:15.5,fy:14.5,xs:XA,g:[31,20],src:'карта GTV: есть и второй ряд на 11 мм выше'},
+ mslide:{h:37,xs:[[37,165],[37,165],[37,261],[37,261],[37,261]],src:'карта GTV, высоту сверить'},
+ sevslim:{h:33,fx:15.5,fy:14.5,xs:[[37],[37,261],[37,261],[37,261],[37,293]],src:'карта Sevroll, высоту сверить'},
+ sevdx:{h:37,src:'карту не нашёл'},
+ rejsul:{h:49,fx:15.5,fy:-1.5,xs:XA,g:[47,8],src:'карта Rejs: верхний ряд 49, нижний 33; отверстия по длине сверить'},
+ rejscf:{h:33,fx:15.5,fy:14.5,xs:[[37,197],[37,261],[37,261],[37,261],[37,261]],src:'каталог Rejs, высоту сверить'},
+ ball:{h:0,g:[22.5,22.5]},roll:{h:10,g:[10,14]},own:{h:37,fx:15,fy:14}};
+const runOf=(G,id)=>{const o=Object.assign({h:37,xs:XS0,ok:false,g:[34,9],src:''},RUN0[id]||{},G.dr.sys&&G.dr.sys[id]||{});if(o.xs.length===4)o.xs=[o.xs[0],o.xs[1],o.xs[2],o.xs[2],o.xs[3]];return o};
+// Подъёмники. ys: ряды отверстий вниз от низа крышки (out: от верха шкафа), xs: от переднего края боковины, scr: наметки шурупов [x,y],
+// fz: первое отверстие фронта вниз от той же линии, fn: сколько отверстий через 32, fx: от боковины внутрь, box: контур [x0,y0,x1,y1], lh/ld: мин. высота/глубина внутри, hn: нужны петли сверху
+const LFT0={
+ hktop:{ys:[36],xs:[37,69,133,165],dep:11.5,fz:62,fn:4,fx:12.5,box:[1.5,3,188.5,97],lh:173,ld:261,ok:true,src:BL,t:'системные винты'},
+ hks:{out:1,ys:[74],xs:[37,101],dep:5,scr:[[53,37],[125,37],[35.5,106]],fz:78,fn:2,fx:12.5,box:[4,22,163,163],lh:150,ld:240,ok:true,src:BL,t:'штифты Ø5, шурупы 4×35'},
+ hkxs:{ys:[137,169],xs:[37],dep:11.5,fz:125.5,fn:2,fx:15.5,box:[27,122,47,184],lh:200,ld:125,hn:1,ok:true,src:BL,t:'опора корпуса'},
+ hf:{ys:[116,180],xs:[101,229],dep:11.5,fn:0,box:[4,89,240,194],lh:443,ld:264,hn:1,ok:true,src:BL,t:'системные винты'},
+ hs:{ys:[63,127],xs:[101,229],dep:11.5,fz:195,fn:4,fx:12.5,box:[4,9.5,240,141],lh:307,ld:264,ok:true,src:BL,t:'системные винты'},
+ hl:{ys:[63,127],xs:[101,229],dep:11.5,fz:113,fn:4,fx:12.5,box:[4,4,240,141],lh:255,ld:264,ok:true,src:BL,t:'системные винты'},
+ gtvp:{out:1,ys:[74],xs:[37,101],dep:5,scr:[[53,37],[125,37],[35.5,106]],fz:78,fn:2,fx:12.5,box:[4,22,163,163],lh:150,ld:240,src:'размеры как у Blum HK-S, карту GTV сверить',t:'штифты Ø5, шурупы'},
+ gas:{ys:[],xs:[],dep:12,fz:0,fn:0,fx:15,hn:1,src:'точки зависят от силы и угла: впишите из карты',t:'опора'}};
+const lftOf=(G,id)=>Object.assign({},LFT0[id]||LFT0.gas,G.dr.lf&&G.dr.lf[id]||{});
 const HPAT=h=>h[0]==='s'?[52,5.5]:h[0]==='b'?[45,9.5]:[48,6];
 const JN={conf:'Конфирмат',confd:'Конфирмат + шкант',mini:'Эксцентрик (минификс) + шкант',dowel:'Шкант'};
 const _A=['x','y','z'],_S=['sx','sy','sz'];
 const thickAx=p=>{const s=[p.sx,p.sy,p.sz];let b=0;for(let i=1;i<3;i++)if(Math.abs(s[i]-p.T)<Math.abs(s[b]-p.T)-.05||(s[i]<s[b]&&Math.abs(s[i]-p.T)<.06))b=i;return b};
 function inPoly(pts,x,z,m){const t=(x,z)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};return t(x-m,z-m)&&t(x+m,z-m)&&t(x-m,z+m)&&t(x+m,z+m)}
-function handlePos(p,up,y0,G){const t=p.hty||'none',d=p.door,D=G.dr;if(p.tip||(t!=='bar'&&t!=='knob')||!d||d.down&&!d.last)return null;const kn=t==='knob';
+function handlePos(p,up,y0,G){const t=p.hty||'none',d=p.door,D=G.dr;if(p.tip||(t!=='bar'&&t!=='knob')||!d||d.fa||d.down&&!d.last)return null;const kn=t==='knob';
   if(d.pull||d.lift||d.down){const cc=kn?0:[320,256,224,192,160,128,96,64,32].find(v=>v<=D.ccD&&v<=p.sx-60)||32,y=d.lift?D.hTop:p.sy-(p.sy<160?Math.min(D.hTop,p.sy/2):D.hTop),x=p.sx/2;return kn?[[x,y]]:[[x-cc/2,y],[x+cc/2,y]]}
-  const W=d.hz!==undefined?p.sz:p.sx,cc=kn?0:Math.min(D.cc,p.sy-80),x=(d.hz!==undefined||d.hx)?D.hX:W-D.hX,yy=y0+p.y;
+  const W=d.hz!==undefined?p.sz:p.sx,cc=kn?0:Math.min(D.cc,p.sy-80),x=(d.hz||d.hx)?D.hX:W-D.hX,yy=y0+p.y;
   const y=up||yy>1500?D.hY:yy+p.sy<1100?p.sy-D.hY-cc:Math.min(Math.max(D.hY,1050-yy),p.sy-D.hY-cc);return kn?[[x,y]]:[[x,y],[x,y+cc]]}
 
 function drill(m,G,c){
-  const D=G.dr,P=c.parts,f0=c.d.f0,up=m.lvl==='up';P.forEach(p=>{p.holes=[];if(/^side/.test(p.key)){const t=thickAx(p),q=[c.d.W/2,c.d.H/2,m.corner==='L'||m.corner==='diag'?100:c.d.dc/2][t];p.inn=p[_A[t]]>q?-1:1}});if(!D.on)return;
+  const D=G.dr,P=c.parts,f0=c.d.f0,up=m.lvl==='up';P.forEach(p=>{p.holes=[];p.gh=[];if(/^side/.test(p.key)){const t=thickAx(p),q=[c.d.W/2,c.d.H/2,m.corner==='L'||m.corner==='diag'?100:c.d.dc/2][t];p.inn=p[_A[t]]>q?-1:1}});if(!D.on)return;
   const lo=(p,i)=>p[_A[i]],sz=(p,i)=>p[_S[i]],hi=(p,i)=>lo(p,i)+sz(p,i);
   const add=(p,ax,s,w,d,dep,k,o={})=>{const q=[0,1,2].map(i=>r1(w[i]-lo(p,i)));p.holes.push(Object.assign({o:q,ax,s,d,dep:o.thr?p.T:Math.min(dep,ax===thickAx(p)?p.T-2.5:9999),k},o))};
   const W3=(a,va,b,vb,cx,vc)=>{const w=[0,0,0];w[a]=va;w[b]=vb;w[cx]=vc;return w};
@@ -1981,13 +2031,13 @@ function drill(m,G,c){
     const q=panels.find(p=>thickAx(p)===i&&Math.abs((e<0?hi(p,i):lo(p,i))-end)<2.2&&lo(p,1)<s.y&&hi(p,1)>s.y+s.sy&&Math.min(hi(p,j),hi(s,j))-Math.max(lo(p,j),lo(s,j))>80);if(!q)return;
     const F=hi(q,j)-D.pinF,Rr=Math.max(lo(q,j),lo(s,j))+D.pinF;[F,Rr].forEach(v=>{for(let n=-D.pinN;n<=D.pinN;n++){const y=s.y-D.pinY+n*32;if(y<lo(q,1)+15||y>hi(q,1)-15)continue;add(q,i,-e,W3(i,end,1,y,j,v),5,13,n?'запас для полки':'полкодержатель')}})})));
   // --- направляющие ящиков
-  if(D.runners)(c.run||[]).forEach(r=>{const R=runOf(G,r.id),xs=R.xs[r.NL<300?0:r.NL<400?1:r.NL<550?2:3]||XS0[2];r.row=r1(r.id==='ball'?r.mid+ +R.h:r.id==='roll'?r.box+ +R.h:r.y+ +R.h);
-    [[r.x0,1],[r.x1,-1]].forEach(([x,s])=>{const q=panels.find(p=>thickAx(p)===0&&Math.abs((s>0?hi(p,0):lo(p,0))-x)<.6);if(!q)return;xs.filter(v=>v<r.NL-5).forEach(v=>add(q,0,s,[x,r.row,r.z-v],5,12,'направляющая',{chk:!R.ok}))});
+  if(D.runners)(c.run||[]).forEach(r=>{const R=runOf(G,r.id),xs=R.xs[nlg(r.NL)]||XS0[2];r.row=r1(r.id==='ball'?r.mid+ +R.h:r.id==='roll'?r.box+ +R.h:r.y+ +R.h);
+    [[r.x0,1],[r.x1,-1]].forEach(([x,s])=>{const q=panels.find(p=>thickAx(p)===0&&Math.abs((s>0?hi(p,0):lo(p,0))-x)<.6);if(!q)return;xs.filter(v=>v<r.NL-5).forEach(v=>add(q,0,s,[x,r.row,r.z-v],5,12,'направляющая',{chk:!R.ok}));const y0=r.row-R.g[0],y1=r.row+R.g[1];q.gh.push({t:'run',s,id:r.id,NL:r.NL,row:r1(r.row-q.y),xs:xs.filter(v=>v<r.NL-5).map(v=>r1(hi(q,2)-r.z+v)),chk:!R.ok,src:R.src,pts:[[y0,r.z-4],[y0,r.z-r.NL],[y1,r.z-r.NL],[y1,r.z-4]].map(v=>[x-q.x,v[0]-q.y,v[1]-q.z])})});
     if(D.fr&&R.fx&&!r.inner){const f=P.find(p=>p.key==='front'+r.k);if(f)[r.x0+R.fx,r.x1-R.fx].forEach(x=>[0,32].forEach(dy=>add(f,2,-1,[x,r.row+R.fy+dy,f.z],10,12,'крепление фронта ящика',{chk:!R.ok})))}});
   // --- петли
   
   P.filter(p=>p.door&&!p.door.nh&&(p.door.hx!==undefined||p.door.hz!==undefined)&&!p.glass).forEach(p=>{
-    const d=p.door,i=d.hz!==undefined?2:0,j=2-i,W=sz(p,i),far=i===2?d.hz>0:d.hx>0,hk=p.fam||hingeKey(m,G),pat=HPAT(hk),hchk=!(hk==='b110'||hk==='b107'),n=p.hn||hingeN(p.sy,W,p.T).n,back=i===0?-1:(m.side==='R'?1:-1);
+    const d=p.door,i=d.hz!==undefined?2:0,j=2-i,W=sz(p,i),far=i===2?d.hz>0:d.hx>0,hk=p.fam||hingeKey(m,G),pat=HPAT(hk),hchk=!(hk==='b110'||hk==='b107'||hk==='b170'),n=p.hn||hingeN(p.sy,W,p.T).n,back=i===0?-1:(m.side==='R'?1:-1);
     const edge=far?hi(p,i):lo(p,i);let q=null;
     if(p.ry===undefined)q=panels.filter(b=>thickAx(b)===i&&lo(b,1)<=p.y+60&&hi(b,1)>=p.y+p.sy-60).map(b=>({b,fa:far?edge-lo(b,i):hi(b,i)-edge})).filter(z=>z.fa>(p.inset?-4:1)&&z.fa<=z.b.T+3).sort((a,b)=>b.fa-a.fa)[0];
     let TB=5,cr=false;if(q){cr=q.fa<10&&!p.inset;TB=p.inset?4.5:r1(q.fa-(cr?1.5:11));if(TB<3||TB>7){c.warn.push(`${p.name}: накладка ${r1(q.fa)} мм, нужна другая площадка петли`);TB=Math.max(3,Math.min(7,TB))}}
@@ -1996,6 +2046,31 @@ function drill(m,G,c){
       y=r1(y);const cu=far?edge-TB-17.5:edge+TB+17.5,sg=far?-1:1,bf=back<0?lo(p,j):hi(p,j);
       add(p,j,back,W3(i,cu,1,y,j,bf),35,13,'чашка петли',{chk:hchk});[-1,1].forEach(v=>add(p,j,back,W3(i,cu+sg*pat[1],1,y+v*pat[0]/2,j,bf),D.hfix==='d8'?8:3,D.hfix==='d8'?13:3,'крепление петли',{chk:hchk}));
       if(q){const s=far?-1:1,x=s>0?hi(q.b,i):lo(q.b,i),fz=back<0?hi(q.b,j):lo(q.b,j);[-16,16].forEach(v=>add(q.b,i,s,W3(i,x,1,y+v,j,fz+back*(D.plate+(p.inset?p.T:0))),5,13,'площадка петли',{chk:hchk}))}}});
+  // --- складной угловой фронт: чашка петли 60° на части с петлями (центр 12,5 мм от края), планка на второй части в 37 мм от лица первой
+  P.filter(p=>p.door&&p.door.fold&&!p.glass).forEach(b=>{const a=P.find(q=>q.key===b.door.fold);if(!a)return;const ia=a.door.hz!==undefined?2:0,ib=2-ia,bk=i=>i===0?-1:(m.side==='R'?1:-1);
+    const far=ia===2?a.door.hz>0:a.door.hx>0,ed=far?lo(a,ia):hi(a,ia),sg=far?1:-1,ba=bk(ia),fa=ba<0?lo(a,ib):hi(a,ib),fr=ba<0?hi(a,ib):lo(a,ib),dir=-ba,bb=bk(ib),fb=bb<0?lo(b,ia):hi(b,ia),n=b.door.fn,e0=Math.min(+D.hEnd,b.sy*.22);
+    for(let k=0;k<n;k++){const y=r1(b.y+e0+(b.sy-2*e0)*k/(n-1)),w=(i,vi,vj,j,yy)=>{const z=[0,yy,0];z[i]=vi;z[j]=vj;return z};
+      add(a,ib,ba,w(ia,ed+sg*12.5,fa,ib,y),35,11,'чашка складной петли');[-1,1].forEach(v=>add(a,ib,ba,w(ia,ed+sg*22,fa,ib,y+v*22.5),3,3,'крепление петли'));
+      [-16,16].forEach(v=>add(b,ia,bb,w(ib,fr+dir*37,fb,ia,y+v),5,13,'площадка складной петли'))}});
+  // --- подъёмники
+  if(D.lifts)P.filter(p=>p.door&&p.door.lift&&p.ry===undefined).forEach(p=>{const id=p.door.lid||G.lift,K=lftOf(G,id),ft=p.y+p.sy,nm=(LIFTS[id]||'Подъёмник').replace(/ \(.*/,''),chk=!K.ok,zf=p.inset?p.T:0;
+    const top=P.filter(b=>b.grp==='body'&&b.mat==='c'&&thickAx(b)===1&&b.y<ft+8&&b.y>ft-70&&hi(b,0)>p.x+p.sx*.4&&b.x<p.x+p.sx*.6&&hi(b,2)>p.z-60).sort((a,b)=>b.y-a.y)[0];if(!top)return;
+    const un=top.y,ref=K.out?hi(top,1):un,inH=r1(un-p.y-(c.d.t||16)+3);let fz=K.fz;
+    if(id==='hl'&&!(G.dr.lf&&G.dr.lf.hl&&G.dr.lf.hl.fz)){const a=[[399,256,'22L3900'],[345,203,'22L3800'],[295,153,'22L3500'],[255,113,'22L3200']].find(v=>inH>=v[0]);if(a){fz=a[1];p.note=(p.note?p.note+', ':'')+'рычаг '+a[2]}}
+    let ys=K.ys;let bx=K.box;if(id==='hf'&&p.sy<517&&!(G.dr.lf&&G.dr.lf.hf&&G.dr.lf.hf.ys)){ys=[93.5,157.5];bx=[4,66.5,240,171.5]}
+    if(id==='hf'){const w=`${p.name}: HF top складывает два фронта, а здесь один. Боковины размечены, крепление на фронтах по карте Blum`;if(!c.warn.includes(w))c.warn.push(w)}
+    if(K.lh&&inH<K.lh-2)c.warn.push(`${p.name}: ${nm} нужна высота внутри от ${K.lh} мм, здесь ${inH}`);
+    [[p.x,1],[p.x+p.sx,-1]].forEach(([e,s])=>{const q=panels.filter(b=>thickAx(b)===0&&hi(b,1)>un-150&&lo(b,1)<un-60).map(b=>({b,fa:s>0?hi(b,0)-e:e-lo(b,0)})).filter(z=>z.fa>(p.inset?-6:0)&&z.fa<=z.b.T+3.5).sort((a,b)=>b.fa-a.fa)[0];if(!q)return;const b=q.b,x=s>0?hi(b,0):lo(b,0),F=hi(b,2)-zf;
+      const bk=P.filter(v=>/^back/.test(v.key)).reduce((a,v)=>Math.max(a,hi(v,2)),lo(b,2)),dp=r1(F-bk);if(s>0&&K.ld&&dp<K.ld)c.warn.push(`${p.name}: ${nm} нужна глубина внутри от ${K.ld} мм, здесь ${dp}`);
+      ys.forEach(y=>K.xs.forEach(v=>add(b,0,s,[x,ref-y,F-v],5,K.dep,'подъёмник',{chk})));(K.scr||[]).forEach(v=>add(b,0,s,[x,ref-v[1],F-v[0]],3,3,'подъёмник, наметка шурупа',{chk}));
+      const g={t:'lift',s,id,nm,top:r1(hi(b,1)-ref),rows:ys.map(y=>r1(hi(b,1)-ref+y)).concat((K.scr||[]).map(v=>r1(hi(b,1)-ref+v[1]))),xs:K.xs.map(v=>r1(v+zf)).concat((K.scr||[]).map(v=>r1(v[0]+zf))),ld:K.ld,chk,src:K.src,txt:K.t,un:r1(hi(b,1)-un),ys:ys.map(y=>r1(hi(b,1)-ref+y)),x1:K.xs.map(v=>r1(v+zf)),scr:(K.scr||[]).map(v=>[r1(v[0]+zf),r1(hi(b,1)-ref+v[1])])};
+      if(bx){const Y=v=>ref-v-b.y,Z=v=>F-v-b.z,sl=id==='hs'||id==='hl'||id==='hf';g.pts=(sl&&id!=='hf'?[[bx[0],bx[1]],[70,bx[1]],[150,bx[1]+38],[bx[2],bx[1]+38],[bx[2],bx[3]],[bx[0],bx[3]]]:[[bx[0],bx[1]],[bx[2],bx[1]],[bx[2],bx[3]],[bx[0],bx[3]]]).map(v=>[x-b.x,Y(v[1]),Z(v[0])]);
+        P.filter(v=>/^(sh|fsh)/.test(v.key)&&v.y+v.sy>ref-bx[3]+1&&v.y<ref-bx[1]&&hi(v,2)>F-bx[2]&&Math.min(hi(v,0),x+(s>0?30:0))-Math.max(v.x,x-(s>0?0:30))>1).forEach(v=>{const w=`${v.name} задевает ${nm}: опустите полку ниже ${r1(ref-bx[3]-b.y)} мм от низа боковины или сделайте её мельче`;if(!c.warn.includes(w))c.warn.push(w)})}
+      b.gh.push(g);
+      if(K.fn&&fz&&!p.glass){const X=x+s*K.fx;for(let n=0;n<K.fn;n++)add(p,2,-1,[X,ref-fz-32*n,p.z],3,3,'подъёмник, крепление фронта',{chk});const y0=ref-fz+10,y1=ref-fz-32*(K.fn-1)-10;p.gh.push({t:'fr',s:-1,nm,pts:[[X-10,y0],[X+10,y0],[X+10,y1],[X-10,y1]].map(v=>[v[0]-p.x,v[1]-p.y,0])})}});
+    if(K.hn&&!p.glass){const n=p.sx>900?3:2,e=Math.min(+D.hEnd,p.sx*.22),hk=hingeKey(m,G),pat=HPAT(hk),TB=Math.max(3,Math.min(7,r1(ft-un-11))),cy=ft-TB-17.5;
+      for(let k=0;k<n;k++){const X=r1(p.x+e+(p.sx-2*e)*k/(n-1));add(p,2,-1,[X,cy,p.z],35,13,'чашка петли',{chk:true});[-1,1].forEach(v=>add(p,2,-1,[X+v*pat[0]/2,cy-pat[1],p.z],D.hfix==='d8'?8:3,D.hfix==='d8'?13:3,'крепление петли',{chk:true}));[-16,16].forEach(v=>add(top,1,-1,[X+v,un,hi(top,2)-D.plate-zf],5,13,'площадка петли',{chk:true}))}
+      const hn=HINGES[hk],o=c.hw.find(h=>h.n===hn&&!h.note);if(o)o.q+=n;else c.hw.push({n:hn,q:n,note:''})}});
   // --- ручки, ножки
   if(D.handles)P.forEach(p=>{const h=handlePos(p,up,c.d.y0,G);if(!h)return;const i=p.door.hz!==undefined?2:0,j=2-i;h.forEach(v=>add(p,j,1,W3(i,lo(p,i)+v[0],1,p.y+v[1],j,hi(p,j)),5,p.T,'ручка',{thr:1}))});
   const bt=P.find(p=>p.key==='bottom');if(D.legs&&bt)c.vis.filter(v=>v.k==='leg').forEach(v=>add(bt,1,-1,[v.x+39,bt.y,v.z+39],3,3,'центр ножки'));
@@ -2007,35 +2082,74 @@ function drill(m,G,c){
 const _calc0=calc;calc=function(m,G){const c=_calc0(m,G);if(m.kind==='cab')post(m,G,c);if(m.kind==='cab'&&!m.dw)mount(m,G,c);if(m.kind!=='gap'&&G.dr)drill(m,G,c);return c};
 
 // ---- вид детали для присадки: какая пласть, где верх и перед
-function drillView(p){const T=thickAx(p),R=[0,1,2].filter(i=>i!==T),sz=[p.sx,p.sy,p.sz];let L=R[0],B=R[1];if(Math.abs(sz[L]-p.L)>.2||(Math.abs(sz[B]-p.L)<.2&&B===1))[L,B]=[B,L];
-  const H=p.holes||[],bl=s=>H.filter(h=>h.ax===T&&!h.thr&&h.s===s&&h.k!=='центр ножки').length;const s=bl(1)===bl(-1)&&p.inn?p.inn:bl(1)>=bl(-1)?1:-1;
-  const v=(i,k)=>{const a=[0,0,0];a[i]=k;return a},rt=v(L,L===1?-1:1),u=v(B,-1),n=[rt[1]*u[2]-rt[2]*u[1],rt[2]*u[0]-rt[0]*u[2],rt[0]*u[1]-rt[1]*u[0]];
-  let flipL=L===1;if(n[T]!==s)flipL=!flipL;const l=o=>r1(flipL?sz[L]-o[L]:o[L]),b=o=>r1(o[B]);
+function drillView(p,fs){const T=thickAx(p),R=[0,1,2].filter(i=>i!==T),sz=[p.sx,p.sy,p.sz];let L=R[0],B=R[1];if(L===1)[L,B]=[B,L];else if(B!==1&&Math.abs(sz[L]-p.L)>.2)[L,B]=[B,L];const up=B===1;
+  const H=p.holes||[],bl=s=>H.filter(h=>h.ax===T&&!h.thr&&h.s===s&&h.k!=='центр ножки').length;const s=fs||(bl(1)===bl(-1)&&p.inn?p.inn:bl(1)>=bl(-1)?1:-1);
+  const v=(i,k)=>{const a=[0,0,0];a[i]=k;return a},rt=v(L,1),u=v(B,up?1:-1),n=[rt[1]*u[2]-rt[2]*u[1],rt[2]*u[0]-rt[0]*u[2],rt[0]*u[1]-rt[1]*u[0]];
+  const flipL=n[T]!==s;const l=o=>r1(flipL?sz[L]-o[L]:o[L]),b=o=>r1(up?sz[B]-o[B]:o[B]);
   const NM=[['лево','право'],['низ','верх'],['зад','перед']],SD={0:['левая','правая'],1:['нижняя','верхняя'],2:['задняя','передняя']};
-  return{T,L,B,s,l,b,w:sz[L],h:sz[B],left:NM[L][flipL?1:0],right:NM[L][flipL?0:1],top:NM[B][0],bot:NM[B][1],face:p.inn?(s===p.inn?'внутренняя':'наружная'):SD[T][s>0?1:0],back:p.inn?(s===p.inn?'наружная':'внутренняя'):SD[T][s>0?0:1],poly:p.poly&&p.poly.map(q=>{const o=[q[0]-p.x,0,q[1]-p.z];return[l(o),b(o)]})}}
+  return{T,L,B,s,l,b,w:sz[L],h:sz[B],left:NM[L][flipL?1:0],right:NM[L][flipL?0:1],top:up?NM[B][1]:NM[B][0],bot:up?NM[B][0]:NM[B][1],face:p.inn?(s===p.inn?'внутренняя':'наружная'):SD[T][s>0?1:0],back:p.inn?(s===p.inn?'наружная':'внутренняя'):SD[T][s>0?0:1],poly:p.poly&&p.poly.map(q=>{const o=[q[0]-p.x,0,q[1]-p.z];return[l(o),b(o)]})}}
 const holeTxt=h=>`Ø${h.d}${h.thr?' насквозь':'×'+r1(h.dep)}`;
-function drillLegend(p){const V=drillView(p),g={};p.holes.forEach(h=>{const sd=h.ax!==V.T?'торец':h.thr||h.s===V.s?'':'с обратной стороны';const k=`${holeTxt(h)} ${h.k}${sd&&sd!=='торец'?' ('+sd+')':''}${h.chk?' *':''}`;g[k]=(g[k]||0)+1});return Object.entries(g).map(([k,n])=>`${n} × ${k}`).concat(p.cuts?[`${p.cuts.length} × вырез ${p.cuts[0].w}×${p.cuts[0].h} под навес *`]:[])}
-const KC={'навес':'#0f7f86','TIP-ON':'#b0457a','ответная':'#b0457a','конфирмат':'#1f5fa8','шкант':'#1f5fa8','болт':'#1f5fa8','эксцентрик':'#1f5fa8','полкодержатель':'#2d7d46','запас':'#2d7d46','направляющая':'#8a4bb0','чашка':'#c7381f','крепление':'#c7381f','площадка':'#c7381f','ручка':'#a06a00','центр':'#555555'};
+function drillLegend(p){const V=drillView(p),g={},kr=p.holes.filter(h=>h.k==='крепление петли'),cu=p.holes.find(h=>/^чашка/.test(h.k));p.holes.forEach(h=>{const sd=h.ax!==V.T?'торец':h.thr||h.s===V.s?'':'с обратной стороны';const k=`${holeTxt(h)} ${h.k}${sd&&sd!=='торец'?' ('+sd+')':''}${h.chk?' *':''}`;g[k]=(g[k]||0)+1});return Object.entries(g).map(([k,n])=>`${n} × ${k}`).concat(cu&&kr.length?(()=>{const c=p.holes.filter(h=>/^чашка/.test(h.k)).map(c=>{const a=kr.filter(h=>Math.hypot(...h.o.map((v,i)=>v-c.o[i]))<40);if(a.length<2)return'';const D=(i)=>Math.abs(a[0].o[i]-a[1].o[i]),ax=[0,1,2].sort((x,y)=>D(y)-D(x))[0],of=[0,1,2].filter(i=>i!==ax&&i!==c.ax)[0];return`крепление петли: два отверстия через ${r1(D(ax))} мм, на ${r1(Math.abs(a[0].o[of]-c.o[of]))} мм дальше от края, чем центр чашки`});return[...new Set(c.filter(Boolean))]})():[]).concat(p.cuts?[`${p.cuts.length} × вырез ${p.cuts[0].w}×${p.cuts[0].h} под навес *`]:[])}
+const KC={'навес':'#0f7f86','TIP-ON':'#b0457a','ответная':'#b0457a','конфирмат':'#1f5fa8','шкант':'#1f5fa8','болт':'#1f5fa8','эксцентрик':'#1f5fa8','полкодержатель':'#2d7d46','запас':'#2d7d46','направляющая':'#8a4bb0','подъёмник':'#b3540a','чашка':'#c7381f','крепление':'#c7381f','площадка':'#c7381f','ручка':'#a06a00','центр':'#555555'};
 const kcol=k=>KC[Object.keys(KC).find(x=>k.startsWith(x))]||'#222';
-function drawDrill(p){const V=drillView(p),D=Dr(),W=V.w,H=V.h,fs=Math.max(9,Math.max(W,H*1.3)/36);
-  if(V.poly)D.p(V.poly,{f:'#faf7f0',s0:'#222',lw:1.2});else D.r(0,0,W,H,{f:'#faf7f0',s0:'#222',lw:1.2});
-  const xs=new Set(),ys=new Set();
-  (p.cuts||[]).forEach(u=>{const o=(s,y)=>{const z=[0,0,0];z[u.ax]=s;z[1]=y;return z},A=o(u.a,u.y),E=o(u.a+u.w,u.y+u.h),xa=V.l(A),xb=V.l(E),ya=V.b(A),yb=V.b(E);D.r(Math.min(xa,xb),Math.min(ya,yb),Math.abs(xb-xa),Math.abs(yb-ya),{s0:'#0f7f86',lw:1.2,f:'#d5e8e9'});[xa,xb].forEach(x=>x>.5&&x<W-.5&&xs.add(x));[ya,yb].forEach(y=>y>.5&&y<H-.5&&ys.add(y))});
-  p.holes.forEach(h=>{const x=V.l(h.o),y=V.b(h.o),c=kcol(h.k);
-    if(h.ax===V.T){const o=!h.thr&&h.s!==V.s;const r=Math.max(h.d/2,fs*.16);D.c(x,y,r,{s0:c,f:h.thr?'#ffffff':o?'none':c,op:h.thr||o?0:.28,lw:h.thr?1.6:1,dash:o});if(h.thr){D.l(x-r*1.5,y,x+r*1.5,y,{lw:.5,s0:c});D.l(x,y-r*1.5,x,y+r*1.5,{lw:.5,s0:c})}xs.add(x);ys.add(y)}
-    else{const hr=h.ax===V.L,a=h.d/2,q=Math.min(h.dep,hr?W/2:H/2);if(hr){const e=x<W/2?0:W,z=x<W/2?q:W-q;D.r(Math.min(e,z),y-a,q,h.d,{s0:c,lw:.7,dash:1});ys.add(y)}else{const e=y<H/2?0:H,z=y<H/2?q:H-q;D.r(x-a,Math.min(e,z),h.d,q,{s0:c,lw:.7,dash:1});xs.add(x)}}});
-  const spread=(S,g)=>{const a=[...S].sort((p,q)=>p-q);let l=-1e9;return a.map(v=>{const q=Math.max(v,l+g);l=q;return[v,q]})};
-  spread(xs,fs*1.05).forEach(([v,q])=>{D.l(v,H,v,H+fs*.5,{lw:.35,s0:'#888'});D.l(v,H+fs*.5,q,H+fs*1.3,{lw:.35,s0:'#888'});const s=String(r1(v));D.t(q+fs*.33,H+fs*1.5+s.length*fs*.29,s,{fs:fs*.92,a:'m',rot:-90})});
-  spread(ys,fs*1.05).forEach(([v,q])=>{D.l(-fs*.5,v,0,v,{lw:.35,s0:'#888'});D.l(-fs*1.3,q,-fs*.5,v,{lw:.35,s0:'#888'});D.t(-fs*1.5,q+fs*.33,String(r1(v)),{fs:fs*.92,a:'e'})});
-  D.t(W/2,-fs*.5,V.top,{fs,a:'m',c:'#777777'});D.t(W/2,H-fs*.4,V.bot,{fs,a:'m',c:'#777777'});D.t(fs*1.1,H/2,V.left,{fs,a:'m',rot:-90,c:'#777777'});D.t(W-fs*.4,H/2,V.right,{fs,a:'m',rot:-90,c:'#777777'});return D}
+// группы размеров: каждая группа отверстий получает свою размерную линию
+const GRP=[['j',/^(конфирмат|шкант|болт|эксцентрик)/],['r',/^направ/],['l',/^подъём/],['h',/^чашка/],['p',/^площадка/],['s',/^(полкодерж|запас)/],['n',/^ручка/],['c',/^(навес|TIP|ответн|центр)/],['f',/^крепление фронта/]];
+const grpOf=h=>{const g=GRP.find(g=>g[1].test(h.k));return g?g[0]:h.k.startsWith('крепление петли')?'':'c'};
+function arw(D,x,y,dx,dy,k,c){D.p([[x,y],[x-dx*k-dy*k*.28,y-dy*k-dx*k*.28],[x-dx*k+dy*k*.28,y-dy*k+dx*k*.28]],{s0:c,f:c,lw:.2})}
+// цепочка размеров со стрелками. ver: вертикальная, side: куда вынос (-1 влево/вверх, +1 вправо/вниз). Возвращает занятую ширину
+function chain(D,P,q,side,ver,fs,c,b){const k=fs*.55,w=s=>s.length*fs*.56,at=(u,v)=>ver?[v,u]:[u,v],ln=(a,b,o)=>D.l(a[0],a[1],b[0],b[1],o);let wide=0,last=-1e9;
+  ln(at(P[0],q),at(P[P.length-1],q),{lw:.6,s0:c});
+  for(let i=1;i<P.length;i++){const u=P[i-1],v=P[i],d=r1(v-u);if(d<.3)continue;const t=String(d),m=(u+v)/2;
+    if(v-u>k*2.3){const[a,e]=[at(u,q),at(v,q)];ver?(arw(D,a[0],a[1],0,-1,k,c),arw(D,e[0],e[1],0,1,k,c)):(arw(D,a[0],a[1],-1,0,k,c),arw(D,e[0],e[1],1,0,k,c))}else[u,v].forEach(z=>{const a=at(z,q);D.c(a[0],a[1],fs*.13,{s0:c,f:c,lw:.3})});
+    if(v-u>w(t)+k*1.2){if(ver)D.t(q-fs*.25,m,t,{fs,a:'m',rot:-90,c,b});else D.t(m,q-fs*.25,t,{fs,a:'m',c,b})}
+    else{const z=Math.max(m,last+fs*1.08);last=z;const e=q+side*fs*.9;ln(at(m,q),at(z,e),{lw:.35,s0:c});if(ver)D.t(e+side*fs*.15,z+fs*.35,t,{fs:fs*.92,a:side>0?'s':'e',c,b});else D.t(z+fs*.33,e+side*(fs*.2+w(t)/2),t,{fs:fs*.92,a:'m',rot:-90,c,b});wide=Math.max(wide,w(t)+fs*.9)}}
+  return wide}
+function drawDrill(p,o={}){const V=drillView(p,o.s),D=Dr(),W=V.w,H=V.h,fs=Math.max(9,Math.min(Math.max(W,H)/29,Math.max(W/8,H/46))),HL=p.holes.filter(h=>!o.only||o.only.test(h.k)&&(h.ax!==V.T||h.thr||h.s===V.s));
+  if(V.poly)D.p(V.poly,{f:'#fdfcf8',s0:'#222',lw:1.6});else D.r(0,0,W,H,{f:'#fdfcf8',s0:'#222',lw:1.6});
+  const boxes=[],G=(p.gh||[]).filter(g=>g.pts&&(g.t==='fr'||g.s===V.s)),RN=G.filter(g=>g.t==='run').sort((a,b)=>a.row-b.row);
+  G.forEach(g=>D.p(g.pts.map(q=>[V.l(q),V.b(q)]),{s0:GH,lw:1.1,f:'#ece9e2'}));
+  const X={},Y={};const put=(S,g,v,far)=>{(S[g]=S[g]||{});const k=r1(v);if(S[g][k]===undefined||far<S[g][k])S[g][k]=far};
+  if(!o.only)(p.cuts||[]).forEach(u=>{const f=(s,y)=>{const z=[0,0,0];z[u.ax]=s;z[1]=y;return z},A=f(u.a,u.y),E=f(u.a+u.w,u.y+u.h),xa=V.l(A),xb=V.l(E),ya=V.b(A),yb=V.b(E);D.r(Math.min(xa,xb),Math.min(ya,yb),Math.abs(xb-xa),Math.abs(yb-ya),{s0:'#0f7f86',lw:1.2,f:'#d5e8e9'});[xa,xb].forEach(x=>x>.5&&x<W-.5&&put(X,'c',x,H-Math.max(ya,yb)));[ya,yb].forEach(y=>y>.5&&y<H-.5&&put(Y,'c',y,Math.min(xa,xb)))});
+  const col={};HL.forEach(h=>{const g=grpOf(h);if(g&&!col[g])col[g]=kcol(h.k)});if(!col.c)col.c='#0f7f86';
+  const left=g=>g!=='j',mark=[];
+  HL.forEach(h=>{const x=V.l(h.o),y=V.b(h.o),g=grpOf(h);if(!g)return;const eg=h.ax!==V.T;if(!eg||h.ax!==V.B)put(Y,g,y,left(g)?x:W-x);if(!eg||h.ax!==V.L)put(X,g,x,left(g)?H-y:y)});
+  // выносные линии от центров отверстий
+  const ord=S=>GRP.map(g=>g[0]).filter(g=>S[g]&&Object.keys(S[g]).length).sort((a,b)=>Object.keys(S[a]).length-Object.keys(S[b]).length),ks=o=>Object.keys(o).map(Number).sort((a,b)=>a-b);
+  let ql=-fs*1.6,qr=W+fs*1.6,qb=H+fs*1.6,qt=-fs*1.9;
+  ord(Y).forEach(g=>{const P=ks(Y[g]),L=left(g),c=col[g],ch=[0,...P,H];const small=ch.some((v,i)=>i&&v-ch[i-1]<=String(r1(v-ch[i-1])).length*fs*.56+fs*.66);if(L){P.forEach(y=>D.l(Y[g][y],y,ql-fs*.3,y,{lw:.45,s0:c}));const w=chain(D,ch,ql,-1,true,fs,c,g==='r'||g==='l');ql-=Math.max(fs*1.5,w+fs*.7)}else{P.forEach(y=>D.l(W-Y[g][y],y,qr+fs*.3,y,{lw:.45,s0:c}));const w=chain(D,ch,qr,1,true,fs,c);qr+=Math.max(fs*1.5,w+fs*.7)}});
+  ord(X).forEach(g=>{const P=ks(X[g]),L=left(g),c=col[g],ch=[0,...P,W];if(L){P.forEach(x=>D.l(x,H-X[g][x],x,qb+fs*.3,{lw:.45,s0:c}));const w=chain(D,ch,qb,1,false,fs,c,g==='r'||g==='l');qb+=Math.max(fs*1.5,w+fs*.7)}else{P.forEach(x=>D.l(x,X[g][x],x,qt-fs*.3,{lw:.45,s0:c}));const w=chain(D,ch,qt,-1,false,fs,c);qt-=Math.max(fs*1.5,w+fs*.7)}});
+  // габарит
+  [[0,1],[H,1]].forEach(([y])=>D.l(0,y,ql-fs*.3,y,{lw:.4,s0:'#777'}));chain(D,[0,H],ql,-1,true,fs*1.05,'#222',1);[0,W].forEach(x=>D.l(x,H,x,qb+fs*.3,{lw:.4,s0:'#777'}));chain(D,[0,W],qb,1,false,fs*1.05,'#222',1);
+  HL.forEach(h=>{const x=V.l(h.o),y=V.b(h.o),c=kcol(h.k);
+    if(h.ax===V.T){const bk=!h.thr&&h.s!==V.s,r=Math.max(h.d/2,fs*.17),e=Math.max(r*1.35,fs*.38);D.c(x,y,r,{s0:c,f:h.thr?'#ffffff':bk?'none':c,op:h.thr||bk?0:.25,lw:h.thr?1.6:1.1,dash:bk});D.l(x-e,y,x+e,y,{lw:.6,s0:c});D.l(x,y-e,x,y+e,{lw:.6,s0:c});boxes.push([x-e,y-e,x+e,y+e]);mark.push({h,x,y,r,c,bk})}
+    else{const hr=h.ax===V.L,a=h.d/2,q=Math.min(h.dep,hr?W/2:H/2);if(hr){const e=x<W/2?0:W,z=x<W/2?q:W-q;D.r(Math.min(e,z),y-a,q,h.d,{s0:c,lw:.8,dash:1})}else{const e=y<H/2?0:H,z=y<H/2?q:H-q;D.r(x-a,Math.min(e,z),h.d,q,{s0:c,lw:.8,dash:1})}}});
+  // подписи: направляющие, механизмы, диаметры
+  const fit=(x,y,w,h)=>x>fs*.2&&y>fs*.2&&x+w<W-fs*.2&&y+h<H-fs*.2&&!boxes.some(b=>x<b[2]&&x+w>b[0]&&y<b[3]&&y+h>b[1]),tw=(t,f)=>t.length*f*.55;
+  RN.forEach((g,i)=>{const f=fs*.82,xs=g.pts.map(q=>V.l(q)),yy=H-g.row;for(const t of[`${ordn(i)}: ${r1(g.row)} от низа, L ${g.NL}`,`${ordn(i)}: ${r1(g.row)}`]){const w=tw(t,f),x0=Math.min(...xs),x1=Math.max(...xs);const c=[.5,.62,.4,.7,.3].map(k=>x0+(x1-x0)*k-w/2),ys=g.pts.map(q=>V.b(q)),yv=[Math.min(...ys)-f*1.2,Math.max(...ys)+f*.1,yy+f*.45,yy-f*1.55];let ok=0;for(const y of yv){for(const x of c)if(fit(x,y,w,f*1.05)){D.t(x,y+f*.85,t,{fs:f,a:'s',c:'#6f6b63'});boxes.push([x,y,x+w,y+f*1.1]);ok=1;break}if(ok)break}if(ok)break}});
+  G.filter(g=>g.t==='lift').forEach(g=>{const f=fs*.82,xs=g.pts.map(q=>V.l(q)),ym=Math.max(...g.pts.map(q=>V.b(q))),w=tw(g.nm,f),x=Math.max(fs*.4,Math.min(W-w-fs*.4,(Math.min(...xs)+Math.max(...xs)-w)/2));D.t(x,ym+f*1.1,g.nm,{fs:f,a:'s',c:'#6f6b63'});boxes.push([x,ym,x+w,ym+f*1.2])});
+  const seen={};mark.forEach(m=>{const t=`Ø${m.h.d}${m.h.thr?' насквозь':', глуб. '+r1(m.h.dep)}${m.bk?' сзади':''}`,key=t+m.c;if(seen[key])return;const f=fs*.86,w=tw(t,f);
+    for(const[dx,dy]of[[1.4,-1.8],[1.4,1.2],[-1.4,-1.8],[-1.4,1.2],[2.4,-3.4],[2.4,2.8],[-2.4,-3.4],[-2.4,2.8],[3.6,-5],[3.6,4.4],[-3.6,-5],[-3.6,4.4]]){const x=dx>0?m.x+m.r+dx*fs:m.x-m.r+dx*fs-w,y=m.y+dy*fs+(dy>0?m.r:-m.r);if(!fit(x,y,w,f*1.1))continue;const ex=dx>0?x:x+w,ey=y+f*1.15,L=Math.hypot(ex-m.x,ey-m.y),ux=(m.x-ex)/L,uy=(m.y-ey)/L;D.l(m.x,m.y,ex,ey,{lw:.5,s0:m.c});D.l(x,ey,x+w,ey,{lw:.5,s0:m.c});arw(D,m.x-ux*m.r,m.y-uy*m.r,ux,uy,fs*.4,m.c);D.t(x,y+f*.9,t,{fs:f,a:'s',c:m.c});boxes.push([x,y,x+w,ey+fs*.1]);seen[key]=1;break}});
+  const nm=(t,q,r)=>{const f=fs*.85,w=tw(t,f);for(const k of[.5,.4,.62,.3,.72,.2,.84]){const[x,y,a,h]=r?[q,H*k-w/2,f,w]:[W*k-w/2,q,w,f];if(k!==.84&&!fit(x,y,a,h))continue;r?D.t(x+f*.85,y+w/2,t,{fs:f,a:'m',rot:-90,c:'#8a867d'}):D.t(x,y+f*.85,t,{fs:f,a:'s',c:'#8a867d'});return}};nm(V.top,fs*.35);nm(V.bot,H-fs*1.2);nm(V.left,fs*.35,1);nm(V.right,W-fs*1.2,1);return D}
+const drawMt=(p,s)=>drawDrill(p,{s,only:/^(направ|подъём)/});
+// ---- разметка направляющих и подъёмников: боковина стоит, низ внизу
+const GH='#a9a59b',ordn=i=>`${i+1}-я`;
+const mtFaces=p=>[1,-1].filter(s=>(p.gh||[]).some(g=>g.t!=='fr'&&g.s===s));
+const mtRuns=(p,s)=>p.gh.filter(g=>g.t==='run'&&g.s===s).sort((a,b)=>a.row-b.row),mtLifts=(p,s)=>p.gh.filter(g=>g.t==='lift'&&g.s===s);
+const mtSide=(p,s)=>/^side/.test(p.key)?'изнутри шкафа':s>0?'сторона справа':'сторона слева';
+function mtText(p,s){const R=mtRuns(p,s),o=[],H=p.sy,seen={};R.forEach((g,i)=>{const n=sysNm(g.id);o.push(`${ordn(i)} снизу: ${n}, длина ${g.NL}. Центр отверстий ${r1(g.row)} мм от низа плиты${i?`, ${r1(g.row-R[i-1].row)} мм от ${i}-й`:''}; от переднего края ${g.xs.join(' и ')} мм${g.chk?' *':''}`);seen[g.id]=g});
+  if(R.length)o.push('Отверстия Ø5×12 под системный винт (евровинт) 6×14,5; под шуруп 4×16 достаточно наметки');Object.values(seen).filter(g=>g.src).forEach(g=>o.push(`${sysNm(g.id)}: ${g.src}`));
+  mtLifts(p,s).forEach(g=>{if(!g.ys.length){o.push(`${g.nm}: ${g.src}`);return}o.push(`${g.nm}: ${g.ys.map(y=>`${y} мм от верха плиты (${r1(H-y)} от низа)`).join(' и ')}; от переднего края ${g.x1.join(', ')} мм; ${g.txt}${g.chk?' *':''}`);if(g.scr.length)o.push('Шурупы (от переда / от верха): '+g.scr.map(v=>v.join(' / ')).join('; '));o.push(`${g.nm}: ${g.src}${g.ld?`. Нужна глубина внутри от ${g.ld} мм`:''}`)});return o}
+const sysNm=id=>((SYS0[id]||{}).n||id).replace(/ \(.*/,'');
 const drilled=PR=>PR.mods.filter(o=>o.no).flatMap(o=>o.c.parts.filter(p=>p.holes&&(p.holes.length||p.cuts)).map(p=>({o,p})));
 function drillPDF(PR){const doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});[['R','normal'],['B','bold']].forEach(([f,s])=>{doc.addFileToVFS(f+'.ttf',window['FONT_'+f]);doc.addFont(f+'.ttf','R',s)});
-  let pg=0,cell=9,cur=null;const G=PR.G;const page=o=>{if(pg)doc.addPage();pg++;cell=0;cur=o.no;doc.setFont('R','bold');doc.setFontSize(14);doc.setTextColor('#222222');doc.text(`Присадка: №${o.no} ${o.m.name}`,12,13);doc.setFont('R','normal');doc.setFontSize(8);doc.text(`${G.name}. Размеры от левого и верхнего края чертежа, мм. Пунктир: торец или обратная сторона. Звёздочка *: сверить с картой производителя`,12,18);doc.text(String(pg),285,205,{align:'right'})};
-  drilled(PR).forEach(({o,p})=>{if(cur!==o.no||cell>3)page(o);const x=12+(cell%2)*139,y=22+Math.floor(cell/2)*91,V=drillView(p);cell++;doc.setDrawColor('#d8d3c9');doc.setLineWidth(.15);doc.setLineDashPattern([],0);doc.rect(x,y,135,88);
-    doc.setFont('R','bold');doc.setFontSize(9);doc.text(`${p.no} ${p.name}`,x+2,y+4.5);doc.setFont('R','normal');doc.setFontSize(7.5);doc.text(`${p.L}×${p.B}×${p.T}. Вид на сторону: ${V.face}`,x+2,y+8.3);
-    const t=doc.splitTextToSize(drillLegend(p).join(';  '),131).slice(0,5);doc.text(t,x+2,y+12);const hh=12+t.length*3.1;pdfDraw(doc,drawDrill(p),x+2,y+hh,131,86-hh)});return doc}
-function drillCSV(PR){const q=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},R=[['№','Шкаф','Деталь','Длина','Ширина','Толщина','Вид на сторону','X от левого','Y от верхнего','Диаметр','Глубина','Где','Назначение','Сверить']];
-  drilled(PR).forEach(({o,p})=>{const V=drillView(p);(p.cuts||[]).forEach(u=>R.push([p.no,o.no,p.name,V.w,V.h,p.T,V.face,'','','','насквозь','верхний угол',`вырез под навес ${u.w}×${u.h}`,'да']));p.holes.forEach(h=>{const x=V.l(h.o),y=V.b(h.o),end=h.ax===V.T?(h.thr?'насквозь':h.s===V.s?V.face:V.back):'торец '+(h.ax===V.L?(x<V.w/2?V.left:V.right):(y<V.h/2?V.top:V.bot));R.push([p.no,o.no,p.name,V.w,V.h,p.T,V.face,x,y,h.d,r1(h.dep),end,h.k,h.chk?'да':''])})});return'\ufeff'+R.map(r=>r.map(q).join(';')).join('\r\n')}
+  let pg=0,occ=[1,1,1,1],cur=null;const G=PR.G;const page=o=>{if(pg)doc.addPage();pg++;occ=[0,0,0,0];cur=o.no;doc.setFont('R','bold');doc.setFontSize(14);doc.setTextColor('#222222');doc.text(`Присадка: №${o.no} ${o.m.name}`,12,13);doc.setFont('R','normal');doc.setFontSize(8);doc.text(`${G.name}. Размеры в мм, выносные линии от центров отверстий. Пунктир: торец или обратная сторона. Звёздочка *: сверить с картой производителя`,12,18);doc.text(String(pg),285,205,{align:'right'})};
+  const box=(o,p,sub,L,ml,dr)=>{const V=drillView(p),tall=V.h>450&&V.h>V.w*1.12,find=()=>tall?[0,1].find(c=>!occ[c]&&!occ[c+2]):[0,1,2,3].find(c=>!occ[c]);if(cur!==o.no||find()===undefined)page(o);const c=find();occ[c]=1;if(tall)occ[c+2]=1;const x=12+(c%2)*139,y=22+Math.floor(c/2)*91,h=tall?179:88;doc.setDrawColor('#d8d3c9');doc.setLineWidth(.15);doc.setLineDashPattern([],0);doc.rect(x,y,135,h);
+    doc.setFont('R','bold');doc.setFontSize(9);doc.text(`${p.no} ${p.name}`,x+2,y+4.5);doc.setFont('R','normal');doc.setFontSize(7.5);doc.text(sub,x+2,y+8.3);
+    const t=L.flatMap(v=>doc.splitTextToSize(v,131)).slice(0,tall?14:ml);doc.text(t,x+2,y+12);const hh=12+t.length*3.1;pdfDraw(doc,dr,x+2,y+hh,131,h-hh-2)};
+  drilled(PR).forEach(({o,p})=>{box(o,p,`${p.L}×${p.B}×${p.T}. Вид на сторону: ${drillView(p).face}`,[drillLegend(p).join(';  ')],5,drawDrill(p));
+    mtFaces(p).forEach(s=>box(o,p,`Разметка направляющих и подъёмников, ${mtSide(p,s)}`,mtText(p,s),9,drawMt(p,s)))});return doc}
+function drillCSV(PR){const q=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},R=[['№','Шкаф','Деталь','Длина','Ширина','Толщина','Вид на сторону','X от левого','Y от верхнего','Диаметр','Глубина','Где','Назначение','Сверить','От низа плиты','От переднего края']];
+  drilled(PR).forEach(({o,p})=>{const V=drillView(p);(p.cuts||[]).forEach(u=>R.push([p.no,o.no,p.name,V.w,V.h,p.T,V.face,'','','','насквозь','верхний угол',`вырез под навес ${u.w}×${u.h}`,'да']));p.holes.forEach(h=>{const x=V.l(h.o),y=V.b(h.o),end=h.ax===V.T?(h.thr?'насквозь':h.s===V.s?V.face:V.back):'торец '+(h.ax===V.L?(x<V.w/2?V.left:V.right):(y<V.h/2?V.top:V.bot));R.push([p.no,o.no,p.name,V.w,V.h,p.T,V.face,x,y,h.d,r1(h.dep),end,h.k,h.chk?'да':'',V.T===0&&p.grp==='body'&&h.ax===0?r1(h.o[1]):'',V.T===0&&p.grp==='body'&&h.ax===0?r1(p.sz-h.o[2]):''])})});return'\ufeff'+R.map(r=>r.map(q).join(';')).join('\r\n')}
 function drillDXF(PR){let o='0\nSECTION\n2\nENTITIES\n',X=0,Y=0,rh=0;const ln=(l,a,b,c,d)=>o+=`0\nLINE\n8\n${l}\n10\n${r1(a)}\n20\n${r1(b)}\n11\n${r1(c)}\n21\n${r1(d)}\n`,ci=(l,x,y,r)=>o+=`0\nCIRCLE\n8\n${l}\n10\n${r1(x)}\n20\n${r1(y)}\n40\n${r}\n`,tx=(x,y,h,s)=>o+=`0\nTEXT\n8\nTEXT\n10\n${r1(x)}\n20\n${r1(y)}\n40\n${h}\n1\n${s}\n`;const nm=v=>String(r1(v)).replace('.','_');
   drilled(PR).forEach(({p})=>{const V=drillView(p);if(X+V.w>12000){X=0;Y+=rh+250;rh=0}const pt=V.poly||[[0,0],[V.w,0],[V.w,V.h],[0,V.h]];pt.forEach((a,i)=>{const b=pt[(i+1)%pt.length];ln('CUT',X+a[0],Y+V.h-a[1],X+b[0],Y+V.h-b[1])});tx(X,Y+V.h+25,24,`${p.no} ${r1(V.w)}x${r1(V.h)}x${p.T}`);
     (p.cuts||[]).forEach(u=>{const o=(s,y)=>{const z=[0,0,0];z[u.ax]=s;z[1]=y;return z},A=o(u.a,u.y),E=o(u.a+u.w,u.y+u.h),x0=X+V.l(A),x1=X+V.l(E),y0=Y+V.h-V.b(A),y1=Y+V.h-V.b(E);ln('CHECK_CUTOUT',x0,y0,x1,y0);ln('CHECK_CUTOUT',x1,y0,x1,y1);ln('CHECK_CUTOUT',x1,y1,x0,y1);ln('CHECK_CUTOUT',x0,y1,x0,y0)});
@@ -2070,7 +2184,7 @@ function mount(m,G,c){
   if(c.hang.length&&c.kg>c.hang[0].K.cap*.5)c.warn.push(`Шкаф весит около ${c.kg} кг без посуды: для ${c.hang[0].K.n} это много, возьмите навес сильнее`);
   // --- TIP-ON
   const tp=tipOf(m,G);if(!tp)return;const V=P.filter(p=>p.grp==='body'&&p.mat==='c');
-  P.filter(p=>p.door&&!p.door.nh&&!p.door.pull&&!p.door.down&&(p.door.hx!==undefined||p.door.hz!==undefined||p.door.lift)).forEach(p=>{
+  P.filter(p=>p.door&&!p.door.nh&&!p.door.fa&&!p.door.pull&&!p.door.down&&(p.door.hx!==undefined||p.door.hz!==undefined||p.door.lift)).forEach(p=>{
     const D=p.door,i=D.hz!==undefined?2:0,yy=d.y0+p.y,low=up||yy>1500,long=tp==='long'||tp==='auto'&&p.sy>1300;p.tip=long?'long':'short';
     HW(long?'Blum TIP-ON 956A1004 длинный, с магнитом':'Blum TIP-ON 956.1004 короткий, с магнитом',1,long?'отверстие Ø10×76':'отверстие Ø10×50');
     if(tp==='short'&&p.sy>1300)c.warn.push(`${p.name} выше 1300 мм: короткий TIP-ON не подойдёт, нужен длинный`);
@@ -2224,8 +2338,8 @@ function post(m,G,c){const d=c.d,P=c.parts,L2=m.corner==='L'||m.corner==='diag',
     else p.arm='full'});
   // ручки
   const lowSide=m.lvl==='up'?G.hsUp:m.lvl==='tall'?G.hsTall:G.hsLow;
-  FR.forEach(p=>{const id=hdId(m,G,p),h=hdInfo(G,id),D=p.door,o=m.fo&&m.fo[p.key]||{};p.hd=id;p.hty=h.ty;const door=D.hx!==undefined||D.hz!==undefined;if(tipOf(m,G)&&(door||D.lift)&&!D.nh&&!o.hd){p.hty='none';return}if(h.ty==='none'||h.ty==='bar'||h.ty==='knob'||D.down&&!D.last)return;
-    const s=o.hs||(D.pull||D.down?'top':D.lift?'bot':lowSide)||'side',e=s==='top'?'T':s==='bot'?'B':D.hz!==undefined?'Z':D.hx>0?'L':'R';p.he=e;p.hl=h.ty==='profile'?0:+h.len||0;const k=+h.ded||0;
+  FR.forEach(p=>{const id=hdId(m,G,p),h=hdInfo(G,id),D=p.door,o=m.fo&&m.fo[p.key]||{};p.hd=id;p.hty=h.ty;if(D.fa){p.hty='none';return}const door=D.hx!==undefined||D.hz!==undefined;if(tipOf(m,G)&&(door||D.lift)&&!D.nh&&!o.hd){p.hty='none';return}if(h.ty==='none'||h.ty==='bar'||h.ty==='knob'||D.down&&!D.last)return;
+    const s=(D.fold&&o.hs==='side'?'':o.hs)||(D.pull||D.down?'top':D.lift?'bot':D.fold?(m.lvl==='up'?'bot':'top'):lowSide)||'side',e=s==='top'?'T':s==='bot'?'B':D.hz!==undefined?'Z':D.hx>0?'L':'R';p.he=e;p.hl=h.ty==='profile'?0:+h.len||0;const k=+h.ded||0;
     if(h.mt&&p.T>h.mt)c.warn.push(`Ручка ${h.br} ${h.n} рассчитана на фронт 16–${h.mt} мм, а у вас ${p.T} мм`);
     const len=e==='T'||e==='B'?(p.or==='R'?p.sz:p.sx):p.sy;if(p.hl>len&&!o.hd){const fm=(p.hd||'').replace(/\d+$/,''),alt=Object.entries(HANDLES).filter(([k,q])=>k.replace(/\d+$/,'')===fm&&q.len<=len).sort((a,b)=>b[1].len-a[1].len)[0];if(alt){p.hd=alt[0];p.hl=+alt[1].len}}if(p.hl>len){c.warn.push(`${p.name}: ручка ${p.hl} мм длиннее стороны фронта ${r1(len)} мм`);p.hl=0}
     if(!k)return;p.hk=k;
@@ -2391,6 +2505,7 @@ const V3=(()=>{
       const nf=!ghost&&(opts.nofr||opts.nofrId===o.m.id);
       all.forEach(({p,mt})=>{const grp=p.grp;if(p.k==='cloth'&&!(opts.stuff&&!ghost))return;if(nf&&(/^front|^cp/.test(p.key||'')&&(p.door||p.or==='F'&&/^front/.test(p.key))||p.k==='mirror'&&grp))return;
         if(p.k&&grp&&M.acts[grp]&&M.acts[grp].off){addLeaf(p,mt,M.acts[grp].g,M.acts[grp].off);return}
+        if(p.door&&p.door.fold&&M.acts[grp]&&M.acts[grp].off){const a=M.acts[grp],o2=[p.door.pv[0],p.y,p.door.pv[1]],g2=new THREE.Group();g2.position.set((o2[0]-a.off[0])*S,(o2[1]-a.off[1])*S,(o2[2]-a.off[2])*S);a.g.add(g2);a.sub={g:g2,r:p.door.fr};const m=addLeaf(p,mt,g2,o2);hands(p,m,g2,o2);return}
         if(p.door&&!p.door.pull){const a=act(grp,p),dr=p.door;let px=p.x,py=p.y,pz=p.z;
           if(p.ry!==undefined){a.g.position.set((p.x+dr.hx*Math.cos(p.ry))*S,p.y*S,(p.z-dr.hx*Math.sin(p.ry))*S);a.base=p.ry;a.g.rotation.y=p.ry;const q={...p,x:-dr.hx,y:0,z:0,ry:0};const m=addLeaf(q,mt,a.g,[0,0,0]);m.userData.part=p;handleFor(p,o).forEach(h=>{const mm=mesh(h,mat('handle','',ghost),ghost);mm.position.set((h.x-dr.hx)*S,h.y*S,h.z*S);m.parent.add(mm);mm.userData=m.userData;M.leaves.push({m:mm,b:mm.position.clone(),e:M.leaves[M.leaves.length-1].e,p:h})});return}
           if(dr.down)py=dr.y;else if(dr.lift){py=p.y+p.sy}else if(dr.hz!==undefined){pz=p.z+dr.hz;if(o.m.side==='R')px=p.x+p.sx}else px=p.x+dr.hx;
@@ -2462,7 +2577,7 @@ const V3=(()=>{
   function apply(){let mv=false;{const T=exAll?1:0;if(Math.abs(T-exA)>.004){exA+=(T-exA)*.16;mv=true}else exA=T;genM.forEach(q=>q.t0&&q.g.position.lerpVectors(q.b0,q.t0,exA));genM.forEach(q=>{if(!q.p.gid||q.p.tr)return;const t=open[q.key]?1:0;if(Math.abs(t-q.v)>.004){q.v+=(t-q.v)*.14;mv=true}else q.v=t;vals[q.key]=q.v;q.m.position.x=q.v*q.p.dx*S})}for(const id in groups){const M=groups[id];const T=exT[id]?1:0;let e=ex[id]||0;if(Math.abs(T-e)>.004){e+=(T-e)*.16;mv=true}else e=T;ex[id]=e;
       if(M.t0)M.g.position.lerpVectors(M.b0,M.t0,e);M.leaves.forEach(l=>{l.m.position.copy(l.b).addScaledVector(l.e,e)});
       for(const k in M.acts){const a=M.acts[k],t=open[a.key]?1:0;if(Math.abs(t-a.v)>.004&&!a.jump){a.v+=(t-a.v)*.16;mv=true}else a.v=t;const v=a.v;vals[a.key]=v;
-        const dr=a.p&&a.p.door;if(a.slide)a.g.position.z=v*a.slide*S;else if(dr){if(dr.down)a.g.rotation.x=v*1.45;else if(dr.lift)a.g.rotation.x=-v*1.55;else a.g.rotation.y=(a.base||0)+dr.rot*v*1.75}}}
+        const dr=a.p&&a.p.door;if(a.slide)a.g.position.z=v*a.slide*S;else if(dr){if(dr.down)a.g.rotation.x=v*1.45;else if(dr.lift)a.g.rotation.x=-v*1.55;else a.g.rotation.y=(a.base||0)+dr.rot*v*1.75;if(a.sub)a.sub.g.rotation.y=a.sub.r*v*1.05}}}
     if(showStep())mv=true;return mv}
   function snap(){exA=exAll?1:0;for(const id in groups){ex[id]=exT[id]?1:0;for(const k in groups[id].acts){const a=groups[id].acts[k];a.v=open[a.key]?1:0}}apply()}
   let lb=[];function labels(){lb.forEach(s=>s.parent&&s.parent.remove(s));lb=[];for(const id in groups)if(exT[id]&&groups[id]&&!(opts.iso&&opts.sel&&opts.sel!==id)){const M=groups[id];M.leaves.forEach(l=>{if(!l.p.key||!l.m.userData.part||l.m.userData.part.vis)return;const q=l.m.userData.part,s=sprite(q.no,'#2a2b2d',.055);const p=l.p;s.position.set(p.sx/2*S,p.sy/2*S,(p.sz+4)*S);if(p.poly)s.position.set(p.x*S+.25,.03,p.z*S+.25);l.m.add(s);lb.push(s)})}need=true}
@@ -2752,7 +2867,8 @@ function drSet(){const G=S.G,D=G.dr,id=openD.drid||G.sys,R=runOf(G,id);return`${
   <h3>Ручки</h3>${fC('Сверлить под ручки (Ø5 насквозь)','S.G.dr.handles')}<div class="g2">${fN('Между центрами, двери','S.G.dr.cc')}${fN('Между центрами, ящики','S.G.dr.ccD')}${fN('От бокового края двери','S.G.dr.hX')}${fN('От верха или низа двери','S.G.dr.hY')}${fN('От верха фронта ящика','S.G.dr.hTop')}</div>${fC('Намечать центры ножек на дне','S.G.dr.legs')}
   <h3>Направляющие ящиков</h3>${fC('Сверлить под направляющие (Ø5×12)','S.G.dr.runners')}${fC('Сверлить крепление во фронтах ящиков (Ø10×12)','S.G.dr.fr')}<div class="warn"><p>Сверьте эти числа с картой своей системы до сверления. Пока галочка ниже не стоит, такие отверстия помечены звёздочкой.</p></div><label class="f">Система<select id="drid">${sysOpts.map(([k,n])=>`<option value="${k}" ${k===id?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
   <div class="g2" style="margin-top:9px"><label class="f">${id==='ball'?'Сдвиг от середины короба':id==='roll'?'Высота от низа короба':'Высота ряда от дна проёма'}<input type="number" step="any" data-dr1="${id}|h" value="${R.h}"></label>${R.fx!==undefined?`<label class="f">Фронт: от боковины внутрь<input type="number" step="any" data-dr1="${id}|fx" value="${R.fx}"></label><label class="f">Фронт: выше ряда на<input type="number" step="any" data-dr1="${id}|fy" value="${R.fy}"></label>`:''}</div>
-  ${NLG.map((n,i)=>`<label class="f" style="margin-top:8px">NL ${n}: отверстия от переда, через запятую<input type="text" inputmode="decimal" data-drx="${id}|${i}" value="${R.xs[i].join(', ')}"></label>`).join('')}<label class="c"><input type="checkbox" data-drok="${id}" ${R.ok?'checked':''}><span>Размеры сверил с картой</span></label>`}
+  ${NLG.map((n,i)=>`<label class="f" style="margin-top:8px">NL ${n}: отверстия от переда, через запятую<input type="text" inputmode="decimal" data-drx="${id}|${i}" value="${R.xs[i].join(', ')}"></label>`).join('')}<label class="c"><input type="checkbox" data-drok="${id}" ${R.ok?'checked':''}><span>Размеры сверил с картой</span></label>${R.src?`<p class="mut">Источник: ${esc(R.src)}.</p>`:''}${lfSet()}`}
+function lfSet(){const G=S.G,id=openD.lfid||G.lift,K=lftOf(G,id),f=(l,k,v)=>`<label class="f">${l}<input type="text" inputmode="decimal" data-lf="${id}|${k}" value="${v}"></label>`;return`<h3>Подъёмники</h3>${fC('Сверлить под подъёмники','S.G.dr.lifts')}<label class="f">Подъёмник<select id="lfid">${lifOpts.map(([k,n])=>`<option value="${k}" ${k===id?'selected':''}>${esc(n)}</option>`).join('')}</select></label><div class="g2" style="margin-top:9px">${f(K.out?'Ряды вниз от верха шкафа':'Ряды вниз от низа крышки','ys',K.ys.join(', '))}${f('Отверстия от переднего края','xs',K.xs.join(', '))}${f('Фронт: первое отверстие вниз от той же линии','fz',K.fz||'')}${f('Фронт: от боковины внутрь','fx',K.fx||'')}</div><label class="c"><input type="checkbox" data-lfok="${id}" ${K.ok?'checked':''}><span>Размеры сверил с картой</span></label><p class="mut">Источник: ${esc(K.src||'')}.</p>${G.dr.lf&&G.dr.lf[id]?`<button class="btn s" data-lfr="${id}">Вернуть исходные размеры</button>`:''}`}
 function tSet(){const G=S.G;return`<h2>Настройки</h2>
  ${det('mat','Плиты и декоры',decBtn('Корпус','S.G.mat.c',G.mat.c)+decBtn('Фасады низ и пеналы','S.G.mat.f',G.mat.f)+decBtn('Фасады верх','S.G.mat.u',G.mat.u)+decBtn('Задняя стенка (ДВП/ХДФ)','S.G.mat.b',G.mat.b)+decBtn('Дно и стенки ящиков','S.G.mat.d',G.mat.d)+decBtn('Столешница','S.G.mat.w',G.mat.w)+`<div class="g2">${fN('Толщина корпуса','S.G.t')}${fN('Задняя стенка','S.G.bt')}${fN('Плита для ящиков','S.G.dt')}${fS('Рисунок дерева на фасадах','S.G.grainF',[['v','вертикально'],['h','горизонтально']])}</div>`)}
  ${det('dep','Глубина: что отнимать',`<div class="g2">${fN('Глубина нижних','S.G.lowD')}${fN('Отнять у нижних','S.G.lowMinus')}${fN('Глубина верхних','S.G.upD')}${fN('Отнять у верхних','S.G.upMinus')}</div>${fC('Учитывать заднюю стенку (отнять от глубины)','S.G.bInc')}<p class="mut">Нижний: ${G.lowD} − ${G.lowMinus} = ${G.lowD-G.lowMinus}. Корпус ${mdims({lvl:'low',cols:[]},G).dc} + фронт ${G.ft}.</p>`)}
@@ -2820,7 +2936,7 @@ function tMods(){const f=S.sel&&find(S.sel),W=PR.L.W;
   if(m.ov||m.mw)h+=det('ov','Духовка и микроволновка',`<div class="g2"><label class="c"><input type="checkbox" data-app="oven" ${m.cols[0].rows.some(r=>r.t==='oven')?'checked':''}><span>Духовка</span></label><label class="c"><input type="checkbox" data-app="micro" ${m.cols[0].rows.some(r=>r.t==='micro')?'checked':''}><span>Микроволновка</span></label></div>${fC('Считать шкаф по размерам техники','m.link')}<div class="g2">${fN('Ширина ниши духовки','m.ov.w')}${fN('Высота ниши духовки','m.ov.h')}${fN('Ширина ниши микроволновки','m.mw.w')}${fN('Высота ниши микроволновки','m.mw.h')}</div>`);
   if(m.dw)h+=det('dw','Посудомойка',`<div class="rw"><button class="btn ${m.dw==45?'on':''}" data-dw="45">45 см</button><button class="btn ${m.dw==60?'on':''}" data-dw="60">60 см</button></div><p class="mut" style="margin-top:8px">Фронт ${r1(o.c.parts[0].B)}×${r1(o.c.parts[0].L)} мм посчитан сам. Можно разделить на два в разделе «Фасады».</p>`);
   const q=k=>`<button class="btn s" data-q="${k}">${{doorL:'Открывающийся',door2:'Двойной',lift:'Подъёмный',open:'Открытый',dd:'Дверь + ящик'}[k]}</button>`;
-  h+=det('front','Фасады и ящики',(L2?`<div class="g2">${fS('Фронт','m.cols.0.rows.0.t',[['doorR','двери'],['open','открытый']])}${fN('Полок','m.cols.0.rows.0.sh')}</div>${shUI(o,0,0,1)}`:
+  h+=det('front','Фасады и ящики',(L2?`<div class="g2">${fS('Фронт','m.cols.0.rows.0.t',[['doorR','двери'],['open','открытый']])}${m.corner==='L'?fS('Двери угла','m.cf',[['sep','две двери, каждая на своей стене'],['fold1','двойной складной фронт, петли на стене A'],['fold2','двойной складной фронт, петли на второй стене']],{nul:'обычные: две двери и угловая планка'}):''}${fN('Полок','m.cols.0.rows.0.sh')}</div>${shUI(o,0,0,1)}`:
     `${m.dw?'':`<div class="rw">${q('doorL')}${q('door2')}${q('dd')}${m.lvl==='up'?q('lift'):''}${q('open')}</div><div class="rw" style="margin:9px 0"><span>Выдвижные ящики:</span>${[1,2,3,4,5].map(n=>`<button class="btn s" data-dr="${n}">${n}</button>`).join('')}</div>${m.corner?'':`<div class="g2" style="margin-bottom:9px"><label class="f">Вертикальных секций<input type="number" min="1" max="6" id="ncol" value="${m.cols.length}"></label></div>`}`}${stepUI()}
      ${m.cols.map((c,ci)=>`${m.cols.length>1?`<h3>Секция ${ci+1}</h3>${fN('Внутренняя ширина секции',`m.cols.${ci}.w`,{nul:1,ph:'поровну'})}<div style="height:8px"></div>`:''}${c.rows.map((r,ri)=>rowUI(m,o,ci,ri)).reverse().join('')}<button class="btn s" data-ra="${ci}">+ ещё фронт сверху</button>`).join('')}`)+`<h3>Фронт этого шкафа</h3><div class="g2">${fN('Толщина фронта','m.own.ft',{nul:1,ph:S.G.ft})}</div><h3>Зазоры этого шкафа</h3><div class="g2">${fN('По бокам всего','m.gap.S',{nul:1,ph:S.G.gapS})}${fN('Между фронтами','m.gap.M',{nul:1,ph:S.G.gapM})}${fN('Сверху','m.gap.T',{nul:1,ph:S.G.gapT})}${fN('Снизу','m.gap.B',{nul:1,ph:S.G.gapB})}</div>`);
   h+=foSec(m,o);
@@ -2831,7 +2947,7 @@ function tMods(){const f=S.sel&&find(S.sel),W=PR.L.W;
   return h+partsUI(o)}
 const pcards=(ps,pre)=>`<div class="pts">${ps.map(p=>`<div class="pc"><b>${p.no} ${esc(p.name)}</b>${partSVG(p,pre+'|'+p.key)}<span class="mut">${p.T} мм${p.note?', '+esc(p.note):''}</span></div>`).join('')}</div>`;
 let dmode='edge',work=false;
-const dcards=ps=>{const L=ps.filter(p=>p.holes&&(p.holes.length||p.cuts));return L.length?`<div class="dcs">${L.map(p=>`<div class="pc"><b>${p.no} ${esc(p.name)}</b><span class="mut">${p.L}×${p.B}×${p.T}. Вид на сторону: ${drillView(p).face}</span>${toSVG(drawDrill(p),{label:'Присадка '+p.name})}<p style="margin:6px 0 0">${drillLegend(p).map(esc).join('<br>')}</p></div>`).join('')}</div>`:'<p class="mut">Отверстий нет. Включить: «Настройки», «Присадка».</p>'};
+const dcards=ps=>{const L=ps.filter(p=>p.holes&&(p.holes.length||p.cuts));return L.length?`<div class="dcs">${L.map(p=>`<div class="pc"><b>${p.no} ${esc(p.name)}</b><span class="mut">${p.L}×${p.B}×${p.T}. Вид на сторону: ${drillView(p).face}</span>${toSVG(drawDrill(p),{label:'Присадка '+p.name})}<p style="margin:6px 0 0">${drillLegend(p).map(esc).join('<br>')}</p></div>${mtFaces(p).map(q=>`<div class="pc"><b>${p.no} ${esc(p.name)}: разметка</b><span class="mut">Направляющие и подъёмники, ${mtSide(p,q)}. Низ плиты внизу.</span>${toSVG(drawMt(p,q),{label:'Разметка '+p.name})}<p style="margin:6px 0 0">${mtText(p,q).map(esc).join('<br>')}</p></div>`).join('')}`).join('')}</div>`:'<p class="mut">Отверстий нет. Включить: «Настройки», «Присадка».</p>'};
 const dseg=()=>`<div class="rw" style="margin-bottom:10px"><button class="btn s ${dmode==='edge'?'on':''}" data-dm="edge">Кромка</button><button class="btn s ${dmode==='drill'?'on':''}" data-dm="drill">Присадка</button></div>`;
 const legSVG=o=>{const d=drawLegs(o);return d?`<h3>Разметка ножек</h3>${toSVG(d,{label:'Разметка ножек'})}<div style="height:10px"></div>`:''};
 function plankUI(m,o){const p=o.c.d.pl,H=r1(p.y1-p.y0),D=r1(p.z1-p.z0),nb=PNB.get(m)||{},nm=k=>{const q=nb[k]&&PR.mods.find(x=>x.m.id===nb[k].id);return q?`${k==='L'?'левому':'правому'} шкафу №${q.no}`:null},md=m.ph||S.G.fillH;
@@ -2850,7 +2966,7 @@ function fitUps(m,was){const f=find(m.id);if(!f)return;const ov=()=>r1(layout(S)
   toast('Высокая планка заняла место вверху. Верхние шкафы не помещаются: уменьшите их')}
 const partsUI=o=>det('parts',`Детали и кромка (${o.c.parts.length})`,`${legSVG(o)}<p class="mut">Нажмите на край детали, чтобы поставить или убрать кромку. На размер кромка не влияет.</p>${pcards(o.c.parts,o.m.id)}`)+det('drl','Присадка этого шкафа',openD.drl?dcards(o.c.parts):'');
 const warnBox=()=>PR.warn.length?`<div class="warn">${PR.warn.slice(0,8).map(w=>`<p>${esc(w)}</p>`).join('')}</div>`:'';
-function tParts(){return`<h2>Детали по шкафам</h2>${dseg()}<p class="mut">${dmode==='edge'?'Красный край: кромка. Нажмите на край, чтобы изменить. Размер детали остаётся прежним.':'Размеры от левого и верхнего края чертежа. Пунктир: торец или обратная сторона. Звёздочка: сверить с картой производителя.'}</p>${PR.mods.filter(o=>o.no).map(o=>det('p'+o.m.id,`№${o.no} ${esc(o.m.name)}: ${r1(o.wd)}×${r1(o.c.d.H)}×${o.c.d.pl?r1(o.c.d.pl.z1-o.c.d.pl.z0):r1(o.c.d.dc+o.c.d.ft)}`,openD['p'+o.m.id]?toSVG(drawMod(o),{label:'Чертёж шкафа'})+(o.c.hw.length?`<p style="margin-top:8px">${o.c.hw.map(h=>`${esc(h.n)}${h.note&&h.note!=='м'?' ('+esc(h.note)+')':''}: <b>${h.q}${h.note==='м'?' м':' шт'}</b>`).join('<br>')}</p>`:'')+legSVG(o)+(dmode==='drill'?dcards(o.c.parts):pcards(o.c.parts,o.m.id)):'')).join('')}${det('pgen','Общие: цоколь, планки',pcards(PR.gen.filter(g=>!g.vis&&g.mat!=='wt'),'gen'))}`}
+function tParts(){return`<h2>Детали по шкафам</h2>${dseg()}<p class="mut">${dmode==='edge'?'Красный край: кромка. Нажмите на край, чтобы изменить. Размер детали остаётся прежним.':'Линии идут от центров отверстий, размеры цепочкой от края до края. Каждый цвет: своё крепление. Серый контур: направляющая или подъёмник. Пунктир: торец или обратная сторона. Звёздочка: сверить с картой производителя.'}</p>${PR.mods.filter(o=>o.no).map(o=>det('p'+o.m.id,`№${o.no} ${esc(o.m.name)}: ${r1(o.wd)}×${r1(o.c.d.H)}×${o.c.d.pl?r1(o.c.d.pl.z1-o.c.d.pl.z0):r1(o.c.d.dc+o.c.d.ft)}`,openD['p'+o.m.id]?toSVG(drawMod(o),{label:'Чертёж шкафа'})+(o.c.hw.length?`<p style="margin-top:8px">${o.c.hw.map(h=>`${esc(h.n)}${h.note&&h.note!=='м'?' ('+esc(h.note)+')':''}: <b>${h.q}${h.note==='м'?' м':' шт'}</b>`).join('<br>')}</p>`:'')+legSVG(o)+(dmode==='drill'?dcards(o.c.parts):pcards(o.c.parts,o.m.id)):'')).join('')}${det('pgen','Общие: цоколь, планки',pcards(PR.gen.filter(g=>!g.vis&&g.mat!=='wt'),'gen'))}`}
 function tCut(){NS=nesting(PR);const bad=NS.flatMap(n=>n.bad);const nb=NS.reduce((s,n)=>s+n.sheets.length,0);
   return`<h2>Раскрой плит</h2><div class="kp"><div><b>${nb}</b><span>листов всего</span></div><div><b>${PR.list.length}</b><span>деталей</span></div><div><b>${Math.ceil(edgeSum(PR).reduce((s,e)=>s+e.m,0))}</b><span>метров кромки</span></div></div>
   ${bad.length?`<div class="warn">${bad.map(p=>`<p>${p.no} ${esc(p.name)} ${p.L}×${p.B} не помещается на лист</p>`).join('')}</div>`:''}
@@ -2912,7 +3028,7 @@ let sio;function lazySw(){if(sio)sio.disconnect();sio=new IntersectionObserver(e
 function openDec(p){dq={p,s:'',b:/\.b$/.test(p)?'hdf':'',k:''};const o=(l,v,k)=>`<button class="btn s ${dq[k]===v?'on':''}" data-dq="${k}|${v}">${l}</button>`;
   const ui=()=>`<input type="search" id="dqs" placeholder="Код или название, например W1000 или дуб" value="${esc(dq.s)}" aria-label="Поиск декора"><div class="rw" style="margin:9px 0">${o('Все','','b')}${o('Egger','Egger','b')}${o('Kronospan','Kronospan','b')}${o('ДВП / ХДФ','hdf','b')}${o('Мои','my','b')}</div><div class="rw" style="margin-bottom:10px">${o('Любые','','k')}${o('Однотонные','u','k')}${o('Дерево','w','k')}${o('Камень','s','k')}${o('Металл','m','k')}</div><button class="btn s" id="upl">Загрузить фото своей плиты</button><p class="mut" style="margin-top:8px">Рисунок и цвет примерные. Для точного вида загрузите фото образца. Наличие и толщину уточните у продавца.</p><div id="dql">${decList()}</div>`;
   openDec.ui=()=>{$('dbd').innerHTML=ui();lazySw()};dlg('Выбор плиты',ui());lazySw()}
-function projUI(){const P=store.get(LSK)||{list:{}};return`<h3 style="margin-top:0">Новый проект</h3><div class="rw" style="margin-bottom:8px"><button class="btn p" id="impB">Загрузить чертёж: PDF или фото</button></div><div class="rw">${[['one','Пустая стена'],['L','Пустая угловая'],['U','Пустая П-образная'],['demo','Пример: прямая кухня'],['corner','Пример: угловая кухня'],['war','Пример: шкаф в спальню']].map(([k,n])=>`<button class="btn" data-new="${k}">${n}</button>`).join('')}</div><h3>Готовые варианты</h3><div class="rw"><button class="btn" data-newc="w">Шкаф или гардеробная</button><button class="btn" data-newc="h">Прихожая</button></div><h3>Мои проекты</h3><table>${Object.entries(P.list).sort((a,b)=>b[1].at-a[1].at).map(([id,p])=>`<tr><td>${esc(p.name)}<br><span class="mut">${new Date(p.at).toLocaleString('ru-RU')}</span></td><td class="n"><button class="btn s" data-open="${esc(id)}">${id===S.id?'Открыт':'Открыть'}</button> ${id===S.id?'':`<button class="btn s" data-rmp="${esc(id)}">Удалить</button>`}</td></tr>`).join('')}</table><h3>Файл проекта</h3><div class="rw"><button class="btn" id="expP">Сохранить в файл</button><button class="btn" id="impP">Открыть из файла</button></div>`}
+function projUI(){const P=store.get(LSK)||{list:{}};return`<div class="rw" style="margin-bottom:10px;align-items:center"><span class="mut">Версия программы: ${APPN}</span><button class="btn s" data-upd="1">Обновить программу</button></div><h3 style="margin-top:0">Новый проект</h3><div class="rw" style="margin-bottom:8px"><button class="btn p" id="impB">Загрузить чертёж: PDF или фото</button></div><div class="rw">${[['one','Пустая стена'],['L','Пустая угловая'],['U','Пустая П-образная'],['demo','Пример: прямая кухня'],['corner','Пример: угловая кухня'],['war','Пример: шкаф в спальню']].map(([k,n])=>`<button class="btn" data-new="${k}">${n}</button>`).join('')}</div><h3>Готовые варианты</h3><div class="rw"><button class="btn" data-newc="w">Шкаф или гардеробная</button><button class="btn" data-newc="h">Прихожая</button></div><h3>Мои проекты</h3><table>${Object.entries(P.list).sort((a,b)=>b[1].at-a[1].at).map(([id,p])=>`<tr><td>${esc(p.name)}<br><span class="mut">${new Date(p.at).toLocaleString('ru-RU')}</span></td><td class="n"><button class="btn s" data-open="${esc(id)}">${id===S.id?'Открыт':'Открыть'}</button> ${id===S.id?'':`<button class="btn s" data-rmp="${esc(id)}">Удалить</button>`}</td></tr>`).join('')}</table><h3>Файл проекта</h3><div class="rw"><button class="btn" id="expP">Сохранить в файл</button><button class="btn" id="impP">Открыть из файла</button></div>`}
 async function saveFile(name,data,type){const b=data instanceof Blob?data:new Blob([data],{type});try{const d=window.claude&&claude.use?await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),8000))]):null;if(d){await d.save({filename:name,data:b});return}}catch(e){toast('Файл не сохранён: '+(e&&e.message||'отменено'));return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 const fname=()=>(S.G.name.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'Проект');
@@ -2936,6 +3052,8 @@ document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
   if(t.id==='sI'){sh3.in=t.value;showPR();showUI();return}
   if(D.cam||D.camok){const[k,f]=(D.cam||D.camok).split('|');if(D.cam&&t.value==='')return;S.G.cam=S.G.cam||{};S.G.cam[k]=Object.assign({},S.G.cam[k],D.cam?{[f]:Math.max(0,+t.value)}:{ok:t.checked});commit();return}
   if(t.id==='camid'){openD.camid=t.value;panel(1);return}
+  if(t.id==='lfid'){openD.lfid=t.value;panel(1);return}
+  if(D.lf||D.lfok){const G=S.G;G.dr.lf=G.dr.lf||{};const k=(D.lf||D.lfok).split('|'),o=Object.assign({},G.dr.lf[k[0]]);if(D.lfok)o.ok=t.checked;else{const v=t.value.split(/[;\s]+|,\s+/).map(x=>+x.replace(',','.')).filter(x=>x>0&&x<900);if(k[1]==='ys'||k[1]==='xs')o[k[1]]=v;else{o[k[1]]=v[0]||0;if(k[1]==='fz'&&v[0]&&!lftOf(G,k[0]).fn)o.fn=2}}G.dr.lf[k[0]]=o;commit();return}
   if(t.id==='drid'){openD.drid=t.value;panel(1);return}
   if(D.work){work=t.checked;V3.opts.hide=true;if(!t.checked)V3.explode([S.sel],false);V3.set({iso:t.checked});t.checked?V3.focus(S.sel):V3.view(curV);bars();panel(1);return}
   if(D.wt){if(t.value==='')return;S.G.wt=+t.value;commit();return}
@@ -2962,6 +3080,7 @@ let raf;document.addEventListener('input',e=>{const t=e.target,D=t.dataset;if(D.
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(!k)return;const was=!!openD[k];openD[k]=e.target.open;if(was!==e.target.open&&(tab==='parts'&&e.target.open&&k[0]==='p'||k==='drl'&&e.target.open))panel(1)},true);
 document.addEventListener('click',e=>{const eg=e.target.closest('[data-edge]');if(eg){const[a,k,i]=eg.dataset.edge.split('|');if(a==='gen'){const p=PR.gen.find(g=>g.key===k),v=p.e.slice();v[i]=v[i]?0:1;S.edge[k]=v}else{const f=find(a),o=PR.mods.find(x=>x.m.id===a),p=o.c.parts.find(p=>p.key===k),v=p.e.slice();v[i]=v[i]?0:1;f.m.edge=f.m.edge||{};f.m.edge[k]=v}commit();return}
   const b=e.target.closest('button,[data-sel]');if(!b)return;const D=b.dataset,m=S&&selM();
+  if(D.lfr){delete S.G.dr.lf[D.lfr];commit();return}
   if(D.dm){dmode=D.dm;panel(1);return}
   if(D.step){step=+D.step;panel(1);padUI();return}if(D.stepc){const a=[1,5,10,32,50];step=a[(a.indexOf(step)+1)%5];padUI();if(tab==='mods')panel(1);return}
   if(D.tab){tab=D.tab;if(big&&innerWidth<=860){big=false;bars()}panel();return}
@@ -3007,6 +3126,15 @@ $('edB').checked=edOn;$('edB').addEventListener('change',e=>{edOn=e.target.check
 {const P=store.get(LSK);let j=null;if(P&&P.cur&&P.list[P.cur])j=P.list[P.cur].json;try{S=j?norm(JSON.parse(j)):newState('demo')}catch(e){S=newState('demo')}
  last=JSON.stringify(S);try{V3.init($('cv'),{pick,frame:plus})}catch(e){$('info').textContent='3D не запустился в этом браузере: '+e.message}
  calcAll();panel();V3.view(curV);cloudInit();if(document.fonts)document.fonts.ready.then(()=>V3.poke())}
+
+// ---- своя проверка новой версии: при открытии, при возврате на экран и раз в 5 минут
+const APPV=3;var APPN='27.12, №3';
+(()=>{let last=0,off=0;const go=async()=>{try{const sw=navigator.serviceWorker,r=sw&&await sw.getRegistration();if(r){const w0=r.active;await r.update();const w=r.installing||r.waiting;if(w)await Promise.race([new Promise(k=>w.addEventListener('statechange',()=>{if(w.state==='activated')k()})),new Promise(k=>setTimeout(k,25000))])}}catch(e){}try{location.reload()}catch(e){}};
+  async function chk(f){const n=Date.now();if(!f&&n-last<60000)return;last=n;try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const q=await r.json();if(!(q.v>APPV)||q.v<=off||document.getElementById('newv'))return;
+    const d=document.createElement('div');d.id='newv';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:9999;max-width:520px;margin:auto;background:#232426;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #0006';
+    const t=document.createElement('span');t.style.flex='1 1 180px';t.textContent='Вышла новая версия программы. Проект сохранён.';const b=document.createElement('button');b.className='btn p';b.textContent='Обновить';b.onclick=()=>{b.disabled=true;b.textContent='Обновляю…';go()};const x=document.createElement('button');x.className='btn';x.style.cssText='background:none;color:#fff;border-color:#777';x.textContent='Позже';x.onclick=()=>{off=q.v;d.remove()};d.append(t,b,x);document.body.append(d)}catch(e){}}
+  document.addEventListener('click',e=>{const u=e.target.closest('[data-upd]');if(u){u.disabled=true;u.textContent='Обновляю…';go()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});addEventListener('pageshow',()=>chk());addEventListener('focus',()=>chk());setInterval(()=>{if(!document.hidden)chk()},300000);setTimeout(()=>chk(1),2500)})();
 
 </script>
 <script>

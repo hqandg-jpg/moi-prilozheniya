@@ -36,15 +36,23 @@ const SYS0={
  legra:{n:'Blum LEGRABOX',f:'Blum',ty:'metal',bw:35,bl:10,rw:38,nl:NLS,h:[['N',66.5,39],['M',90.5,63],['K',128.5,101],['C',177,148],['F',241,212]]},
  antaro:{n:'Blum TANDEMBOX antaro',f:'Blum',ty:'metal',bw:75,bl:24,rw:87,nl:NLS,h:[['N',68.5,69],['M',83.6,84],['K',115.6,116],['C',167,167],['D',199,199]]},
  merivo:{n:'Blum MERIVOBOX',f:'Blum',ty:'metal',bw:51,bl:26,rw:51,nl:[270,300,350,400,450,500,550,600],h:[['N',68.5,60.5],['M',91,83],['K',129,121],['E',192,184]]},
- avan:{n:'Hettich AvanTech YOU',f:'Hettich',ty:'metal',bw:24,bl:21,rw:24,nl:NLS,h:[['77',77,77],['101',101,101],['139',139,139],['187',187,187],['251',251,251]],chk:'высоту задней стенки сверьте с картой Hettich'},
+ avan:{n:'Hettich AvanTech YOU',f:'Hettich',ty:'metal',bw:24,bl:21,rw:24,nl:NLS,h:[['101',101,54],['139',139,92],['187',187,140.5],['251',251,204.5]]},
+ atira:{n:'Hettich InnoTech Atira',f:'Hettich',ty:'metal',eb:28.5,ebB:51.5,ebR:63,bw:76.5,bl:-10,rw:88,xd:12,nl:[260,300,350,420,470,520,620],h:[['70',70,70],['144 с рейлингом',144,144],['176 с рейлингом',176,144]],chk:'боковина 176 обычно идёт со стальной задней стенкой Hettich, задняя из плиты бывает 70 и 144 мм'},
+ arci:{n:'Hettich ArciTech',f:'Hettich',ty:'metal',eb:31,ebB:52.5,ebR:64,bw:82.5,bl:24.5,rw:94,nl:NLS,h:[['94',94,70],['126',126,102],['186',186,162],['218',218,194],['250',250,226]],chk:'в каталоге подтверждена только задняя стенка 102 мм для боковины 126, остальные высоты сверьте'},
+ axis:{n:'GTV AXIS PRO',f:'GTV',ty:'metal',bw:75,bl:24,rw:87,nl:[250,300,350,400,450,500,550,600],h:[['A 86',86,84],['B 120',120,116],['C 168',168,167],['D 200',200,199]]},
  gtvmb:{n:'GTV Modern Box',f:'GTV',ty:'metal',bw:86,bl:24,rw:97,nl:[270,300,350,400,450,500,550],h:[['A 84',84,84],['B 135',135,135],['C 167',167,167],['D 199',199,199]],chk:'высоту задней стенки сверьте с картой GTV'},
  tandem:{n:'Blum TANDEM (скрытые, короб из плиты)',f:'Blum',ty:'wood',inn:42,sl:10,nl:[270,300,350,400,450,500,550,600],rec:13},
  movento:{n:'Blum MOVENTO (скрытые, короб из плиты)',f:'Blum',ty:'wood',inn:42,sl:10,nl:[270,300,350,400,450,500,550,600],rec:13},
  ball:{n:'Шариковые H45 (короб из плиты)',f:'GTV / Hettich',ty:'wood',out:25.4,sl:0,nl:[250,300,350,400,450,500,550,600,650,700]},
  roll:{n:'Роликовые (короб из плиты)',f:'GTV / Blum',ty:'wood',out:25,sl:0,nl:[250,300,350,400,450,500,550,600]},
+ mslide:{n:'GTV Modern Slide (скрытые, короб из плиты)',f:'GTV',ty:'wood',inn:42,sl:10,nl:[250,300,350,400,450,500,550],rec:13,chk:'внутреннюю ширину короба сверьте с картой GTV'},
+ sevslim:{n:'Sevroll SEVROLLBOX Slim',f:'Sevroll',ty:'metal',bw:75,bl:7,rw:87,nl:[270,300,350,400,450,500,550],h:[['84',84,68],['116',116,100],['167',167,151],['199',199,183]],chk:'задняя стенка стоит на дне, поэтому она ниже боковины на 16 мм'},
+ sevdx:{n:'Sevroll DXS-3D / DXP-3D (скрытые, короб из плиты)',f:'Sevroll',ty:'wood',inn:42,sl:10,nl:[250,300,350,400,450,500,550],rec:13,chk:'внутреннюю ширину короба сверьте с картой Sevroll'},
+ rejsul:{n:'Rejs Ultra Box',f:'Rejs',ty:'metal',bw:75,bl:24,rw:87,nl:[300,350,400,450,500,550],h:[['86',86,86],['118',118,118],['167',167,167],['199',199,199]]},
+ rejscf:{n:'Rejs Comfort Box',f:'Rejs',ty:'metal',bw:75,bl:7,rw:89,nl:[270,300,350,400,450,500],h:[['86',86,54],['140',140,108],['164',164,132],['204',204,172]],chk:'высоту задней стенки сверьте с картой Rejs'},
  own:{n:'Своя система (свои вычеты)',f:'',ty:'metal',bw:75,bl:24,rw:87,nl:NLS,h:[['1',84,84],['2',135,135],['3',199,199]]}
 };
 const HINGES={
  b110:'Blum CLIP top BLUMOTION 110°',b107:'Blum CLIP top BLUMOTION 107°',b155:'Blum CLIP top BLUMOTION 155°',b170:'Blum CLIP top 170°',b95:'Blum CLIP top BLUMOTION 95° (толстые и профильные двери)',
  s110:'Hettich Sensys 110°',s165:'Hettich Sensys 165°',g110:'GTV Prestige 110° с доводчиком',x110:'Накладная петля 110° без доводчика'};
-const LIFTS={hktop:'Blum AVENTOS HK top',hks:'Blum AVENTOS HK-S',hkxs:'Blum AVENTOS HK-XS',hf:'Blum AVENTOS HF top (складной)',hl:'Blum AVENTOS HL top (вертикальный)',hs:'Blum AVENTOS HS top (откидной вверх)',gas:'Газовый лифт'};
+const LIFTS={hktop:'Blum AVENTOS HK top',hks:'Blum AVENTOS HK-S',hkxs:'Blum AVENTOS HK-XS',hf:'Blum AVENTOS HF top (складной)',hl:'Blum AVENTOS HL top (вертикальный)',hs:'Blum AVENTOS HS top (откидной вверх)',gtvp:'GTV PD-LIFT-P2O (как HK-S)',gas:'Газовый лифт (GTV, Hettich, Rejs)'};

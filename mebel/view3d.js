@@ -86,6 +86,7 @@ const V3=(()=>{
       const nf=!ghost&&(opts.nofr||opts.nofrId===o.m.id);
       all.forEach(({p,mt})=>{const grp=p.grp;if(p.k==='cloth'&&!(opts.stuff&&!ghost))return;if(nf&&(/^front|^cp/.test(p.key||'')&&(p.door||p.or==='F'&&/^front/.test(p.key))||p.k==='mirror'&&grp))return;
         if(p.k&&grp&&M.acts[grp]&&M.acts[grp].off){addLeaf(p,mt,M.acts[grp].g,M.acts[grp].off);return}
+        if(p.door&&p.door.fold&&M.acts[grp]&&M.acts[grp].off){const a=M.acts[grp],o2=[p.door.pv[0],p.y,p.door.pv[1]],g2=new THREE.Group();g2.position.set((o2[0]-a.off[0])*S,(o2[1]-a.off[1])*S,(o2[2]-a.off[2])*S);a.g.add(g2);a.sub={g:g2,r:p.door.fr};const m=addLeaf(p,mt,g2,o2);hands(p,m,g2,o2);return}
         if(p.door&&!p.door.pull){const a=act(grp,p),dr=p.door;let px=p.x,py=p.y,pz=p.z;
           if(p.ry!==undefined){a.g.position.set((p.x+dr.hx*Math.cos(p.ry))*S,p.y*S,(p.z-dr.hx*Math.sin(p.ry))*S);a.base=p.ry;a.g.rotation.y=p.ry;const q={...p,x:-dr.hx,y:0,z:0,ry:0};const m=addLeaf(q,mt,a.g,[0,0,0]);m.userData.part=p;handleFor(p,o).forEach(h=>{const mm=mesh(h,mat('handle','',ghost),ghost);mm.position.set((h.x-dr.hx)*S,h.y*S,h.z*S);m.parent.add(mm);mm.userData=m.userData;M.leaves.push({m:mm,b:mm.position.clone(),e:M.leaves[M.leaves.length-1].e,p:h})});return}
           if(dr.down)py=dr.y;else if(dr.lift){py=p.y+p.sy}else if(dr.hz!==undefined){pz=p.z+dr.hz;if(o.m.side==='R')px=p.x+p.sx}else px=p.x+dr.hx;
@@ -157,7 +158,7 @@ const V3=(()=>{
   function apply(){let mv=false;{const T=exAll?1:0;if(Math.abs(T-exA)>.004){exA+=(T-exA)*.16;mv=true}else exA=T;genM.forEach(q=>q.t0&&q.g.position.lerpVectors(q.b0,q.t0,exA));genM.forEach(q=>{if(!q.p.gid||q.p.tr)return;const t=open[q.key]?1:0;if(Math.abs(t-q.v)>.004){q.v+=(t-q.v)*.14;mv=true}else q.v=t;vals[q.key]=q.v;q.m.position.x=q.v*q.p.dx*S})}for(const id in groups){const M=groups[id];const T=exT[id]?1:0;let e=ex[id]||0;if(Math.abs(T-e)>.004){e+=(T-e)*.16;mv=true}else e=T;ex[id]=e;
       if(M.t0)M.g.position.lerpVectors(M.b0,M.t0,e);M.leaves.forEach(l=>{l.m.position.copy(l.b).addScaledVector(l.e,e)});
       for(const k in M.acts){const a=M.acts[k],t=open[a.key]?1:0;if(Math.abs(t-a.v)>.004&&!a.jump){a.v+=(t-a.v)*.16;mv=true}else a.v=t;const v=a.v;vals[a.key]=v;
-        const dr=a.p&&a.p.door;if(a.slide)a.g.position.z=v*a.slide*S;else if(dr){if(dr.down)a.g.rotation.x=v*1.45;else if(dr.lift)a.g.rotation.x=-v*1.55;else a.g.rotation.y=(a.base||0)+dr.rot*v*1.75}}}
+        const dr=a.p&&a.p.door;if(a.slide)a.g.position.z=v*a.slide*S;else if(dr){if(dr.down)a.g.rotation.x=v*1.45;else if(dr.lift)a.g.rotation.x=-v*1.55;else a.g.rotation.y=(a.base||0)+dr.rot*v*1.75;if(a.sub)a.sub.g.rotation.y=a.sub.r*v*1.05}}}
     if(showStep())mv=true;return mv}
   function snap(){exA=exAll?1:0;for(const id in groups){ex[id]=exT[id]?1:0;for(const k in groups[id].acts){const a=groups[id].acts[k];a.v=open[a.key]?1:0}}apply()}
   let lb=[];function labels(){lb.forEach(s=>s.parent&&s.parent.remove(s));lb=[];for(const id in groups)if(exT[id]&&groups[id]&&!(opts.iso&&opts.sel&&opts.sel!==id)){const M=groups[id];M.leaves.forEach(l=>{if(!l.p.key||!l.m.userData.part||l.m.userData.part.vis)return;const q=l.m.userData.part,s=sprite(q.no,'#2a2b2d',.055);const p=l.p;s.position.set(p.sx/2*S,p.sy/2*S,(p.sz+4)*S);if(p.poly)s.position.set(p.x*S+.25,.03,p.z*S+.25);l.m.add(s);lb.push(s)})}need=true}

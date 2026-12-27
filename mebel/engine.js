@@ -42,8 +42,10 @@ const CAT=[
  {g:'Нижние',id:'cargo',n:'Бутылочница',m:{lvl:'low',W:200,cols:[col([row('cargo')])]}},
  {g:'Нижние',id:'lopen',n:'Открытый с полками',m:{lvl:'low',W:300,cols:[col([row('open',{sh:2})])]}},
  {g:'Угловые',id:'cl',n:'Нижний угловой Г-образный',m:{lvl:'low',W:900,WB:900,corner:'L',topMode:'full',cols:[col([row('doorR')])]}},
+ {g:'Угловые',id:'clf',n:'Нижний угловой, двойной складной фронт',m:{lvl:'low',W:900,WB:900,corner:'L',cf:'fold1',topMode:'full',cols:[col([row('doorR')])]}},
  {g:'Угловые',id:'cb',n:'Нижний угловой прямой (слепой)',m:{lvl:'low',W:1100,corner:'blind',cols:[col([row('doorR')])]}},
  {g:'Угловые',id:'cul',n:'Верхний угловой Г-образный',m:{lvl:'up',W:600,WB:600,corner:'L',cols:[col([row('doorR',{sh:2})])]}},
+ {g:'Угловые',id:'culf',n:'Верхний угловой, двойной складной фронт',m:{lvl:'up',W:650,WB:650,corner:'L',cf:'fold1',cols:[col([row('doorR',{sh:2})])]}},
  {g:'Угловые',id:'cud',n:'Верхний угловой скошенный',m:{lvl:'up',W:600,WB:600,corner:'diag',cols:[col([row('doorR',{sh:2})])]}},
  {g:'Угловые',id:'cub',n:'Верхний угловой прямой (слепой)',m:{lvl:'up',W:700,corner:'blind',cols:[col([row('doorR',{sh:2})])]}},
  {g:'Верхние',id:'u1',n:'Верхний, одна дверь',m:{lvl:'up',W:450,cols:[col([row('doorL',{sh:2})])]}},
@@ -79,7 +81,7 @@ function heights(G){ // общий расчёт по высоте, одно по
   if(keys.includes(G.auto)){h[G.auto]=Math.max(0,rest);h.bal=Math.min(0,rest)}else h.bal=rest;
   h.upY=h.legs+h.lowH+h.wt+h.splash;h.tallH=h.upY+h.upH-h.legs;h.keys=keys;return h}
 
-function sysOf(G,id){return Object.assign({},SYS0[id]||SYS0.legra,G.sysOv&&G.sysOv[id]||{})}
+function sysOf(G,id){const s=SYS0[id]||SYS0.legra,e=s.eb?Math.max(8,s.eb-(+G.t||16)):0;return Object.assign({},s,e?{bw:r1(2*e+s.ebB),rw:r1(2*e+s.ebR)}:{},G.sysOv&&G.sysOv[id]||{})}
 function decor(G,code){return (G.custom||[]).find(d=>d.code===code)||DMAP[code]||DECORS[0]}
 
 // ---------- планка (форматка): высота по соседу, свои размеры, отступы ----------
@@ -188,6 +190,16 @@ function calc(m,G){
       const px=f0-0+ (sh)*Math.cos(a),pz=WB-(sh)*Math.sin(a);
       P('front0','Дверь угловая','f','F',px,fy,pz,wd,fh,ft,{e:fe,grp:'door',ry:a});const hn=hingeN(fh,wd,ft);parts[parts.length-1].door={hx:wd,rot:1};
       HW(HINGES[hingeKey(m,G)]+' + угловая площадка 45°',hn.n,'')}
+     else if(m.cf==='fold1'||m.cf==='fold2'||!m.cf&&!(pk>0)){ // двойной складной фронт: одна дверь на петлях 170°, вторая висит на ней
+      const two=m.cf==='fold2',s=f0+ft+d.gM,wa=(two?WB:W)-f0-d.gS,wb=(two?W:WB)-s-d.gS,nt={e:fe,grp:'door'};
+      const a=two?P('front1','Фронт складной, часть на петлях','f','R',f0,fy,f0,ft,fh,wa,nt):P('front0','Фронт складной, часть на петлях','f','F',f0,fy,f0,wa,fh,ft,nt);
+      const b=two?P('front0','Фронт складной, часть с ручкой','f','F',s,fy,f0,wb,fh,ft,nt):P('front1','Фронт складной, часть с ручкой','f','R',f0,fy,s,ft,fh,wb,nt);
+      const na=hingeN(fh,wa+wb,ft).n,nb=hingeN(fh,wb,ft).n;
+      if(a){a.door=two?{hz:wa,rot:-1,fa:1}:{hx:wa,rot:1,fa:1};a.fam='b170';a.hn=na}
+      if(a&&b)b.door=Object.assign(two?{hx:0,rot:-1}:{hz:0,rot:1},{nh:1,fold:a.key,fn:nb,pv:[f0+ft,f0+ft],fr:two?-1:1});
+      if(wa<170||wb<150)warn.push('Складной фронт слишком узкий: увеличьте левую или правую часть');
+      if(ft<15||ft>23)warn.push(`Складная петля 60° рассчитана на фронт 15–23 мм, а у вас ${ft} мм`);
+      HW(HINGES.b170,na);HW('Петля угловая складная Blum CLIP top 60° (79T8500)',nb,'между двумя фронтами');HW('Ответная планка под складную петлю',nb)}
      else{const s=f0+ft+(pk>0?pk+d.gM:d.gM);
       if(pk>0){P('cp1','Планка угловая 1','f','F',f0+ft,fy,f0,pk,fh,ft,{e:fe});P('cp2','Планка угловая 2','f','R',f0,fy,f0,ft,fh,pk+ft,{e:fe})}
       const w1=W-s-d.gS,w2=WB-s-d.gS;
@@ -195,8 +207,8 @@ function calc(m,G){
       const b=P('front1','Дверь угловая 2','f','R',f0,fy,s,ft,fh,w2,{e:fe,grp:'door2'});if(b)b.door={hz:w2,rot:-1};
       if(w1<150||w2<150)warn.push('Угловые двери слишком узкие: увеличьте левую или правую часть');
       const hn=hingeN(fh,w1,ft).n+hingeN(fh,w2,ft).n;
-      if(pk>0)HW(HINGES[hingeKey(m,G)],hn);else{HW(HINGES.b170,hingeN(fh,w1,ft).n);HW('Петля для складных дверей 60°',hingeN(fh,w1,ft).n)}}
-     if((G.handle==='bar'||G.handle==='knob')&&!tipOf(m,G))HW('Ручка',dg?1:2)}
+      HW(HINGES[hingeKey(m,G)],hn)}
+     if((G.handle==='bar'||G.handle==='knob')&&!tipOf(m,G))HW('Ручка',dg||parts.some(p=>p.door&&p.door.fold)?1:2)}
     common();if(m.side==='R')mirror();return{parts,hw,warn,vis,d,zones,run}}
 
   if(m.wr)return calcW({m,G,d,P,V,HW,drawer,common,parts,hw,warn,vis,zones,run,zb});
@@ -261,7 +273,7 @@ function calc(m,G){
       const hg=HINGES[hingeKey(m,G)],hnd=c=>{if(tipOf(m,G)&&DOORS[r.t]&&r.t!=='fridge')return;if(G.handle==='bar'||G.handle==='knob')HW('Ручка',c);else if(G.handle==='profile')HW('Профиль-ручка',r1(FW*c/1000),'м')};
       if(r.t==='doorL'||r.t==='doorR'){const R=blind?r.t==='doorR':r.t==='doorR';FN('front'+k,'Дверь',fxa,FW,q.y,q.h,'d'+k,R?{hx:FW,rot:1}:{hx:0,rot:-1});const h=hingeN(q.h,FW,ft);HW(hg,h.n);hnd(1);if(FW>650)warn.push(`Дверь шириной ${FW} мм: лучше сделать двойную`)}
       else if(r.t==='door2'){const w=Math.floor((FW-d.gM)/2*2)/2;FN('front'+k+'a','Дверь левая',fxa,w,q.y,q.h,'d'+k+'a',{hx:0,rot:-1});FN('front'+k+'b','Дверь правая',fxb-w,w,q.y,q.h,'d'+k+'b',{hx:w,rot:1});HW(hg,hingeN(q.h,w,ft).n*2);hnd(2)}
-      else if(r.t==='lift'){FN('front'+k,'Фронт подъёмный',fxa,FW,q.y,q.h,'d'+k,{lift:q.h});const kg=q.h*FW*ft*7.2e-7;HW(LIFTS[r.lift||G.lift],1,`фактор мощности ≈ ${Math.round(H*(kg+.3))}`);hnd(1)}
+      else if(r.t==='lift'){FN('front'+k,'Фронт подъёмный',fxa,FW,q.y,q.h,'d'+k,{lift:q.h,lid:r.lift||G.lift});const kg=q.h*FW*ft*7.2e-7;HW(LIFTS[r.lift||G.lift],1,`фактор мощности ≈ ${Math.round(H*(kg+.3))}`);hnd(1)}
       else if(r.t==='fixed')FN('front'+k,'Панель глухая',fxa,FW,q.y,q.h,'body');
       else if(r.t==='fridge'){const f=m.fr||{split:717};
         const a=Math.min(Math.max(150,+f.split||717),q.h-200);
@@ -288,7 +300,7 @@ function calc(m,G){
     const g=(b-a-n*t)/(n+1);return Array.from({length:n},(_,i)=>r1(a+g*(i+1)+t*i))}
   function drawer(k,nm,x0,x1,yb,fh,inner,r,grp,o){
     const id=r.sys||m.sys||G.sys,S=sysOf(G,id),LW=r1(x1-x0),dep=o?o.dep:dc-3-(planked?t:0)-(inner?ft+15:0);
-    let NL=r.nl?+r.nl:Math.max(0,...S.nl.filter(v=>v<=dep));
+    let NL=r.nl?+r.nl:Math.max(0,...S.nl.filter(v=>v+(S.xd||0)<=dep));
     if(!NL){warn.push('Глубины корпуса не хватает для направляющих '+S.n);return}
     if(NL>dep)warn.push(`Направляющая ${NL} мм длиннее внутренней глубины ${dep} мм`);
     const fz=o?o.fz:inner?f0-ft-12:f0,z0=fz-NL,by=yb+(inner?14:22),nt=`${S.n}, NL ${NL}`;
@@ -338,6 +350,7 @@ function calc(m,G){
   function mirror(){const MX=v=>r1(W-v);parts.forEach(p=>{if(p.poly){p.poly=p.poly.map(q=>[MX(q[0]),q[1]]).reverse()}
       if(p.ry){const c=Math.cos(p.ry),s=Math.sin(p.ry),ex=p.x+p.sx*c,ez=p.z-p.sx*s;p.x=MX(ex);p.z=r1(ez);p.ry=-p.ry;if(p.door)p.door={hx:0,rot:-1};return}
       p.x=MX(p.x+p.sx);
+      if(p.door&&p.door.fa&&p.door.hx!==undefined){p.door={hx:0,rot:-1,fa:1};return}if(p.door&&p.door.fold){const q=p.door;p.door=Object.assign({},q,q.hx!==undefined?{hx:p.sx}:{},{pv:[MX(q.pv[0]),q.pv[1]],fr:-q.fr});return}
       if(p.door){if(p.door.hx!==undefined)p.door=p.door.hx?{hx:0,rot:-1}:{hx:p.sx,rot:1};else if(p.door.hz!==undefined)p.door=Object.assign({},p.door,{rot:-p.door.rot})}
       if(p.key==='sideL'){p.key='sideR0'}});
     vis.forEach(v=>v.x=MX(v.x+v.sx))}

@@ -25,7 +25,7 @@ function mount(m,G,c){
   if(c.hang.length&&c.kg>c.hang[0].K.cap*.5)c.warn.push(`Шкаф весит около ${c.kg} кг без посуды: для ${c.hang[0].K.n} это много, возьмите навес сильнее`);
   // --- TIP-ON
   const tp=tipOf(m,G);if(!tp)return;const V=P.filter(p=>p.grp==='body'&&p.mat==='c');
-  P.filter(p=>p.door&&!p.door.nh&&!p.door.pull&&!p.door.down&&(p.door.hx!==undefined||p.door.hz!==undefined||p.door.lift)).forEach(p=>{
+  P.filter(p=>p.door&&!p.door.nh&&!p.door.fa&&!p.door.pull&&!p.door.down&&(p.door.hx!==undefined||p.door.hz!==undefined||p.door.lift)).forEach(p=>{
     const D=p.door,i=D.hz!==undefined?2:0,yy=d.y0+p.y,low=up||yy>1500,long=tp==='long'||tp==='auto'&&p.sy>1300;p.tip=long?'long':'short';
     HW(long?'Blum TIP-ON 956A1004 длинный, с магнитом':'Blum TIP-ON 956.1004 короткий, с магнитом',1,long?'отверстие Ø10×76':'отверстие Ø10×50');
     if(tp==='short'&&p.sy>1300)c.warn.push(`${p.name} выше 1300 мм: короткий TIP-ON не подойдёт, нужен длинный`);
