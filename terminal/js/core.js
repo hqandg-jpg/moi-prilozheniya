@@ -5,9 +5,11 @@ globalThis.T = globalThis.T || {};
 const C = T.core = {};
 // ---- размер и издержки ----
 // цена одного пункта на 1 единицу размера, $
-C.pipCost = (symbol, contract = 20) => ({EURUSD: 10, XAUUSD: 10, BTCUSDT: 1}[symbol] || contract);
-C.step = symbol => symbol === 'BTCUSDT' ? 0.001 : 0.01;
-C.notional = (symbol, size, price, contract = 20) => size * price * ({EURUSD: 100000, XAUUSD: 100, BTCUSDT: 1}[symbol] || contract);
+C.coins = {BTCUSDT: {pip: 1, step: 0.001, unit: 'BTC'}};                          // монеты и контракты Bybit: размер в штуках, комиссия в %
+C.coin = symbol => C.coins[symbol];
+C.pipCost = (symbol, contract = 20) => C.coin(symbol)?.pip ?? ({EURUSD: 10, XAUUSD: 10}[symbol] || contract);
+C.step = symbol => C.coin(symbol)?.step ?? 0.01;
+C.notional = (symbol, size, price, contract = 20) => size * price * (C.coin(symbol) ? 1 : {EURUSD: 100000, XAUUSD: 100}[symbol] || contract);
 // v: {symbol, pip, side, entry, stop, take, risk$ → money, leverage, contract, costs: {fee, spread, slip} | null, size?}
 C.position = v => {
   const long = v.side === 'long', cost = C.pipCost(v.symbol, v.contract), k = v.costs || {fee: 0, spread: 0, slip: 0}, step = C.step(v.symbol);
@@ -15,7 +17,7 @@ C.position = v => {
   if (![v.entry, v.stop, v.take].every(Number.isFinite)) return {error: 'Впишите вход, стоп и тейк'};
   if (!(stopPips > 0)) return {error: long ? 'Стоп должен быть ниже цены входа' : 'Стоп должен быть выше цены входа'};
   if (!(takePips > 0)) return {error: long ? 'Тейк должен быть выше цены входа' : 'Тейк должен быть ниже цены входа'};
-  const fee = exit => v.symbol === 'BTCUSDT' ? (v.entry + exit) * (k.fee || 0) / 100 : k.fee || 0;
+  const fee = exit => C.coin(v.symbol) ? (v.entry + exit) * (k.fee || 0) / 100 : k.fee || 0;
   const other = ((k.spread || 0) + 2 * (k.slip || 0)) * cost, lossPer = stopPips * cost + fee(v.stop) + other, winPer = takePips * cost - fee(v.take) - other;
   const size = v.size ?? Math.floor(v.money / lossPer / step + 1e-9) * step;
   const sum = C.notional(v.symbol, size, v.entry, v.contract);
@@ -37,7 +39,7 @@ C.enter = (test, o, risk, t) => {                                               
 };
 C.money = (test, d, exit, share = 1) => {                                        // результат доли сделки при выходе по цене exit
   const long = d.side === 'long', first = Math.abs(d.entry - d.firstStop), move = (long ? exit - d.entry : d.entry - exit) / first, size = d.size * share;
-  const fee = test.symbol === 'BTCUSDT' ? size * (d.entry + exit) * test.fee / 100 : size * test.fee, slip = size * test.slip * 2 * C.pipCost(test.symbol, test.contract);
+  const fee = C.coin(test.symbol) ? size * (d.entry + exit) * test.fee / 100 : size * test.fee, slip = size * test.slip * 2 * C.pipCost(test.symbol, test.contract);
   return {result: move * d.risk * share - fee - slip, fee, slip};
 };
 C.leave = (test, d, exit, t, why, share = d.left) => {                           // закрыть долю; закрыта вся — сделка уходит в список

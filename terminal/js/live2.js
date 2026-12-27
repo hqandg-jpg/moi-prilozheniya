@@ -44,6 +44,6 @@ const say = s => { const text = [T.hole, Math.abs(T.join || 0) > T.ASSETS[s].pip
 // ---- кнопка состояния ----
 const button = [...$('top').children].find(b => /История/.test(b.textContent) && b.querySelector('i')); button.classList.add('keep'); $('top').append(button); button.title = 'Онлайн-цены: включить или выключить';
 const connect = T.connect; T.connect = () => { if (T.test) return T.state('off'); return connect(); };
-button.onclick = () => { if (T.test || T.replay.on) return; T.S.live = !T.S.live; T.keep(); if (!T.S.live) T.dress(); if (T.S.live && !NAME[chart.symbol]) T.window('Живых цен для этого актива нет', `<p style="max-width:420px;line-height:1.6">Онлайн работают биткоин (Binance) и евро (Kraken). ${T.ASSETS[chart.symbol].name} открыт на истории</p>`); T.connect(); };
+button.onclick = () => { if (T.test || T.replay.on) return; T.S.live = !T.S.live; T.keep(); if (!T.S.live) T.dress(); if (T.S.live && !T.source.has(chart.symbol)) T.window('Живых цен для этого актива нет', `<p style="max-width:420px;line-height:1.6">Здесь ${T.ASSETS[chart.symbol].name} открыт на истории из архива. Живые золото, NASDAQ и S&P 500 есть в списке активов в группе Bybit</p>`); T.connect(); };
 addEventListener('offline', () => { if (T.S.live && ws) { drop(); T.state('lost'); } }); addEventListener('online', () => T.S.live && T.connect()); T.askLive = () => T.S.live && T.connect(); addEventListener('pagehide', drop);
 }

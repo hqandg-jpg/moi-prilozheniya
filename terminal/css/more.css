@@ -53,3 +53,4 @@ html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}bod
   .app .assets,.app .side{top:98px}.window{max-height:calc(100dvh - 40px)}
 }
 @media(max-width:800px){.page .cards .card{padding:14px}.page .cards .card>div[style*="space-between"]{font-size:12.5px;gap:4px}.page .cards .card>div>b{white-space:nowrap}}
+.page .seg{overflow-x:auto;scrollbar-width:none}.page .seg button{white-space:nowrap}

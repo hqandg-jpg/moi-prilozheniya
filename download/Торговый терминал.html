@@ -172,6 +172,7 @@ html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}bod
   .app .assets,.app .side{top:98px}.window{max-height:calc(100dvh - 40px)}
 }
 @media(max-width:800px){.page .cards .card{padding:14px}.page .cards .card>div[style*="space-between"]{font-size:12.5px;gap:4px}.page .cards .card>div>b{white-space:nowrap}}
+.page .seg{overflow-x:auto;scrollbar-width:none}.page .seg button{white-space:nowrap}
 </style>
 </head>
 <body data-theme="dark">
@@ -241,9 +242,11 @@ globalThis.T = globalThis.T || {};
 const C = T.core = {};
 // ---- размер и издержки ----
 // цена одного пункта на 1 единицу размера, $
-C.pipCost = (symbol, contract = 20) => ({EURUSD: 10, XAUUSD: 10, BTCUSDT: 1}[symbol] || contract);
-C.step = symbol => symbol === 'BTCUSDT' ? 0.001 : 0.01;
-C.notional = (symbol, size, price, contract = 20) => size * price * ({EURUSD: 100000, XAUUSD: 100, BTCUSDT: 1}[symbol] || contract);
+C.coins = {BTCUSDT: {pip: 1, step: 0.001, unit: 'BTC'}};                          // монеты и контракты Bybit: размер в штуках, комиссия в %
+C.coin = symbol => C.coins[symbol];
+C.pipCost = (symbol, contract = 20) => C.coin(symbol)?.pip ?? ({EURUSD: 10, XAUUSD: 10}[symbol] || contract);
+C.step = symbol => C.coin(symbol)?.step ?? 0.01;
+C.notional = (symbol, size, price, contract = 20) => size * price * (C.coin(symbol) ? 1 : {EURUSD: 100000, XAUUSD: 100}[symbol] || contract);
 // v: {symbol, pip, side, entry, stop, take, risk$ → money, leverage, contract, costs: {fee, spread, slip} | null, size?}
 C.position = v => {
   const long = v.side === 'long', cost = C.pipCost(v.symbol, v.contract), k = v.costs || {fee: 0, spread: 0, slip: 0}, step = C.step(v.symbol);
@@ -251,7 +254,7 @@ C.position = v => {
   if (![v.entry, v.stop, v.take].every(Number.isFinite)) return {error: 'Впишите вход, стоп и тейк'};
   if (!(stopPips > 0)) return {error: long ? 'Стоп должен быть ниже цены входа' : 'Стоп должен быть выше цены входа'};
   if (!(takePips > 0)) return {error: long ? 'Тейк должен быть выше цены входа' : 'Тейк должен быть ниже цены входа'};
-  const fee = exit => v.symbol === 'BTCUSDT' ? (v.entry + exit) * (k.fee || 0) / 100 : k.fee || 0;
+  const fee = exit => C.coin(v.symbol) ? (v.entry + exit) * (k.fee || 0) / 100 : k.fee || 0;
   const other = ((k.spread || 0) + 2 * (k.slip || 0)) * cost, lossPer = stopPips * cost + fee(v.stop) + other, winPer = takePips * cost - fee(v.take) - other;
   const size = v.size ?? Math.floor(v.money / lossPer / step + 1e-9) * step;
   const sum = C.notional(v.symbol, size, v.entry, v.contract);
@@ -273,7 +276,7 @@ C.enter = (test, o, risk, t) => {                                               
 };
 C.money = (test, d, exit, share = 1) => {                                        // результат доли сделки при выходе по цене exit
   const long = d.side === 'long', first = Math.abs(d.entry - d.firstStop), move = (long ? exit - d.entry : d.entry - exit) / first, size = d.size * share;
-  const fee = test.symbol === 'BTCUSDT' ? size * (d.entry + exit) * test.fee / 100 : size * test.fee, slip = size * test.slip * 2 * C.pipCost(test.symbol, test.contract);
+  const fee = C.coin(test.symbol) ? size * (d.entry + exit) * test.fee / 100 : size * test.fee, slip = size * test.slip * 2 * C.pipCost(test.symbol, test.contract);
   return {result: move * d.risk * share - fee - slip, fee, slip};
 };
 C.leave = (test, d, exit, t, why, share = d.left) => {                           // закрыть долю; закрыта вся — сделка уходит в список
@@ -748,14 +751,31 @@ T.dataWindow = () => {
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${[['EURUSD', 'Евро'], ['XAUUSD', 'Золото'], ['NSXUSD', 'NASDAQ'], ['SPXUSD', 'S&amp;P 500']].map(([s, n]) => `<a class="second" style="color:inherit;text-decoration:none" target="_blank" rel="noopener noreferrer" href="${SITE + s}">${n} ↗</a>`).join('')}</div>
     <label class="main" style="display:inline-block;cursor:pointer">Выбрать архивы<input type="file" multiple accept=".zip,.csv,.txt" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
     <div class="card" style="margin-top:12px"><h3>Биткоин с Binance</h3><div class="row"><span>Минутные свечи</span>${seg('candles', [[90, '3 месяца'], [365, 'Год'], [730, '2 года']])}</div><div class="row"><span>Сделки для Order flow</span>${seg('trades', [[1, '1 день'], [3, '3 дня'], [10, '10'], [30, '30']])}</div><small>Свечи за 2 года — примерно 180 МБ, сделки — от 100 МБ за день. На Binance уходит только запрос цен</small></div>
+    <div class="card" style="margin-top:12px"><h3>Bybit</h3><p style="color:var(--muted);margin-bottom:8px">Неделя загружается сама. Для бэктестов возьмите больше</p><div class="row" style="flex-wrap:wrap"><select class="field" data-by>${Object.keys(T.ASSETS).filter(s => T.ASSETS[s].bybit && !T.ASSETS[s].off).map(s => `<option value="${s}" ${s === chart.symbol ? 'selected' : ''}>${T.esc(T.ASSETS[s].name)}</option>`).join('')}</select>${seg('bybit', [[30, 'Месяц'], [90, '3 месяца'], [365, 'Год'], [730, '2 года']])}</div></div>
     <div data-say style="margin-top:12px;color:var(--muted);line-height:1.6"></div></div>`);
-  const box = w.box, out = box.querySelector('[data-say]'), say = x => { const q = document.querySelector('[data-say]'); if (q) q.textContent = x; }, now = () => { if (busy) say(busy); else { out.innerHTML = Object.keys(T.ASSETS).map(s => { const L = T.years(s); return `${T.ASSETS[s].name}: ${L.length ? L[0] + (L.length > 1 ? '–' + L.at(-1) : '') : 'нет истории'}`; }).join('<br>') + (hours.size ? `<br>Сделки BTC: ${hours.size} ч` : ''); } };
+  const box = w.box, out = box.querySelector('[data-say]'), say = x => { const q = document.querySelector('[data-say]'); if (q) q.textContent = x; }, now = () => { if (busy) say(busy); else { out.innerHTML = Object.keys(T.ASSETS).filter(s => !T.ASSETS[s].bybit || T.years(s).length).map(s => { const L = T.years(s); return `${T.ASSETS[s].name}: ${L.length ? L[0] + (L.length > 1 ? '–' + L.at(-1) : '') : 'нет истории'}`; }).join('<br>') + (hours.size ? `<br>Сделки BTC: ${hours.size} ч` : ''); } };
   const run = async (name, f) => { if (busy) return; busy = name; say(name); try { const r = await f(x => { busy = `${name}: ${x} %`; say(busy); }); busy = ''; now(); if (r) out.innerHTML = r.map(T.esc).join('<br>'); await T.open(T.S.symbol, T.S.tf); T.flowBar?.(); T.askLive?.(); } catch (e) { busy = ''; say(e.message + '. Загруженное сохранено, нажмите ещё раз — докачается остальное'); } };
   const take = L => run('Читаю архивы', async () => { const r = await T.importFiles([...L], x => { busy = x; say(x); }); const ok = Object.keys(T.ASSETS).find(s => T.years(s).length); if (!T.years(T.S.symbol).length && ok) T.S.symbol = ok; return r; });
   box.querySelector('input').onchange = e => take(e.target.files);
   box.ondragover = e => e.preventDefault(); box.ondrop = e => { e.preventDefault(); take(e.dataTransfer.files); };
-  box.addEventListener('click', e => { const d = e.target.dataset; if (d.candles) run('Скачиваю свечи', say => T.loadCandles(+d.candles, say)); if (d.trades) run('Скачиваю сделки', say => T.loadTrades(+d.trades, say)); }); now();
+  box.addEventListener('click', e => { const d = e.target.dataset; if (d.bybit) { const s = box.querySelector('[data-by]').value; run('Скачиваю ' + T.ASSETS[s].name, async say => { await T.loadBybit(s, +d.bybit, say); T.S.symbol = s; }); } if (d.candles) run('Скачиваю свечи', say => T.loadCandles(+d.candles, say)); if (d.trades) run('Скачиваю сделки', say => T.loadTrades(+d.trades, say)); }); now();
 };
+}
+</script>
+<script>
+// Пары Bybit: какие добавлены, их пункты и шаг размера. Ключ актива — «BY.» и имя на бирже, чтобы не смешивать цены с архивами и Binance.
+{
+const TITLES = {XAUUSDT: 'Золото XAU', XAGUSDT: 'Серебро XAG', QQQUSDT: 'NASDAQ (QQQ)', SPYUSDT: 'S&P 500 (SPY)', CLUSDT: 'Нефть WTI', BZUSDT: 'Нефть Brent'}, own = {...T.ASSETS}; own.BTCUSDT = {...own.BTCUSDT, group: 'Binance'};
+T.S0 = [['BTCUSDT', 1, 1], ['ETHUSDT', 2, 0.1], ['SOLUSDT', 2, 0.01], ['XRPUSDT', 4, 0.0001], ['XAUUSDT', 2, 0.1], ['QQQUSDT', 2, 0.01], ['SPYUSDT', 2, 0.01]].map(([id, digits, pip]) => ({id, digits, pip}));
+T.coinOf = (id, price) => { const p = +price, digits = Math.min(8, (String(price).split('.')[1] || '').length); return {id, digits, pip: +Math.max(10 ** -digits, 10 ** (Math.floor(Math.log10(p)) - 4)).toFixed(8)}; };
+T.setCoins = list => {
+  T.coins = list; const A = {}; T.core.coins = {BTCUSDT: {pip: 1, step: 0.001, unit: 'BTC'}};
+  for (const c of list) { const unit = c.id.replace(/USDT$/, ''); A['BY.' + c.id] = {name: TITLES[c.id] || unit + '/USDT', group: 'Bybit', digits: c.digits, pip: c.pip, crypto: true, bybit: c.id, off: !!c.off}; T.core.coins['BY.' + c.id] = {pip: c.pip, step: Math.min(1, +(c.pip < 0.001 ? 1 : 0.001 / c.pip).toFixed(8)), unit}; }
+  T.ASSETS = {...A, ...own};
+};
+T.setCoins(T.S0); const read = T.read;
+T.read = async key => { const v = await read(key); if (key === 'state' && v?.coins?.length) T.setCoins(v.coins); return v; };
+T.likeOld = s => ({'BY.BTCUSDT': 'BTCUSDT', 'BY.XAUUSDT': 'XAUUSD'})[s] || s;     // тот же рынок в новостях и ставках
 }
 </script>
 <script>
@@ -1220,15 +1240,17 @@ T.right('data', 'Данные', () => T.dataWindow());
 const zoneButton = T.el('<button class="btn" title="Часовой пояс"><span style="display:inline"></span></button>'); $('top').append(zoneButton); zoneButton.onclick = () => T.menu(zoneButton, ZONES.map(([z, n]) => `<button data-z="${z}">${tick(T.S.zone === z)}${n}</button>`).join(''), d => { T.S.zone = d.z; T.apply(); T.draw(); others.forEach(mirror); T.keep(); });
 
 // ---- поиск, живые цены и источник в списке активов ----
-const search = T.el('<div style="padding:8px 12px 0"><input class="field" style="width:100%" placeholder="Поиск актива"></div>'), input = search.firstChild; T.livePrice = {};
+const search = T.el('<div style="padding:8px 12px 0"><input class="field" style="width:100%" placeholder="Поиск актива"><button class="second" style="width:100%;margin-top:8px;padding:8px">+ Любая пара Bybit</button></div>'), input = search.firstChild; search.lastChild.onclick = () => T.pickCoin(); T.livePrice = {};
 const dress = () => {
   const list = $('assets'), focus = document.activeElement === input, q = input.value.trim().toLowerCase(); if (search.parentNode !== list) { list.querySelector('h3')?.after(search); if (focus) input.focus(); }
   let shown = false, head = null; for (const x of [...list.children]) {
     if (x.tagName === 'H4') { if (head) head.hidden = !shown; head = x; shown = false; }
-    if (x.dataset?.symbol) { const s = x.dataset.symbol, A = T.ASSETS[s], ok = !q || (A.name + s + A.group).toLowerCase().includes(q); x.style.display = ok ? '' : 'none'; if (ok) shown = true; const L = T.livePrice[s]; if (L && T.cut === Infinity && T.S.live) { x.querySelector('span').textContent = T.price(s, L.price); x.title = 'Живая цена: ' + L.name; } }
+    if (x.dataset?.symbol) { const s = x.dataset.symbol, A = T.ASSETS[s], ok = !A.off && (!q || (A.name + s + A.group).toLowerCase().includes(q)); x.style.display = ok ? '' : 'none'; if (ok) shown = true; const L = T.livePrice[s]; if (L && T.cut === Infinity && T.S.live) { x.querySelector('span').textContent = T.price(s, L.price); x.title = 'Живая цена: ' + L.name; if (L.move !== undefined) { let m = x.querySelector('em'); if (!m) x.append(m = document.createElement('em')); m.className = L.move < 0 ? 'neg' : 'pos'; m.textContent = (L.move < 0 ? '−' : '+') + Math.abs(L.move).toFixed(2) + '%'; } } else if (A.bybit && !T.loaded(s).length && !T.years(s).length) x.querySelector('span').textContent = 'онлайн'; }
   } if (head) head.hidden = !shown;
 };
 const eye = new MutationObserver(() => { dress(); eye.takeRecords(); }); eye.observe($('assets'), {childList: true}); T.dress = () => { dress(); eye.takeRecords(); }; input.oninput = T.dress;
+
+$('assets').addEventListener('click', e => { if (innerWidth <= 800 && e.target.closest('[data-symbol]')) { T.S.assets = false; T.draw(); } });
 
 // ---- нет истории — подсказка, где её взять ----
 const empty = T.el('<div class="card hidden" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:min(360px,86%);z-index:3"><h3>Нет истории</h3><p style="color:var(--muted);margin-bottom:14px">Загрузите архивы histdata.com или свечи биткоина с Binance</p><button class="main">Загрузить данные</button></div>'); $('stage').append(empty); empty.querySelector('button').onclick = () => T.dataWindow();
@@ -1536,11 +1558,11 @@ const C = T.core, ru = (x, n = 2) => x.toFixed(n).replace('.', ',').replace(/\B(
 T.costs = s => { const q = T.S.costs[s] ||= {on: false, fee: 0, spread: 0, slip: 0, contract: 20}; return q; };
 T.riskMoney = () => T.S.risk.unit === '$' ? T.S.risk.risk : T.S.risk.balance * T.S.risk.risk / 100;
 T.count = v => { const k = T.costs(v.symbol); return C.position({...v, pip: T.ASSETS[v.symbol].pip, money: T.riskMoney(), contract: k.contract, costs: k.on ? k : null, leverage: v.leverage ?? 30}); };
-const unit = s => s === 'BTCUSDT' ? 'BTC' : 'лота', digits = s => s === 'BTCUSDT' ? 3 : 2, index = s => s === 'US100' || s === 'US500', $$ = x => (x < 0 ? '−$' : '$') + ru(Math.abs(x));
+const unit = s => C.coin(s)?.unit || 'лота', digits = s => C.coin(s) ? Math.max(0, Math.round(-Math.log10(C.coin(s).step))) : 2, index = s => s === 'US100' || s === 'US500', $$ = x => (x < 0 ? '−$' : '$') + ru(Math.abs(x));
 T.money = x => $$(x);
 T.calc = v => { const r = T.count(v); T.calcError = r.error || (r.size > 0 ? '' : 'Риска не хватает даже на самый маленький размер'); return r.error ? null : {size: ru(r.size, digits(v.symbol)) + ' ' + unit(v.symbol), loss: '−' + $$(r.loss), win: (r.win < 0 ? '−' : '+') + $$(Math.abs(r.win)), ratio: ru(r.ratio), margin: $$(r.margin)}; };
 // издержки и контракт: одинаковые поля в окне и в панели
-const more = s => { const k = T.costs(s); return `${index(s) ? `<div class="row"><span>Контракт, $ за пункт</span><div class="seg">${[1, 10, 20, 50].map(x => `<button data-contract="${x}" class="${k.contract === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>` : ''}<label class="row"><span>Учесть издержки</span><input type="checkbox" data-k="on" ${k.on ? 'checked' : ''}></label><div data-costs ${k.on ? '' : 'hidden'}>${[['fee', s === 'BTCUSDT' ? 'Комиссия, % на входе и на выходе' : 'Комиссия, $ за лот'], ['spread', 'Спред, пункты'], ['slip', 'Проскальзывание, пункты']].map(([id, n]) => `<label class="row"><span>${n}</span><input class="field" style="width:100px" data-k="${id}" value="${k[id]}"></label>`).join('')}</div>`; };
+const more = s => { const k = T.costs(s); return `${index(s) ? `<div class="row"><span>Контракт, $ за пункт</span><div class="seg">${[1, 10, 20, 50].map(x => `<button data-contract="${x}" class="${k.contract === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>` : ''}<label class="row"><span>Учесть издержки</span><input type="checkbox" data-k="on" ${k.on ? 'checked' : ''}></label><div data-costs ${k.on ? '' : 'hidden'}>${[['fee', C.coin(s) ? 'Комиссия, % на входе и на выходе' : 'Комиссия, $ за лот'], ['spread', 'Спред, пункты'], ['slip', 'Проскальзывание, пункты']].map(([id, n]) => `<label class="row"><span>${n}</span><input class="field" style="width:100px" data-k="${id}" value="${k[id]}"></label>`).join('')}</div>`; };
 const wire = (el, s, again) => {
   el.querySelectorAll('[data-k]').forEach(x => x.addEventListener('input', () => { const k = T.costs(s); if (x.dataset.k === 'on') { k.on = x.checked; el.querySelector('[data-costs]').hidden = !k.on; } else k[x.dataset.k] = Math.max(0, read(x.value) || 0); T.keep(); }));
   el.querySelectorAll('[data-contract]').forEach(b => b.onclick = () => { T.costs(s).contract = +b.dataset.contract; el.querySelectorAll('[data-contract]').forEach(q => q.classList.toggle('on', q === b)); T.keep(); again(); });
@@ -1564,7 +1586,7 @@ T.openPosition = q => {
   T.draws.item = q; const s = q.symbol, live = T.test?.open.includes(q), f = (id, n, v, off) => `<label class="row"><span>${n}</span><input class="field" style="width:118px" data-p="${id}" value="${v}" ${off ? 'disabled' : ''}></label>`, P = p => T.price(s, p);
   const side = T.panel(`<span class="${q.side === 'long' ? 'pos' : 'neg'}">${q.side === 'long' ? 'Лонг' : 'Шорт'}</span> ${T.ASSETS[s].name}`, `<div class="box2"><div style="background:#D92A44"><small>Убыток по стопу</small><b data-o="loss"></b><small data-o="lossPart"></small></div><div style="background:#008F6B"><small>Прибыль по тейку</small><b data-o="win"></b><small data-o="winPart"></small></div></div>
     <p data-o="ratio" style="text-align:center;margin:10px 0;font-weight:650"></p><p data-o="error" style="color:var(--dnink);font-weight:650"></p>
-    ${T.test ? '' : `<div class="card" style="padding:12px;margin-bottom:8px"><small>Размер, ${s === 'BTCUSDT' ? 'BTC' : 'лот'}</small><div style="display:flex;gap:8px;margin-top:6px"><button class="second" data-size="-1">−</button><input class="field" data-p="size" style="flex:1;width:60px;text-align:center;font-size:17px"><button class="second" data-size="1">+</button></div></div>
+    ${T.test ? '' : `<div class="card" style="padding:12px;margin-bottom:8px"><small>Размер, ${C.coin(s)?.unit || 'лот'}</small><div style="display:flex;gap:8px;margin-top:6px"><button class="second" data-size="-1">−</button><input class="field" data-p="size" style="flex:1;width:60px;text-align:center;font-size:17px"><button class="second" data-size="1">+</button></div></div>
     <div class="row"><span>Риск</span><input class="field" style="width:84px" data-p="risk" value="${T.S.risk.risk}">${units()}</div>`}
     ${f('entry', 'Вход', P(q.entry), live)}${f('stop', 'Стоп', P(q.stop))}${f('take', 'Тейк', P(q.take))}${T.test ? '' : f('balance', 'Счёт, $', T.S.risk.balance) + more(s)}<div class="row"><span>Итог</span><b data-o="state"></b></div><div class="row"><span>Сумма сделки</span><b data-o="sum"></b></div>${T.test ? '' : '<div class="row"><span>Залог, плечо 30×</span><b data-o="margin"></b></div>'}`);
   T.sideItem = q; const out = (id, v) => { const x = side.querySelector(`[data-o="${id}"]`); if (x) x.textContent = v; }, set = (id, v) => { const x = side.querySelector(`[data-p="${id}"]`); if (x && document.activeElement !== x) x.value = v; };
@@ -2326,7 +2348,7 @@ const create = T.newTest;
 T.newTest = () => {
   if (!Object.keys(T.ASSETS).some(s => T.years(s).length)) return T.dataWindow(); create(); const box = [...document.querySelectorAll('.dim')].at(-1), $f = id => box.querySelector(`[data-f="${id}"]`), sel = $f('symbol'), start = box.querySelector('[data-go]'), was = start.onclick;
   if ([...sel.options].some(o => o.value === chart.symbol)) sel.value = chart.symbol; sel.closest('.row').insertAdjacentHTML('afterend', `<label class="row" data-c><span>Контракт, $ за пункт</span><select class="field" data-f="contract">${[1, 10, 20, 50].map(x => `<option ${x === 20 ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`); start.insertAdjacentHTML('beforebegin', '<p data-e style="color:var(--dnink);min-height:20px"></p>');
-  const day = t => new Date(t * 60000).toISOString().slice(0, 10), sync = async () => { const s = sel.value; box.querySelector('[data-c]').hidden = !/^US/.test(s); $f('fee').previousElementSibling.textContent = s === 'BTCUSDT' ? 'Комиссия, % на входе и выходе' : 'Комиссия, $ за лот'; await T.need(s, Infinity).catch(() => {}); const M = T.store[s]?.[T.loaded(s).at(-1)]; if (M) { const z = M.t[M.n - 1]; $f('to').max = $f('from').max = day(z); $f('to').value = day(z); $f('from').value = day(z - 43200); } }; sel.onchange = sync; sync();
+  const day = t => new Date(t * 60000).toISOString().slice(0, 10), sync = async () => { const s = sel.value; box.querySelector('[data-c]').hidden = !/^US/.test(s); $f('fee').previousElementSibling.textContent = C.coin(s) ? 'Комиссия, % на входе и выходе' : 'Комиссия, $ за лот'; await T.need(s, Infinity).catch(() => {}); const M = T.store[s]?.[T.loaded(s).at(-1)]; if (M) { const z = M.t[M.n - 1]; $f('to').max = $f('from').max = day(z); $f('to').value = day(z); $f('from').value = day(z - 43200); } }; sel.onchange = sync; sync();
   start.onclick = () => { const a = Date.parse($f('from').value), b = Date.parse($f('to').value), first = Date.UTC(T.years(sel.value)[0], 0, 1), e = !(a > 0 && b > 0) ? 'Выберите даты' : a > b ? 'Дата начала позже конца' : a < first ? 'Так далеко истории нет' : !(parseFloat($f('balance').value) > 0) ? 'Впишите счёт' : ''; if (e) return box.querySelector('[data-e]').textContent = e; was(); fix(T.S.tests.at(-1)); T.keep(); };
 };
 
@@ -2439,17 +2461,17 @@ T.runFirm = M => { if (!good(M, ['t1', 't2', 'total', 'day', 'risk', 'perDay']) 
 const page = T.pages.monte, open = page.open;
 page.open = el => {
   const M = T.S.monte, prop = M.tab === 'firm'; if (M.source && !T.S.tests.some(t => t.id === M.source && t.closed.length)) M.source = null;
-  el.addEventListener('input', e => { if (e.target.dataset.f === 'symbol') { (M.stops ||= {})[M.symbol] = M.stop; M.stop = M.stops[e.target.value] ?? STOPS[e.target.value]; M.spread = M.slip = M.swap = 0; } }, true);
+  el.addEventListener('input', e => { if (e.target.dataset.f === 'symbol') { (M.stops ||= {})[M.symbol] = M.stop; M.stop = M.stops[e.target.value] ?? STOPS[e.target.value]; M.spread = M.slip = M.swap = 0; if (T.ASSETS[e.target.value].bybit) { e.stopPropagation(); M.symbol = e.target.value; M.fee = ''; M.stop ??= 100; T.keep(); T.go('monte'); } } else if (e.target.dataset.f === 'firm' && T.ASSETS[M.symbol].bybit) setTimeout(() => { M.fee = ''; T.keep(); T.go('monte'); }); }, true);
   open(el); const box = id => el.querySelector(`[data-f="${id}"]`), tests = T.S.tests.filter(t => t.closed.length);
   box('win').closest('.card').querySelector('h3').insertAdjacentHTML('afterend', `<select class="field" style="width:100%" data-source><option value="">Ввести вручную</option>${tests.map(t => `<option value="${t.id}" ${t.id === M.source ? 'selected' : ''}>${T.esc(t.name)} · ${t.closed.length} сделок</option>`).join('')}</select>`);
   el.querySelector('[data-source]').onchange = e => { M.source = +e.target.value || null; const t = tests.find(x => x.id === M.source); if (t) M.symbol = t.symbol; T.keep(); T.go('monte'); }; el.querySelector('[data-source]').addEventListener('input', e => e.stopPropagation());
   if (M.source) { for (const id of ['win', 'take']) box(id).closest('.row').hidden = true; box('stop').closest('.card').hidden = true; }
-  const x = T.FIRMS[M.firm], fee = box('fee'); if (prop && x && M.fee === '') { fee.closest('.row').insertAdjacentHTML('afterend', '<small style="color:var(--gold)">на сайте не указана, впишите свою</small>'); }
+  const x = T.FIRMS[M.firm], fee = box('fee'); if (T.ASSETS[M.symbol].bybit) fee.nextElementSibling.textContent = '$/' + C.coin(M.symbol).unit; if (prop && x && M.fee === '') { fee.closest('.row').insertAdjacentHTML('afterend', '<small style="color:var(--gold)">на сайте не указана, впишите свою</small>'); }
   if (/^US/.test(M.symbol)) box('stop').closest('.row').insertAdjacentHTML('beforebegin', `<div class="row"><span>Контракт, $</span><div class="seg">${[1, 10, 20, 50].map(c => `<button data-contract="${c}" class="${T.costs(M.symbol).contract === c ? 'on' : ''}">${c}</button>`).join('')}</div></div>`); el.querySelectorAll('[data-contract]').forEach(b => b.onclick = () => { T.costs(M.symbol).contract = +b.dataset.contract; T.keep(); T.go('monte'); });
   box('stop').closest('.card').insertAdjacentHTML('beforeend', '<p data-costs style="margin-top:8px;color:var(--muted);font-weight:650"></p>');
   if (prop) el.querySelector('[data-risks]').closest('.card').insertAdjacentHTML('afterend', '<div class="card" style="margin-top:14px"><h3>За сколько дней проходят</h3><canvas data-days style="width:100%;height:170px"></canvas></div>');
   const more = () => {
-    const r = M.stop > 0 && Number.isFinite(C.costR(M)) ? C.costR(M) : 0, unit = M.symbol === 'BTCUSDT' ? 'BTC' : 'лот'; el.querySelector('[data-costs]').textContent = M.stop > 0 ? `Всего на ${unit} $${ru(r * M.stop * C.pipCost(M.symbol, T.costs(M.symbol).contract), 2).replace(',00', '')}, это ${ru(r * 100, 1).replace(',0', '')} % вашего риска` : '';
+    const r = M.stop > 0 && Number.isFinite(C.costR(M)) ? C.costR(M) : 0, unit = C.coin(M.symbol)?.unit || 'лот'; el.querySelector('[data-costs]').textContent = M.stop > 0 ? `Всего на ${unit} $${ru(r * M.stop * C.pipCost(M.symbol, T.costs(M.symbol).contract), 2).replace(',00', '')}, это ${ru(r * 100, 1).replace(',0', '')} % вашего риска` : '';
     if (!(M.source || M.stop > 0)) return; const f = prop && T.runFirm(M), c = el.querySelector('[data-days]'); if (!c) return; const {ctx, w, h} = T.fit(c); if (!f?.took.length) return;
     const L = f.took, max = L[Math.floor(L.length * 0.98)] || 1, n = Math.min(28, max), size = Math.max(1, Math.ceil(max / n)), B = []; for (const d of L) { const k = Math.floor((d - 1) / size); if (k <= n) B[k] = (B[k] || 0) + 1; } const top = Math.max(...B.filter(Boolean)), bw = (w - 20) / B.length, half = Math.floor((f.days - 1) / size); ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
     for (let k = 0; k < B.length; k++) { const y = (B[k] || 0) / top * (h - 52); ctx.globalAlpha = k === half ? 1 : 0.45; ctx.fillStyle = chart.color('up'); ctx.fillRect(10 + k * bw, h - 24 - y, bw - 2, y); ctx.globalAlpha = 1; ctx.fillStyle = chart.color('muted'); if (k % Math.ceil(B.length / 6) === 0) ctx.fillText(String(k * size + 1), 10 + k * bw + bw / 2, h - 8); } ctx.fillStyle = chart.color('text'); ctx.fillText(`половина успевает за ${f.days}`, Math.max(80, Math.min(w - 80, 10 + half * bw + bw / 2)), 12);
@@ -2500,8 +2522,8 @@ const KEY = {BTCUSDT: 'btc', XAUUSD: 'gold', US500: 'spx', US100: 'ndx', EURUSD:
 const number = s => { const m = /(\d[\d,]*(?:\.\d+)?)\s*(k)?/i.exec(String(s).replace(/s&p 500|nasdaq.?100/ig, '')); return m ? parseFloat(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1) : NaN; };
 T.priceNow = s => { const y = T.loaded(s).at(-1); if (!y) return null; const p = T.prev(s, T.cut); if (p === null) return null; const L = T.minutes(s, p, p + 1); return L[0]?.c ?? null; };
 T.bets = s => {
-  const now = T.priceNow(s), k = KEY[s], E = [], time = Date.now(); if (!json('pm_' + k) && !json('ks_' + k)) return null; if (!now) return [];
-  for (const e of json('pm_' + k)?.events || []) { if (!/above/i.test(e.title) || !ABOUT[s].test(e.title) || e.closed) continue; const L = []; let money = 0; for (const m of e.markets || []) { let p; try { p = +JSON.parse(m.outcomePrices)[0]; } catch (x) { continue; } const v = number(m.groupItemTitle || m.question); money += +m.volume || 0; if (v > now * 0.3 && v < now * 3 && p >= 0 && p <= 1) L.push([v, p]); } E.push({end: Date.parse(e.endDate), L, money, from: 'Polymarket'}); }
+  const like = T.likeOld(s), now = T.priceNow(s), k = KEY[like], E = [], time = Date.now(); if (!json('pm_' + k) && !json('ks_' + k)) return null; if (!now) return [];
+  for (const e of json('pm_' + k)?.events || []) { if (!/above/i.test(e.title) || !ABOUT[like].test(e.title) || e.closed) continue; const L = []; let money = 0; for (const m of e.markets || []) { let p; try { p = +JSON.parse(m.outcomePrices)[0]; } catch (x) { continue; } const v = number(m.groupItemTitle || m.question); money += +m.volume || 0; if (v > now * 0.3 && v < now * 3 && p >= 0 && p <= 1) L.push([v, p]); } E.push({end: Date.parse(e.endDate), L, money, from: 'Polymarket'}); }
   const G = {}; for (const m of json('ks_' + k)?.markets || []) { if (!/greater/.test(m.strike_type) || !(m.floor_strike > 0)) continue; const a = +(m.yes_bid_dollars ?? m.yes_bid / 100), b = +(m.yes_ask_dollars ?? m.yes_ask / 100), p = b >= a && b > 0 && b - a <= 0.2 ? (a + b) / 2 : NaN,                      /* никто не торгует — цены нет, а не ноль */ g = G[m.event_ticker] ||= {end: Date.parse(m.close_time), L: [], money: 0, from: 'Kalshi'}; if (p >= 0 && p <= 1) g.L.push([m.floor_strike, p]); g.money += (+(m.volume_fp ?? m.volume) || 0) * (p || 0); }
   const f = p => p.toLocaleString('ru-RU', {maximumFractionDigits: s === 'EURUSD' ? 4 : 0}), out = [];
   for (const e of [...E, ...Object.values(G).sort((a, b) => b.money - a.money).slice(0, 4)]) {
@@ -2593,7 +2615,7 @@ const MORE = {
     cs.forEach(c => { c.onpointermove = e => { const m = Math.max(0, Math.min(L.length - 1, Math.floor(e.offsetX / c.getBoundingClientRect().width * L.length))); draw(m); b.querySelector('[data-when]').textContent = T.stamp(one.t[L[m][0]]); }; c.onpointerleave = () => { draw(); b.querySelector('[data-when]').textContent = ''; }; }); b.onclick = e => { if (e.target.dataset.span) { A().span = e.target.dataset.span; again(); } };
   },
   bets(b, s) {
-    const k = {BTCUSDT: 'btc', XAUUSD: 'gold', US500: 'spx', US100: 'ndx', EURUSD: 'eur'}[s], ids = ['pm_' + k, 'ks_' + k], L = T.bets(s) || []; b.insertAdjacentHTML('afterbegin', bar(getBar(ids))); wired(b, ids); const none = b.querySelector('.empty'); if (none && !T.loaded(s).length) none.textContent = `Сначала загрузите историю ${T.ASSETS[s].name}: шанс считается от текущей цены`; else if (none && !T.bets(s)) none.textContent = 'Нажмите «Обновить», чтобы взять ставки с Polymarket и Kalshi';
+    const k = {BTCUSDT: 'btc', XAUUSD: 'gold', US500: 'spx', US100: 'ndx', EURUSD: 'eur'}[T.likeOld(s)], ids = ['pm_' + k, 'ks_' + k], L = (k && T.bets(s)) || []; if (!k) return void (b.innerHTML = '<div class="card empty">На этот актив ставок нет</div>'); b.insertAdjacentHTML('afterbegin', bar(getBar(ids))); wired(b, ids); const none = b.querySelector('.empty'); if (none && !T.loaded(s).length) none.textContent = `Сначала загрузите историю ${T.ASSETS[s].name}: шанс считается от текущей цены`; else if (none && !T.bets(s)) none.textContent = 'Нажмите «Обновить», чтобы взять ставки с Polymarket и Kalshi';
     [...b.querySelectorAll('.card')].filter(c => c.querySelector('h3')).forEach((c, i) => { const x = L[i], B = T.bars(s, 60); if (!x || !B.n) return; c.querySelector('.cards').insertAdjacentHTML('afterend', '<canvas style="width:100%;height:230px;margin-bottom:10px"></canvas>'); const {ctx, w, h} = T.fit(c.querySelector('canvas')), n = Math.min(72, B.n), a = B.n - n, wide = w - 74, mid = wide * 0.6, lo = Math.min(x.lo, ...B.l.slice(a)), hi = Math.max(x.hi, ...B.h.slice(a)), y = p => 12 + (hi - p) / (hi - lo || 1) * (h - 24), q = mid / n; for (let j = 0; j < n; j++) { const o = B.o[a + j], z = B.c[a + j]; ctx.fillStyle = chart.color(z >= o ? 'up' : 'dn'); ctx.fillRect((j + 0.5) * q, y(B.h[a + j]), 1, Math.max(1, y(B.l[a + j]) - y(B.h[a + j]))); ctx.fillRect((j + 0.15) * q, y(Math.max(o, z)), q * 0.7, Math.max(1, Math.abs(y(o) - y(z)))); }
       for (const [end, color, v] of [[x.hi, 'up', x.up], [x.lo, 'dn', x.down]]) { const P = Array.from({length: 41}, (_, j) => [mid + j / 40 * (wide - mid), y(x.now + (end - x.now) * Math.sqrt(j / 40))]); ctx.globalAlpha = 0.2; ctx.fillStyle = chart.color(color); ctx.beginPath(); P.forEach(p => ctx.lineTo(...p)); ctx.lineTo(wide, y(x.now)); ctx.lineTo(mid, y(x.now)); ctx.fill(); ctx.globalAlpha = 1; line(ctx, P, chart.color(color), 2); ctx.fillStyle = chart.color(color); ctx.font = '700 15px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(v + ' %', mid + (wide - mid) * 0.62, (y(x.now) + y(x.now + (end - x.now) * 0.8)) / 2 + 5); ctx.font = '12px sans-serif'; ctx.fillText(color === 'up' ? x.high : x.low, wide + 6, y(end) + 4); } ctx.setLineDash([5, 4]); line(ctx, [[0, y(x.now)], [wide, y(x.now)]], chart.color('gold'), 1.4); });
   },
@@ -2655,8 +2677,75 @@ const say = s => { const text = [T.hole, Math.abs(T.join || 0) > T.ASSETS[s].pip
 // ---- кнопка состояния ----
 const button = [...$('top').children].find(b => /История/.test(b.textContent) && b.querySelector('i')); button.classList.add('keep'); $('top').append(button); button.title = 'Онлайн-цены: включить или выключить';
 const connect = T.connect; T.connect = () => { if (T.test) return T.state('off'); return connect(); };
-button.onclick = () => { if (T.test || T.replay.on) return; T.S.live = !T.S.live; T.keep(); if (!T.S.live) T.dress(); if (T.S.live && !NAME[chart.symbol]) T.window('Живых цен для этого актива нет', `<p style="max-width:420px;line-height:1.6">Онлайн работают биткоин (Binance) и евро (Kraken). ${T.ASSETS[chart.symbol].name} открыт на истории</p>`); T.connect(); };
+button.onclick = () => { if (T.test || T.replay.on) return; T.S.live = !T.S.live; T.keep(); if (!T.S.live) T.dress(); if (T.S.live && !T.source.has(chart.symbol)) T.window('Живых цен для этого актива нет', `<p style="max-width:420px;line-height:1.6">Здесь ${T.ASSETS[chart.symbol].name} открыт на истории из архива. Живые золото, NASDAQ и S&P 500 есть в списке активов в группе Bybit</p>`); T.connect(); };
 addEventListener('offline', () => { if (T.S.live && ws) { drop(); T.state('lost'); } }); addEventListener('online', () => T.S.live && T.connect()); T.askLive = () => T.S.live && T.connect(); addEventListener('pagehide', drop);
+}
+</script>
+<script>
+// Bybit: история и живые цены бессрочных контрактов USDT. Только открытые данные рынка, без ключей и входа, сделок не открывает.
+{
+const HOST = 'https://api.bybit.com/v5/market/', WS = 'wss://stream.bybit.com/v5/public/linear', name = s => T.ASSETS[s]?.bybit, minute = () => Math.floor(Date.now() / 60000), wait = ms => new Promise(ok => setTimeout(ok, ms));
+const get = async path => { for (let n = 1; ; n++) { let j = null; try { const r = await fetch(HOST + path); j = await r.json(); } catch (e) { if (n > 2) throw new Error('Bybit не отвечает. Проверьте интернет; если он есть, Bybit может быть закрыт в вашей сети или стране'); await wait(1200 * n); continue; } if (j.retCode === 0) return j.result; if (n > 3 || !/too many|limit/i.test(j.retMsg)) throw new Error('Bybit: ' + j.retMsg); await wait(1500 * n); } };
+T.bybitKlines = async (s, from, to, say = () => {}) => {                         // минуты [from, to); биржа отдаёт новые первыми, до 1000 за раз
+  const parts = []; for (let t = from; t < to; t += 1000) parts.push(t); const out = []; let k = 0, done = 0;
+  const work = async () => { while (k < parts.length) { const i = k++, a = parts[i]; out[i] = (await get(`kline?category=linear&symbol=${name(s)}&interval=1&limit=1000&start=${a * 60000}&end=${Math.min(to, a + 1000) * 60000 - 1}`)).list.reverse(); say(++done / parts.length); } }; await Promise.all([1, 2, 3, 4].map(work));
+  const L = out.flat(), R = {n: L.length, t: Int32Array.from(L, x => x[0] / 60000)}; 'ohlc'.split('').forEach((q, i) => { R[q] = Float64Array.from(L, x => +x[i + 1]); }); return R;
+};
+T.loadBybit = async (s, days, say) => { const now = minute() + 1, left = now - days * 1440; for (let to = now; to > left; to -= 43200) { const from = Math.max(left, to - 43200), R = await T.bybitKlines(s, from, to, x => say?.(Math.round((now - to + x * (to - from)) / (now - left) * 100))); if (!R.n) break; await T.merge(s, R); if (chart.symbol === s) chart.refresh(); } };
+
+// ---- одно соединение: цены всех пар из списка и минутная свеча открытого графика ----
+let ws = null, active = null, beat = 0, ping = 0, topics = new Set(), saver = 0;
+const allowed = () => T.S.live && T.cut === Infinity && !T.test, send = o => ws?.readyState === 1 && ws.send(JSON.stringify(o));
+const want = () => new Set([...T.coins.filter(c => !c.off).map(c => 'tickers.' + c.id), ...(active ? ['kline.1.' + name(active.s)] : [])]);
+const sync = () => { if (ws?.readyState !== 1) return; const W = want(), add = [...W].filter(x => !topics.has(x)), cut = [...topics].filter(x => !W.has(x)); if (cut.length) send({op: 'unsubscribe', args: cut}); for (let i = 0; i < add.length; i += 10) send({op: 'subscribe', args: add.slice(i, i + 10)}); topics = W; };
+const close = () => { clearInterval(ping); topics = new Set(); if (ws) { ws.onopen = ws.onclose = ws.onerror = ws.onmessage = null; ws.close(); ws = null; } };
+const lost = () => { close(); if (!allowed()) return; if (active) { active.state('lost'); clearTimeout(T.again); T.again = setTimeout(T.connect, 4000); } else setTimeout(ensure, 6000); };
+const ensure = () => { if (!allowed()) return close(); if (ws) return sync(); ws = new WebSocket(WS); beat = Date.now(); ws.onopen = sync; ws.onclose = ws.onerror = lost; ws.onmessage = hear; ping = setInterval(() => { if (Date.now() - beat > 45000) return lost(); send({op: 'ping'}); }, 18000); };
+let later = 0; const redress = () => { later ||= setTimeout(() => { later = 0; T.dress(); legend(); }, 350); };
+const hear = e => {
+  beat = Date.now(); const m = JSON.parse(e.data); if (!m.topic) return; const [kind, a, b] = m.topic.split('.');
+  if (kind === 'tickers') { const s = 'BY.' + a, q = T.livePrice[s] ||= {name: 'Bybit'}; if (m.data.lastPrice) q.price = +m.data.lastPrice; if (m.data.price24hPcnt) q.move = +m.data.price24hPcnt * 100; if (q.price) redress(); return; }
+  if (kind !== 'kline' || !active || name(active.s) !== b) return; const {s, tick} = active;
+  for (const k of m.data) { const t = k.start / 60000, M = T.store[s][T.loaded(s).at(-1)], end = M.t[M.n - 1]; if (t < end) continue; if (t - end <= 2) T.addMinutes(s, [{t, o: +k.open, h: +k.high, l: +k.low, c: +k.close}]); tick(+k.close, t); redress(); }
+  saver ||= setTimeout(() => { saver = 0; T.persist(s).catch(console.error); }, 20000);
+};
+const old = T.source;
+T.source = {name: 'Bybit, Binance и Kraken', has: s => !!name(s) || old.has(s),
+  async history(s, from) { if (!name(s)) return old.history(s, from); const R = await T.bybitKlines(s, from, minute() + 1); return Array.from({length: R.n}, (_, i) => ({t: R.t[i], o: R.o[i], h: R.h[i], l: R.l[i], c: R.c[i]})); },
+  connect(s, tick, state) { if (!name(s)) return old.connect(s, tick, state); active = {s, tick, state}; T.sourceName = 'Bybit'; ensure(); },
+  stop() { old.stop(); active = null; if (!allowed()) close(); }};
+const connect = T.connect; T.connect = async () => { const r = connect(); if (allowed()) ensure(); return r; };
+addEventListener('offline', () => { if (ws) lost(); }); addEventListener('pagehide', close); document.addEventListener('visibilitychange', () => { if (!document.hidden && allowed() && (!ws || Date.now() - beat > 25000)) { close(); T.connect(); } });      // телефон разбудили — догружаем пропущенное
+
+// ---- пара без истории: неделя загружается сама, дальше прошлое подгружается, когда листают влево ----
+const card = [...$('stage').children].find(x => /Нет истории/.test(x.textContent) && x.classList.contains('card')), note = card.querySelector('p'), title = card.querySelector('h3'), first = note.textContent, open = T.open;
+const online = T.el('<button class="main" style="margin-bottom:10px;width:100%">Включить онлайн</button>'); note.after(online); online.nextElementSibling.className = 'second'; online.nextElementSibling.style.width = '100%'; note.textContent = 'Живые цены Bybit включаются сразу. Для евро и индексов загрузите архивы';
+online.onclick = () => { T.S.live = true; T.keep(); T.open(name(chart.symbol) ? chart.symbol : 'BY.BTCUSDT', T.S.tf); };
+let loading = null;
+T.open = async (s, tf) => {
+  if (name(s) && !T.years(s).length && !T.test && loading !== s) {
+    loading = s; T.S.live = true; card.classList.remove('hidden'); title.textContent = 'Загружаю ' + T.ASSETS[s].name; online.hidden = true; note.textContent = 'Цены за неделю с Bybit…';
+    try { await T.loadBybit(s, 7, x => { note.textContent = `Цены за неделю с Bybit: ${x} %`; }); } catch (e) { title.textContent = 'Не загрузилось'; note.textContent = e.message; online.hidden = false; online.textContent = 'Попробовать ещё раз'; T.S.symbol = s; loading = null; await open(s, tf); return; }
+    const mine = loading === s; loading = null; title.textContent = 'Нет истории'; note.textContent = first; online.hidden = false; online.textContent = 'Включить онлайн'; if (!mine) return;
+  }
+  return open(s, tf);
+};
+const past = chart.onNeedPast, spent = {}, CAP = {60: 45, 240: 90, 1440: 180, 10080: 365};
+chart.onNeedPast = async () => {
+  const s = chart.symbol; if (!name(s) || T.earlier(s)) return past(); if (chart.busy || !T.loaded(s).length || T.S.live === false || spent[s] === 'end') return; const start = T.store[s][T.loaded(s)[0]].t[0], have = (minute() - start) / 1440;
+  if (chart.from > 5 && !(have < (CAP[chart.tf] || 0))) return; if (Date.now() < (spent[s] || 0)) return; chart.busy = true;
+  try { const R = await T.bybitKlines(s, start - (chart.tf >= 1440 ? 43200 : chart.tf >= 60 ? 20160 : 5760), start); if (!R.n) spent[s] = 'end'; else { await T.merge(s, R); if (chart.symbol === s) chart.refresh(); } } catch (e) { spent[s] = Date.now() + 15000; console.warn(e); } finally { chart.busy = false; }
+};
+
+// ---- выбор любой пары Bybit ----
+T.pickCoin = async () => {
+  const w = T.window('Добавить с Bybit', '<div style="width:460px;max-width:100%"><input class="field" style="width:100%;margin-bottom:10px" placeholder="Например: DOGE, золото, NVDA"><div data-list style="height:min(52vh,460px);overflow:auto">Загружаю список…</div></div>'), box = w.box.querySelector('[data-list]'), input = w.box.querySelector('input'); let all;
+  try { all = (await get('tickers?category=linear')).list.filter(x => /^[A-Z0-9]+USDT$/.test(x.symbol) && +x.lastPrice > 0).sort((a, b) => b.turnover24h - a.turnover24h); } catch (e) { return box.textContent = e.message; }
+  const RU = {XAUUSDT: 'золото gold', XAGUSDT: 'серебро silver', QQQUSDT: 'nasdaq насдак', SPYUSDT: 's&p 500 sp500', CLUSDT: 'нефть oil wti', BZUSDT: 'нефть brent', BTCUSDT: 'биткоин bitcoin', ETHUSDT: 'эфир ethereum', SOLUSDT: 'солана', XRPUSDT: 'рипл', DOGEUSDT: 'доги', TONUSDT: 'тон', BNBUSDT: 'бнб'};
+  const show = () => { const q = input.value.trim().toLowerCase().replace(/[/\s]/g, ''), L = all.filter(x => !q || x.symbol.toLowerCase().includes(q) || (RU[x.symbol] || '').replace(/\s/g, '').includes(q)); box.innerHTML = L.slice(0, 80).map(x => { const on = T.coins.some(c => c.id === x.symbol && !c.off), m = x.price24hPcnt * 100; return `<div class="row" style="border-bottom:1px solid var(--line)"><button data-open="${T.esc(x.symbol)}" style="flex:1;display:flex;gap:10px;height:44px;align-items:center;text-align:left"><b style="flex:1">${T.esc(T.ASSETS['BY.' + x.symbol]?.name || x.symbol.replace(/USDT$/, '/USDT'))}</b><span style="color:var(--muted)">${T.esc(x.lastPrice)}</span><b class="${m < 0 ? 'neg' : 'pos'}" style="width:66px;text-align:right">${m < 0 ? '−' : '+'}${Math.abs(m).toFixed(2)}%</b></button><button class="${on ? 'second' : 'main'}" style="width:44px;padding:6px 0" data-add="${T.esc(x.symbol)}" title="${on ? 'Убрать из списка' : 'Добавить в список'}">${on ? '✕' : '+'}</button></div>`; }).join('') || 'Ничего не нашлось'; };
+  const put = (id, on) => { const L = T.coins.map(c => ({...c})), c = L.find(x => x.id === id); if (c) c.off = !on; else L.push(T.coinOf(id, all.find(x => x.symbol === id).lastPrice)); T.setCoins(L); T.S.coins = L; T.keep(); T.draw(); sync(); };
+  input.oninput = show; show(); box.onclick = e => { const o = e.target.closest('[data-open]')?.dataset.open, a = e.target.closest('[data-add]')?.dataset.add; if (o) { put(o, true); w.close(); T.S.live = true; T.open('BY.' + o, T.S.tf); } if (a) { put(a, !T.coins.some(c => c.id === a && !c.off)); show(); } };
+};
 }
 </script>
 <script>
@@ -2668,7 +2757,7 @@ let clock = 0, from = null;
 home.open = el => {
   open(el); const page = el.parentNode, head = el.querySelector('header'), wall = el.querySelector('.wall'), now = new Date(), start = new Date(now); start.setHours(0, 0, 0, 0); const day = start.getTime() / 60000, m = Date.now() / 60000 - day, bars = [];
   T.S.ind.list.forEach((s, k) => { if (!s.on) return; const f = x => { const [h, i] = x.split(':'); return h * 60 + +i; }, len = (f(s.to) - f(s.from) + 1440) % 1440; for (const d of [-1, 0, 1]) { const u = Math.floor((day + d * 1440) / 1440) * 1440 + f(s.from), t = u - T.core.shift(s.zone, u) - day, a = Math.max(0, t), z = Math.min(1440, t + len); if (z > a) bars.push(`<i style="left:${a / 14.4}%;width:${(z - a) / 14.4}%;top:${k * 13 + 2}px;background:${T.esc(s.color)}">${z - a > 120 ? T.esc(s.name) : ''}</i>`); } });
-  head.outerHTML = `<div class="glass clock"><b data-clock></b><small>${['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'][now.getDay()]}<br>${now.getDate()} ${T.MONTHS[now.getMonth()]}</small><div class="lane">${bars.join('')}<u style="left:${m / 14.4}%"></u></div></div><div class="minis">${Object.keys(T.ASSETS).map(s => { const d = T.today(s); return `<button class="glass" data-s="${s}" style="--c:${!d ? '#666' : d.move < 0 ? '#FF6467' : '#00BD7E'}"><b>${T.ASSETS[s].name}</b><canvas></canvas><span>${d ? T.price(s, d.B.c[d.to]) : 'нет истории'}<br><small class="${d?.move < 0 ? 'neg' : 'pos'}">${d ? (d.move < 0 ? '−' : '+') + Math.abs(d.move).toFixed(2) + ' %' : ''}</small></span></button>`; }).join('')}</div>`;
+  head.outerHTML = `<div class="glass clock"><b data-clock></b><small>${['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'][now.getDay()]}<br>${now.getDate()} ${T.MONTHS[now.getMonth()]}</small><div class="lane">${bars.join('')}<u style="left:${m / 14.4}%"></u></div></div><div class="minis">${Object.keys(T.ASSETS).filter(s => !T.ASSETS[s].off).sort((a, b) => !!T.loaded(b).length - !!T.loaded(a).length).slice(0, 5).map(s => { const d = T.today(s); return `<button class="glass" data-s="${s}" style="--c:${!d ? '#666' : d.move < 0 ? '#FF6467' : '#00BD7E'}"><b>${T.ASSETS[s].name}</b><canvas></canvas><span>${d ? T.price(s, d.B.c[d.to]) : T.livePrice[s]?.price ? T.price(s, T.livePrice[s].price) : 'нет истории'}<br><small class="${d?.move < 0 ? 'neg' : 'pos'}">${d ? (d.move < 0 ? '−' : '+') + Math.abs(d.move).toFixed(2) + ' %' : ''}</small></span></button>`; }).join('')}</div>`;
   el.querySelectorAll('.minis button').forEach(b => { const d = T.today(b.dataset.s); if (d) T.curve(b.querySelector('canvas'), d.B.c.slice(Math.max(0, d.to - 95), d.to + 1), d.move < 0 ? '#FF6467' : '#00BD7E'); b.onclick = () => { T.go(null); T.open(b.dataset.s); }; });
   const tick = () => { const x = el.querySelector('[data-clock]'); if (!x) return clearInterval(clock); const d = new Date(); x.textContent = T.two(d.getHours()) + ':' + T.two(d.getMinutes()); }; clearInterval(clock); clock = setInterval(tick, 2000); tick();
   el.querySelectorAll('.tile').forEach(b => { const id = b.dataset.id, d = id === 'chart' && T.today(T.S.symbol), v = id === 'chart' ? d ? (d.move < 0 ? '−' : '+') + Math.abs(d.move).toFixed(2).replace('.', ',') + ' %' : '' : T.pages[id].value?.(); if (v) b.insertAdjacentHTML('beforeend', `<em class="${/^−/.test(v) ? 'bad' : ''}">${v}</em>`); b.onclick = () => { const r = b.getBoundingClientRect(), g = T.el(`<div class="grow-tile" style="left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--c:${b.style.getPropertyValue('--c')}"></div>`); from = r; document.body.append(g); requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(g.style, {left: 0, top: 0, width: '100vw', height: '100vh', borderRadius: 0}))); setTimeout(() => { T.go(id === 'chart' ? null : id); g.style.opacity = 0; setTimeout(() => g.remove(), 220); }, 260); }; });
@@ -2722,7 +2811,7 @@ T.aiTest = async (strategy, form = T.S.aiForm, id) => {
 };
 T.aiTests = body => {
   const last = chart.bars.t.at(-1) || Math.floor(Date.now() / 60000), F = T.S.aiForm ||= {text: '', symbol: chart.symbol, from: day(last - 129600), to: day(last), balance: 10000, risk: 1, fee: 0, slip: 0}, f = (id, n, type = 'text') => `<label class="row"><span>${n}</span><input class="field" data-f="${id}" type="${type}" value="${T.esc(F[id])}"></label>`;
-  body.innerHTML = `<div class="card" style="margin-bottom:14px"><h3>Опишите стратегию словами или вставьте ссылку на видео</h3><textarea class="field" data-f="text" style="width:100%;height:110px;padding:11px">${T.esc(F.text)}</textarea><div class="three" style="display:grid;grid-template-columns:1fr 1fr;gap:0 30px"><label class="row"><span>Актив</span><select class="field" data-f="symbol">${Object.keys(T.ASSETS).map(s => `<option value="${s}" ${s === F.symbol ? 'selected' : ''}>${T.ASSETS[s].name}</option>`).join('')}</select></label>${f('balance', 'Счёт, $')}${f('from', 'С', 'date')}${f('risk', 'Риск, %')}${f('to', 'По', 'date')}${f('fee', F.symbol === 'BTCUSDT' ? 'Комиссия, % на входе и выходе' : 'Комиссия, $ за лот')}${f('slip', 'Проскальзывание, пункты')}</div>
+  body.innerHTML = `<div class="card" style="margin-bottom:14px"><h3>Опишите стратегию словами или вставьте ссылку на видео</h3><textarea class="field" data-f="text" style="width:100%;height:110px;padding:11px">${T.esc(F.text)}</textarea><div class="three" style="display:grid;grid-template-columns:1fr 1fr;gap:0 30px"><label class="row"><span>Актив</span><select class="field" data-f="symbol">${Object.keys(T.ASSETS).filter(s => !T.ASSETS[s].off).map(s => `<option value="${s}" ${s === F.symbol ? 'selected' : ''}>${T.ASSETS[s].name}</option>`).join('')}</select></label>${f('balance', 'Счёт, $')}${f('from', 'С', 'date')}${f('risk', 'Риск, %')}${f('to', 'По', 'date')}${f('fee', C.coin(F.symbol) ? 'Комиссия, % на входе и выходе' : 'Комиссия, $ за лот')}${f('slip', 'Проскальзывание, пункты')}</div>
     <div class="row" style="justify-content:flex-start;gap:10px;flex-wrap:wrap"><button class="main" data-copy>Скопировать для чата</button><button class="main" data-run>Вставить правила</button><span data-note style="flex:1 1 260px"></span></div></div><div data-list></div>`;
   const note = body.querySelector('[data-note]'), list = body.querySelector('[data-list]'); body.oninput = e => { const k = e.target.dataset.f; if (k) { F[k] = e.target.value; T.keep(); if (k === 'symbol') T.aiTests(body); } };
   body.querySelector('[data-copy]').onclick = async () => { const text = F.text.trim(); if (!text) return note.textContent = 'Сначала опишите стратегию'; T.S.idea++; T.keep(); const ok = await T.copy(`Стратегия для теста № ${T.S.idea}: ${text}\n\nУсловия: ${T.ASSETS[F.symbol].name}, с ${F.from} по ${F.to}, счёт ${F.balance} $, риск ${F.risk} %, комиссия ${F.fee}, проскальзывание ${F.slip} п. Один пункт ${T.ASSETS[F.symbol].pip}.\n\nПереведи её в правила. Дай один блок JSON для терминала, я вставлю его туда: {"number": ${T.S.idea}, "name": "короткое название", "rules": …}. Если это ссылка на видео и посмотреть его ты не можешь, скажи прямо и попроси текст.\n\n${DOC}`); note.textContent = ok ? 'Скопировано. Вставьте в чат с ИИ. Он даст блок JSON: скопируйте его и нажмите «Вставить правила»' : 'Браузер не дал скопировать. Нажмите ещё раз'; };

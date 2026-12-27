@@ -152,15 +152,17 @@ T.right('data', 'Данные', () => T.dataWindow());
 const zoneButton = T.el('<button class="btn" title="Часовой пояс"><span style="display:inline"></span></button>'); $('top').append(zoneButton); zoneButton.onclick = () => T.menu(zoneButton, ZONES.map(([z, n]) => `<button data-z="${z}">${tick(T.S.zone === z)}${n}</button>`).join(''), d => { T.S.zone = d.z; T.apply(); T.draw(); others.forEach(mirror); T.keep(); });
 
 // ---- поиск, живые цены и источник в списке активов ----
-const search = T.el('<div style="padding:8px 12px 0"><input class="field" style="width:100%" placeholder="Поиск актива"></div>'), input = search.firstChild; T.livePrice = {};
+const search = T.el('<div style="padding:8px 12px 0"><input class="field" style="width:100%" placeholder="Поиск актива"><button class="second" style="width:100%;margin-top:8px;padding:8px">+ Любая пара Bybit</button></div>'), input = search.firstChild; search.lastChild.onclick = () => T.pickCoin(); T.livePrice = {};
 const dress = () => {
   const list = $('assets'), focus = document.activeElement === input, q = input.value.trim().toLowerCase(); if (search.parentNode !== list) { list.querySelector('h3')?.after(search); if (focus) input.focus(); }
   let shown = false, head = null; for (const x of [...list.children]) {
     if (x.tagName === 'H4') { if (head) head.hidden = !shown; head = x; shown = false; }
-    if (x.dataset?.symbol) { const s = x.dataset.symbol, A = T.ASSETS[s], ok = !q || (A.name + s + A.group).toLowerCase().includes(q); x.style.display = ok ? '' : 'none'; if (ok) shown = true; const L = T.livePrice[s]; if (L && T.cut === Infinity && T.S.live) { x.querySelector('span').textContent = T.price(s, L.price); x.title = 'Живая цена: ' + L.name; } }
+    if (x.dataset?.symbol) { const s = x.dataset.symbol, A = T.ASSETS[s], ok = !A.off && (!q || (A.name + s + A.group).toLowerCase().includes(q)); x.style.display = ok ? '' : 'none'; if (ok) shown = true; const L = T.livePrice[s]; if (L && T.cut === Infinity && T.S.live) { x.querySelector('span').textContent = T.price(s, L.price); x.title = 'Живая цена: ' + L.name; if (L.move !== undefined) { let m = x.querySelector('em'); if (!m) x.append(m = document.createElement('em')); m.className = L.move < 0 ? 'neg' : 'pos'; m.textContent = (L.move < 0 ? '−' : '+') + Math.abs(L.move).toFixed(2) + '%'; } } else if (A.bybit && !T.loaded(s).length && !T.years(s).length) x.querySelector('span').textContent = 'онлайн'; }
   } if (head) head.hidden = !shown;
 };
 const eye = new MutationObserver(() => { dress(); eye.takeRecords(); }); eye.observe($('assets'), {childList: true}); T.dress = () => { dress(); eye.takeRecords(); }; input.oninput = T.dress;
+
+$('assets').addEventListener('click', e => { if (innerWidth <= 800 && e.target.closest('[data-symbol]')) { T.S.assets = false; T.draw(); } });
 
 // ---- нет истории — подсказка, где её взять ----
 const empty = T.el('<div class="card hidden" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:min(360px,86%);z-index:3"><h3>Нет истории</h3><p style="color:var(--muted);margin-bottom:14px">Загрузите архивы histdata.com или свечи биткоина с Binance</p><button class="main">Загрузить данные</button></div>'); $('stage').append(empty); empty.querySelector('button').onclick = () => T.dataWindow();
