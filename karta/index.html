@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="КартаКит">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>КартаКит</title>
+<meta name="claude:search" content="КартаКит: программа для деревянной карты мира на стену под фрезерный станок с ЧПУ. Вводите размер карты и поле станка, программа делит материки на детали, ставит замки (пазл, ласточкин хвост, бабочка, внахлёст, накладка), раскладывает острова по столам, считает скрытую LED-подсветку и выдаёт G-code, DXF, SVG и PDF-инструкцию по сборке и монтажу. Wooden world map generator, CNC, CAM.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Russo+One&display=swap">
+<style>
+/* Идея: стена с деревянной картой — это и есть экран. Компоновка как в ФигурКите: вид сверху, вкладки и настройки ниже. */
+:root{color-scheme:light dark;--wall:light-dark(#cfd8d3,#20302f);--pn:light-dark(#ffffff,#1a2322);--f:light-dark(#edf1ee,#2a3634);--ink:light-dark(#14211f,#eef4f1);--mut:light-dark(#566763,#a5b6b1);--ac:light-dark(#b5421a,#ff9466);--on:light-dark(#fff,#2c0d00);--ln:light-dark(#d8e0dc,#374643)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:var(--f);border-radius:10px;min-height:44px;padding:0 14px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}[hidden]{display:none!important}
+h1,h2{font-family:'Russo One',Rubik,sans-serif;font-weight:400;margin:0;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:grid;height:100dvh;grid-template:auto minmax(0,48fr) auto minmax(0,52fr)/minmax(0,1fr);grid-template-areas:"h" "v" "t" "p"}
+@media(min-width:860px){#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 420px;grid-template-areas:"h h" "v t" "v p"}}
+</style></head><body><div id="app">
+<style>
+header{grid-area:h;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--pn)}header h1{font-size:20px;flex:none}
+header input{flex:1;background:none;border:0;min-height:40px;border-bottom:1px solid transparent;text-overflow:ellipsis}header input:focus{border-color:var(--ac)}
+.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}button:disabled{opacity:.35;cursor:default}
+</style>
+<header><h1>КартаКит</h1><input id="pname" aria-label="Название проекта" maxlength="60" spellcheck="false">
+<button id="rstb">Сброс</button>
+<button class="ic" id="undo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
+<button class="ic" id="redo" aria-label="Вернуть"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button></header>
+<style>
+#view{grid-area:v;position:relative;overflow:hidden}#view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.seg{display:flex;gap:2px;background:var(--pn);border-radius:12px;padding:3px}.seg button{flex:1;background:none;min-height:40px;padding:0 6px;font-size:14px;white-space:nowrap;border-radius:9px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+#modes{position:absolute;left:8px;right:8px;top:8px;max-width:440px}
+#sheets{position:absolute;left:8px;top:62px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}#sheets button{flex:none;padding:0 12px;min-height:38px}
+#facts{position:absolute;left:10px;max-width:calc(100% - 72px);bottom:8px;font-size:13px;background:var(--pn);border-radius:8px;padding:3px 8px}#facts:empty{display:none}
+#fit{position:absolute;right:8px;bottom:8px;background:var(--pn)}
+#tri{position:absolute;left:8px;right:60px;bottom:8px;display:flex;gap:8px;align-items:center;background:var(--pn);border-radius:12px;padding:4px 10px;font-size:14px;max-width:520px}#delb{position:absolute;left:0;top:0;background:var(--ac);color:var(--on);box-shadow:0 2px 8px #0005}#labb{position:absolute;left:8px;top:62px;background:var(--pn);font-size:14px;min-height:42px}#labb[aria-pressed=true]{background:var(--ac);color:var(--on)}#lights{position:absolute;left:8px;top:62px}#lights button{flex:none;padding:0 14px;display:flex;align-items:center;gap:7px;min-height:40px}#ledb::before{content:'';width:11px;height:11px;border-radius:50%;background:#8d9995}#ledb[aria-pressed=true]::before{background:#ffc45c;box-shadow:0 0 8px 2px #ffc45c}#tri input{flex:1;accent-color:var(--ac);height:36px}
+#info{position:absolute;left:8px;right:8px;bottom:8px;max-width:440px;background:var(--pn);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;align-items:center}#info b{font-size:16px}#info span{color:var(--mut);grid-column:1/-1}#info div{display:flex;gap:6px}#info button{min-height:40px;font-size:14px}
+#busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,86%);background:var(--pn);border-radius:14px;padding:14px 16px;font-size:15px}#busy progress{width:100%;height:12px;accent-color:var(--ac);display:block;margin-top:8px}#busy.mini{top:auto;bottom:60px;padding:8px 12px;font-size:13px}#busy.mini progress{height:8px;margin-top:4px}
+</style>
+<section id="view" aria-label="Карта"><canvas id="c2"></canvas><canvas id="c3" hidden></canvas><div class="seg" id="modes"></div><div id="sheets" class="seg" hidden></div><div id="facts"></div>
+<button class="ic" id="delb" aria-label="Удалить" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><button id="labb" aria-pressed="false" hidden>Править надписи</button>
+<div id="lights" class="seg" hidden><button id="ledb" aria-pressed="true">LED включён</button><button id="night" aria-pressed="true">Вечер</button></div>
+<div id="tri" hidden><label for="boom">Разобрать</label><input type="range" id="boom" min="0" max="100" value="0"></div>
+<button class="ic" id="fit" aria-label="Показать целиком"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div id="info" hidden></div><div id="busy" role="status"><div id="busyt">Загружаю карту мира</div><progress id="busyp" max="1" value="0"></progress></div></section>
+<style>
+#tabs{grid-area:t;display:flex;background:var(--pn);border-bottom:1px solid var(--ln);padding:0 4px;overflow-x:auto;scrollbar-width:none}#tabs button{background:none;border-radius:0;flex:1 0 auto;padding:0 8px;color:var(--mut);border-bottom:3px solid transparent;font-size:15px}#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+#panel{grid-area:p;background:var(--pn);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 60px}
+#panel h2{font-size:18px;margin:24px 0 10px}#panel h2:first-child{margin-top:0}#panel p{margin:6px 0;color:var(--mut);font-size:14px}
+#labp{grid-area:p;z-index:2;background:var(--pn);overflow-y:auto;padding:12px 16px 40px}#labp .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}#labp h2{font-size:20px;overflow-wrap:anywhere}#labp .lb .del{grid-column:1/-1;background:var(--ac);color:var(--on);font-weight:700}#labp .hd button{background:var(--ac);color:var(--on);font-weight:700}#labp p{color:var(--mut);font-size:14px;margin:6px 0 10px}#labp .lb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#labp .lb button{min-height:48px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:0 12px;align-items:center;margin:8px 0}.r label{grid-column:1/-1;font-size:15px}.r input[type=range]{width:100%;accent-color:var(--ac);height:36px;margin:0;padding:0}
+input[type=text],input[type=number],select{background:var(--f);border:0;border-radius:9px;min-height:42px;padding:0 10px;width:100%;font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:8px 0;align-items:end}.g label{font-size:14px;color:var(--mut)}.g label>input,.g label>select{color:var(--ink);margin-top:3px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:2px 0;font-size:15px}.tg input{width:24px;height:24px;accent-color:var(--ac);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:42px;font-size:14px;padding:0 12px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin:8px 0}.cards button{padding:8px 6px;font-size:14px;line-height:1.2}.cards svg{display:block;width:100%;height:50px;margin-bottom:5px}.cards button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+.sw{display:flex;height:24px;border-radius:6px;overflow:hidden;margin-bottom:5px}.sw i{flex:1}
+.big{background:var(--ac);color:var(--on);width:100%;font-weight:700;margin:6px 0;min-height:52px}.wide{width:100%;margin:4px 0}
+.warn{background:light-dark(#ffe6da,#4e2a1a);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}
+.sum{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}.sum td{padding:7px 0;border-bottom:1px solid var(--ln)}.sum td:last-child{text-align:right;font-weight:500}
+summary{min-height:44px;cursor:pointer;font-weight:500;padding-top:10px}.fl{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--ln);padding:4px 0;font-size:14px}
+#rstb{flex:none;font-size:14px;padding:0 12px}dialog{border:0;border-radius:18px;background:var(--pn);color:var(--ink);padding:18px 16px;width:min(420px,calc(100vw - 28px))}dialog::backdrop{background:#0008}dialog h2{font-size:20px;margin-bottom:12px}dialog button{display:block;width:100%;text-align:left;padding:11px 14px;margin:8px 0;min-height:52px}dialog button b{display:block;font-weight:500}dialog button span{display:block;font-size:14px;color:var(--mut)}dialog .hot{background:var(--ac);color:var(--on)}dialog .hot span{color:inherit}dialog .no{text-align:center;background:none;min-height:44px;margin-bottom:0}dialog button:disabled{opacity:.5}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--pn);padding:10px 16px;border-radius:10px;width:max-content;max-width:90vw;font-size:15px;z-index:5}
+</style>
+<nav id="tabs" role="tablist" aria-label="Разделы"></nav><main id="panel"></main><section id="labp" aria-label="Правка надписи" hidden></section></div><dialog id="rst" aria-labelledby="rsth"><h2 id="rsth">Восстановить</h2><button data-r="del"><b>Вернуть всё удалённое</b><span id="rstn"></span></button><button data-r="lab"><b>Вернуть надписи на место</b><span>Отменит сдвиги, повороты, размер и удаление надписей на этой карте</span></button><button data-r="all" class="hot"><b>Заводские настройки</b><span>Всё станет как при первом запуске: карта мира, размеры, станок, надписи и детали</span></button><button data-r="no" class="no">Отмена</button></dialog><div id="toast" role="status" hidden></div><input type="file" id="file" accept=".json" hidden>
+<script src="vendor/clipper.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="core.js"></script>
+<script src="engine.js"></script>
+<script src="view.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>

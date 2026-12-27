@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="МодульКит">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>МодульКит — боксы на SKÅDIS</title>
+<meta name="claude:search" content="Конструктор модульных ящиков-органайзеров на перфопанель IKEA SKÅDIS. Меняются размеры, количество ящиков, цвета, надписи, линии и наполнение. Показывает 3D-модель, разбор по деталям, раскладку по столам Bambu Lab A1 и пошаговую сборку, сохраняет 3MF, STL и PDF-инструкцию.">
+<style>
+/* Идея: верстак. Серый пластик корпуса, белая рабочая панель, рыже-красный акцент деталей. Заголовки Russo One, текст Rubik. */
+:root{color-scheme:light dark;--bg:light-dark(#d9dbdf,#202225);--pn:light-dark(#ffffff,#2a2c30);--f:light-dark(#eceef0,#383b40);--ink:light-dark(#17191d,#f1f2f3);--mut:light-dark(#5a606a,#aab0b8);--ac:light-dark(#d93f0b,#ff6a33);--on:light-dark(#fff,#1a0c06);--ln:light-dark(#d5d8dc,#45494f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:var(--f);border-radius:10px;min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+h1,h2,h3{font-family:'Russo One',Rubik,sans-serif;font-weight:400;margin:0;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:grid;height:100dvh;grid-template:auto minmax(0,52fr) auto minmax(0,48fr)/minmax(0,1fr);grid-template-areas:"h" "v" "t" "p"}
+@media(max-width:859px){#app[data-mode=steps]{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"h" "v"}#app[data-mode=steps] :is(#tabs,#panel){display:none}}
+@media(min-width:860px){#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 420px;grid-template-areas:"h h" "v t" "v p"}}
+</style></head><body><div id="app">
+<style>
+header{grid-area:h;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--pn)}
+header h1{font-size:20px;flex:none}header input{flex:1;background:none;border:0;min-height:40px;font-size:16px;text-overflow:ellipsis;border-bottom:1px solid transparent}header input:focus{border-color:var(--ac)}
+.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}button:disabled{opacity:.35;cursor:default}
+</style>
+<header><h1>МодульКит</h1><input id="pname" aria-label="Название проекта" maxlength="60" spellcheck="false">
+<button class="ic" id="undo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
+<button class="ic" id="redo" aria-label="Вернуть"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button></header>
+<style>
+#view{grid-area:v;position:relative;overflow:hidden;background:var(--bg)}#view canvas{display:block;width:100%;height:100%;touch-action:none}
+.seg{display:flex;gap:2px;background:var(--pn);border-radius:12px;padding:3px}.seg button{flex:1;background:none;min-height:40px;padding:0 6px;font-size:14px;white-space:nowrap;border-radius:9px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+#modes{position:absolute;left:8px;right:8px;top:8px;max-width:440px}
+#facts{position:absolute;left:12px;top:60px;font-size:13px;color:var(--ink);pointer-events:none;line-height:1.35;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:8px;padding:2px 6px;margin-left:-6px}#facts:empty{display:none}
+#sub{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;align-items:center;justify-content:center;pointer-events:none}#sub>*{pointer-events:auto}
+#sub .card{background:var(--pn);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.35;max-width:520px;flex:1}
+#busy{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:15px;background:var(--bg)}#busy.min{inset:auto 12px auto auto;top:62px;background:var(--pn);padding:4px 10px;border-radius:8px;font-size:13px}#busy[hidden]{display:none}
+.sw{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid var(--ln);padding:0;min-height:0;vertical-align:middle}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--pn),0 0 0 5px var(--ac)}
+</style>
+<section id="view" aria-label="3D-модель"><div class="seg" id="modes"></div><div id="facts"></div><div id="sub"></div><div id="busy">Загружаю мастерскую…</div></section>
+<style>
+#tabs{grid-area:t;display:flex;overflow-x:auto;background:var(--pn);border-bottom:1px solid var(--ln);scrollbar-width:none;padding:0 4px}#tabs button{background:none;border-radius:0;flex:1 0 auto;padding:0 8px;color:var(--mut);border-bottom:3px solid transparent;font-size:14.5px}#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+#panel{grid-area:p;background:var(--pn);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 60px}
+#panel h2{font-size:18px;margin:22px 0 10px}#panel h2:first-child{margin-top:0}#panel p{margin:6px 0;color:var(--mut);font-size:14px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:0 12px;align-items:center;margin:8px 0}.r label{grid-column:1/-1;font-size:15px}.r input[type=range]{width:100%;accent-color:var(--ac);height:36px;margin:0}
+input[type=number],input[type=text],select{background:var(--f);border:0;border-radius:9px;min-height:42px;padding:0 10px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row>label{flex:1 1 110px;font-size:14px;color:var(--mut)}.row>label>input,.row>label>select{color:var(--ink);font-size:16px;margin-top:3px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:4px 0;font-size:15px}.tg input{width:24px;height:24px;accent-color:var(--ac);flex:none}
+.sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.sts button{height:auto;padding:8px;text-align:left;font-size:14px}.sts button[aria-pressed=true]{outline:3px solid var(--ac)}.sts svg{display:block;width:100%;height:auto;margin-bottom:6px;border-radius:4px}
+.mod{background:var(--f);border-radius:14px;padding:10px 12px;margin:10px 0}.mod input,.mod select{background:var(--pn)}.mod .hd{display:flex;gap:8px;align-items:center}.mod .no{font:400 22px 'Russo One';width:34px;flex:none}.mod .ic{background:none;width:38px}
+.zone{border-top:1px solid var(--ln);margin-top:8px;padding-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:40px;font-size:14px;padding:0 12px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+#ed{width:100%;display:block;border-radius:10px;background:var(--f);touch-action:none;max-height:300px}#ed path[data-i]{cursor:grab}
+.big{background:var(--ac);color:var(--on);width:100%;font-weight:700;margin:6px 0;min-height:52px}.wide{width:100%;margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td{padding:6px 4px;border-bottom:1px solid var(--ln);vertical-align:middle}td:last-child{text-align:end;white-space:nowrap}
+.warn{background:light-dark(#ffe9df,#4a2618);color:var(--ink)!important;border-radius:10px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--pn);padding:10px 16px;border-radius:10px;max-width:90vw;font-size:15px;z-index:5}#toast[hidden]{display:none}
+</style>
+<nav id="tabs" role="tablist" aria-label="Разделы"></nav><main id="panel"></main></div><div id="toast" role="status" hidden></div>
+<script src="vendor/libs.js"></script>
+<script src="vendor/assets.js"></script>
+<script src="vendor/bambu-a1.js"></script>
+<script src="geom.js"></script>
+<script src="state.js"></script>
+<script src="export.js"></script>
+<script src="view.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>

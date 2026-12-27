@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="КуполКит">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>КуполКит</title>
+<meta name="claude:search" content="КуполКит: конструктор геодезических куполов. Задаёте ширину и высоту, программа сама подбирает частоту, рёбра и узлы. Есть четыре системы сборки: фанера в паз, печатные узлы, труба на болт и треугольные рамы. Показывает купол в 3D, раскрой листов и досок, шаги сборки и проверку на снег и ветер. Отдаёт DXF и G-code для ЧПУ, 3MF для Bambu Lab A1 и PDF-инструкцию. Отдельная вкладка проектирует мебель из листов: рёберные кресла, скамейки, стулья, столы и стеллажи в паз. Геокупол, geodesic dome calculator, parametric furniture.">
+<style>
+/* Идея: берёзовый купол на лугу под ясным небом. Небо — фон сцены, белая панель, вишнёвый акцент. Заголовки Unbounded, текст Rubik. */
+:root{color-scheme:light dark;--sky:light-dark(#9fd3ee,#14283c);--sky2:light-dark(#e4f4fb,#27455e);--gnd:light-dark(#a9cf86,#33523a);--pn:light-dark(#fff,#182532);--f:light-dark(#eaf2f6,#263746);--ink:light-dark(#122433,#eef5f9);--mut:light-dark(#506575,#a9bcc9);--ac:light-dark(#c2185b,#ff6f9f);--on:light-dark(#fff,#2b0413);--ln:light-dark(#d3e0e8,#374b5b);--wood:light-dark(#f0c987,#c99b56)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--pn);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:var(--f);border-radius:10px;min-height:44px;padding:0 14px}
+:is(button,input,select,[tabindex]):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+h1,h2,h3{font-family:Unbounded,Rubik,sans-serif;font-weight:600;margin:0;line-height:1.15}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:grid;height:100dvh;grid-template:auto minmax(0,48fr) auto minmax(0,52fr)/minmax(0,1fr);grid-template-areas:"h" "v" "t" "p"}
+@media(min-width:900px){#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 460px;grid-template-areas:"h h" "v t" "v p"}#tabs{flex-wrap:wrap}}
+</style></head><body><div id="app">
+<style>
+header{grid-area:h;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--pn)}
+header h1{font-size:18px;flex:none}header input{flex:1;background:none;border:0;min-height:40px;font-size:16px;text-overflow:ellipsis;border-bottom:1px solid transparent}header input:focus{border-color:var(--ac)}
+.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}button:disabled{opacity:.35;cursor:default}
+</style>
+<header><h1>КуполКит</h1><input id="pname" aria-label="Название проекта" maxlength="60" spellcheck="false">
+<button class="ic" id="undo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
+<button class="ic" id="redo" aria-label="Вернуть"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button></header>
+<style>
+#view{grid-area:v;position:relative;overflow:hidden;background:linear-gradient(var(--sky),var(--sky2))}#view canvas{display:block;width:100%;height:100%;touch-action:none}
+.seg{display:flex;gap:2px;background:var(--pn);border-radius:12px;padding:3px}.seg button{flex:1;background:none;min-height:40px;padding:0 6px;font-size:14px;white-space:nowrap;border-radius:9px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+#modes{position:absolute;left:8px;right:8px;top:8px;max-width:440px}
+#facts{position:absolute;left:12px;top:62px;font-size:13px;pointer-events:none;line-height:1.35;white-space:pre-line;font-weight:500}
+#sub{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;align-items:center;pointer-events:none}#sub>*{pointer-events:auto}
+#sub .card{background:var(--pn);border-radius:12px;padding:6px 12px;font-size:14px;line-height:1.35;flex:1;max-width:520px;display:flex;gap:10px;align-items:center}#sub .card>span:first-child{flex:none}#sub input[type=range]{flex:1;accent-color:var(--ac);min-height:36px}
+#sub .card.col{display:block;padding:10px 12px}
+#busy{position:absolute;right:12px;top:62px;background:var(--pn);padding:4px 10px;border-radius:8px;font-size:13px}#busy[hidden]{display:none}
+.hbar{height:10px;border-radius:5px;flex:1;background:linear-gradient(90deg,rgb(70,140,210),rgb(120,190,120) 36%,rgb(250,205,70) 57%,rgb(240,120,40) 71%,rgb(200,20,40))}
+#gc{display:none;color:var(--gnd)}.seg[hidden]{display:none}#facts{background:color-mix(in srgb,var(--sky) 70%,transparent);border-radius:8px;padding:2px 8px;margin-left:-4px}#facts:empty{display:none}
+</style>
+<section id="view" aria-label="3D-модель купола"><div class="seg" id="modes"></div><i id="gc"></i><div id="facts"></div><div id="sub"></div><div id="busy">Загружаю…</div></section>
+<style>
+#tabs{grid-area:t;display:flex;overflow-x:auto;background:var(--pn);border-bottom:1px solid var(--ln);scrollbar-width:none;padding:0 4px}#tabs button{background:none;border-radius:0;flex:1 0 auto;padding:0 10px;color:var(--mut);border-bottom:3px solid transparent;font-size:15px}#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ac);font-weight:500}
+#panel{grid-area:p;background:var(--pn);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 60px}
+#panel h2{font-size:16px;margin:24px 0 8px}#panel h2:first-child{margin-top:0}#panel p{margin:6px 0;color:var(--mut);font-size:14px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:0 12px;align-items:center;margin:8px 0}.r label{grid-column:1/-1;font-size:15px}.r input[type=range]{width:100%;accent-color:var(--ac);height:36px;margin:0}
+input[type=number],input[type=text],select{background:var(--f);border:0;border-radius:9px;min-height:44px;padding:0 10px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.row>label{flex:1 1 100px;font-size:14px;color:var(--mut)}.row>label>:is(input,select){color:var(--ink);font-size:16px;margin-top:3px}.row>button{flex:1 1 130px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px}.tg input{width:24px;height:24px;accent-color:var(--ac);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{font-size:14px;padding:0 12px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+.sys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sys button{height:auto;padding:10px;text-align:start;font-size:13px;line-height:1.3;color:var(--mut)}.sys b{display:block;color:var(--ink);font-size:15px;font-weight:500;margin:6px 0 2px}.sys svg{display:block;width:100%;height:58px}.sys.t3{grid-template-columns:repeat(3,minmax(0,1fr))}.sys.t3 b{font-size:13px;margin:2px 0 0;font-weight:400}.sys.t3 svg{height:54px}.meter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px;margin:8px 0}.meter i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--f);overflow:hidden}.meter i::before{content:'';display:block;height:100%;width:var(--v);background:var(--c)}#tabs button[hidden]{display:none}
+.sys button[aria-pressed=true]{outline:3px solid var(--ac)}
+.big{background:var(--ac);color:var(--on);width:100%;font-weight:700;margin:6px 0;min-height:52px}.wide{width:100%;margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 4px;border-bottom:1px solid var(--ln);text-align:start;vertical-align:middle;font-weight:400}th{color:var(--mut);font-size:13px}td.n,th.n{text-align:end;white-space:nowrap}td input[type=number]{width:74px;text-align:end;min-height:40px;padding:0 6px}
+.warn{background:light-dark(#ffe6c2,#5a3a12);color:var(--ink)!important;border-radius:10px;padding:10px 12px}.ok{background:light-dark(#d9f0dc,#1f4a30);color:var(--ink)!important;border-radius:10px;padding:10px 12px}
+.pts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.pts button{height:auto;padding:8px;text-align:start;font-size:13px;color:var(--mut);line-height:1.3}.pts b{font-size:16px;color:var(--ink)}.pts svg{display:block;width:100%;height:84px;margin-bottom:4px}
+.dr{fill:var(--wood);stroke:var(--ink);stroke-linejoin:round}.dr .h{fill:var(--pn)}.dr .m{fill:none;stroke:var(--ac)}.dr .sh{fill:none;stroke:var(--mut)}.dr text{fill:var(--ink);stroke:none}.dr .d{fill:none;stroke:var(--mut)}
+.lay{margin:14px 0}.lay svg{width:100%;height:auto;max-height:70vh;background:var(--f);border-radius:6px;display:block}.lay div{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.bar{display:flex;height:34px;background:var(--f);border-radius:6px;overflow:hidden;margin:4px 0 10px}.bar i{font-style:normal;background:var(--wood);color:#122433;border-right:2px solid var(--pn);display:grid;place-items:center;font-size:13px;overflow:hidden}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}.big3 b{display:block;font:600 20px/1.1 Unbounded,Rubik,sans-serif}.big3 span{font-size:13px;color:var(--mut)}
+dialog{border:0;border-radius:16px;background:var(--pn);color:var(--ink);width:min(720px,94vw);max-height:90dvh;padding:16px}dialog::backdrop{background:#0009}dialog h3{font-size:18px;margin-bottom:8px}dialog svg{width:100%;height:auto;max-height:52vh}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--pn);padding:10px 16px;border-radius:10px;width:max-content;max-width:90vw;font-size:15px;z-index:5}#toast[hidden]{display:none}
+</style>
+<nav id="tabs" role="tablist" aria-label="Разделы"></nav><main id="panel"></main></div><dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script src="vendor/libs.js"></script>
+<script src="vendor/assets.js"></script>
+<script src="vendor/bambu-a1.js"></script>
+<script src="core.js"></script>
+<script src="calc.js"></script>
+<script src="files.js"></script>
+<script src="furn.js"></script>
+<script src="view.js"></script>
+<script src="pdf.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>

@@ -1,0 +1,15 @@
+// РеброКит — состояние проекта и его проверка
+'use strict';
+const DEF=()=>({ver:1,name:'Панно «Дюны»',pat:PAT.L.findIndex(p=>p.n==='Дюны'),src:'lib',img:null,W:1500,H:1000,D:130,z0:45,shape:'rect',orient:'v',mount:'comb',dog:'diag',scr:450,label:true,two:false,colors:['#d9b27c','#8a5a34','#7a4a2a'],wall:'#d9d9d6',use:'big',
+  mod:{zoom:100,rot:0,dx:0,dy:0,mir:false,inv:false,con:0,smooth:0,edge:0,wob:0,seed:1},
+  v:{big:{L:1500,t:15,gap:15,tb:15,cl:.1,sw:2500,sh:1250,mg:12,tabs:3,tool:{d:6,doc:4,feed:3000,plunge:800,rpm:18000}},
+     fox:{L:360,t:4,gap:5,tb:4,cl:.08,sw:400,sh:400,mg:8,tabs:3,tool:{d:3.175,doc:.4,feed:400,plunge:120,rpm:10000}},
+     a1:{L:236,t:3,gap:3,tb:3,cl:.12,sw:256,sh:256,mg:5,print:{q:'std',mat:'basic',walls:3,infill:15}}}});
+const VN={big:'Большой ЧПУ',fox:'FoxAlien 40×40',a1:'Печать A1'};
+const LIM={W:[200,6000],H:[200,4000],D:[30,400],z0:[10,300],scr:[150,900]},LV={t:[1.2,40],gap:[1,100],tb:[1.2,40],cl:[0,.6],sw:[150,6100],sh:[150,3100],mg:[0,60],L:[100,6000],tabs:[0,8]},LT={d:[.8,20],doc:[.05,20],feed:[50,20000],plunge:[20,6000],rpm:[1000,30000]},LM={zoom:[30,300],rot:[-180,180],dx:[-100,100],dy:[-100,100],con:[-100,100],smooth:[0,100],edge:[0,100],wob:[0,100],seed:[1,9999]};
+const num=(v,[a,b],d)=>isFinite(+v)&&v!==''&&v!=null?Math.max(a,Math.min(b,+v)):d;
+const fix=j=>{const d=DEF();if(!j||typeof j!=='object')return d;const o={...d,...j};o.name=String(o.name||'').slice(0,60);o.pat=PAT.L[+o.pat]?+o.pat:0;for(const k in LIM)o[k]=num(o[k],LIM[k],d[k]);o.shape=M.SHAPE[o.shape]?o.shape:'rect';o.mount=M.MOUNT[o.mount]?o.mount:'comb';o.dog=M.DOG[o.dog]?o.dog:'diag';o.orient=o.orient==='h'?'h':'v';o.use=VN[o.use]?o.use:'big';o.label=!!o.label;o.two=!!o.two;
+  const hex=(c,q)=>/^#[0-9a-f]{6}$/i.test(c)?c:q;o.colors=d.colors.map((c,i)=>hex((j.colors||[])[i],c));o.wall=hex(o.wall,d.wall);o.mod={...d.mod};for(const k in LM)o.mod[k]=num((j.mod||{})[k],LM[k],d.mod[k]);o.mod.mir=!!(j.mod||{}).mir;o.mod.inv=!!(j.mod||{}).inv;
+  o.v={};for(const k in d.v){const a=(j.v||{})[k]||{},b=d.v[k];o.v[k]={...b};for(const q in LV)if(q in b)o.v[k][q]=num(a[q],LV[q],b[q]);if(b.tool){o.v[k].tool={};for(const q in LT)o.v[k].tool[q]=num((a.tool||{})[q],LT[q],b.tool[q])}if(b.print){const p=a.print||{};o.v[k].print={q:BAMBU.process[p.q]?p.q:b.print.q,mat:BAMBU.filament[p.mat]?p.mat:b.print.mat,walls:num(p.walls,[2,8],3),infill:num(p.infill,[5,60],15)}}}o.v.a1.sw=o.v.a1.sh=256;
+  const I=j.img;o.img=I&&typeof I.data==='string'&&I.w>1&&I.h>1&&I.w<=260&&I.h<=260?{id:String(I.id||'x'),name:String(I.name||'').slice(0,80),w:I.w|0,h:I.h|0,data:I.data,mode:['depth','shape','line'].includes(I.mode)?I.mode:'depth',inv:!!I.inv,bl:num(I.bl,[0,20],3),th:num(I.th,[2,98],50),puff:num(I.puff,[5,100],50),fit:['cover','contain','fill'].includes(I.fit)?I.fit:'contain',zoom:num(I.zoom,[30,300],100),dx:num(I.dx,[-100,100],0),dy:num(I.dy,[-100,100],0),amp:num(I.amp,[20,150],100),bg:num(I.bg,[0,100],0)}:null;if(o.img)try{if(atob(o.img.data).length<o.img.w*o.img.h)o.img=null}catch(e){o.img=null}o.src=o.src==='own'&&o.img?'own':'lib';return o};
+if(typeof module!=='undefined')module.exports={DEF,fix};

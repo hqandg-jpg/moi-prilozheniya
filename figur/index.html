@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ФигурКит">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ФигурКит</title>
+<meta name="claude:search" content="ФигурКит: программа для вырезания фигурок из доски и фанеры на фрезерном станке с ЧПУ. Добавляете контур (готовая фигурка, SVG, DXF, фото, рисунок пальцем), указываете толщину и фрезу, видите 3D-модель и ход реза, скачиваете G-code для GRBL. Версия для компьютера запускает станок по USB и показывает ход работы. Делит фигурку на пазл до 100 деталей и соединяет две фигурки замком. Есть канавки, обводка и надписи разными шрифтами. CAM, FoxAlien Masuter Pro.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Russo+One&display=swap">
+<style>
+/* Идея: доска на бирюзовом столе станка. Компоновка как в МодульКите: вид сверху, вкладки и настройки ниже. */
+:root{color-scheme:light dark;--bg:light-dark(#5f97a3,#1d3a42);--pn:light-dark(#ffffff,#26211e);--f:light-dark(#f1ece7,#3a322d);--ink:light-dark(#241812,#f6eee8);--mut:light-dark(#6d5c51,#bfaea2);--ac:light-dark(#c42d1c,#ff7a62);--on:light-dark(#fff,#2a0a04);--ln:light-dark(#e2d9d1,#4b4039)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:var(--f);border-radius:10px;min-height:44px;padding:0 14px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}[hidden]{display:none!important}
+h1,h2{font-family:'Russo One',Rubik,sans-serif;font-weight:400;margin:0;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:grid;height:100dvh;grid-template:auto minmax(0,50fr) auto minmax(0,50fr)/minmax(0,1fr);grid-template-areas:"h" "v" "t" "p"}
+@media(min-width:860px){#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 420px;grid-template-areas:"h h" "v t" "v p"}}
+</style></head><body><div id="app">
+<style>
+header{grid-area:h;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--pn)}
+header h1{font-size:20px;flex:none}header input{flex:1;background:none;border:0;min-height:40px;border-bottom:1px solid transparent;text-overflow:ellipsis}header input:focus{border-color:var(--ac)}
+.ic{width:44px;padding:0;display:grid;place-items:center;flex:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}button:disabled{opacity:.35;cursor:default}
+</style>
+<header><h1>ФигурКит</h1><input id="pname" aria-label="Название проекта" maxlength="60" spellcheck="false">
+<button class="ic" id="undo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
+<button class="ic" id="redo" aria-label="Вернуть"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button></header>
+<style>
+#view{grid-area:v;position:relative;overflow:hidden}#view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.seg{display:flex;gap:2px;background:var(--pn);border-radius:12px;padding:3px}.seg button{flex:1;background:none;min-height:40px;padding:0 6px;font-size:14px;white-space:nowrap;border-radius:9px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+#modes{position:absolute;left:8px;right:8px;top:8px;max-width:440px}
+#facts{position:absolute;left:10px;max-width:calc(100% - 72px);bottom:8px;font-size:13px;pointer-events:none;background:var(--pn);border-radius:8px;padding:3px 8px}#facts:empty{display:none}
+#fit{position:absolute;right:8px;bottom:8px;background:var(--pn)}
+#sheets{position:absolute;left:8px;top:62px;max-width:calc(100% - 16px);}#sheets div{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}#sheets button{flex:none;padding:0 12px;min-height:38px}#sheets>button{width:44px;padding:0;font-size:22px;line-height:1;background:var(--f)}
+#delb{position:absolute;left:0;top:0;background:var(--ac);color:var(--on);box-shadow:0 2px 8px #0005}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.hd h2{margin:0!important}.hd button{display:flex;gap:8px;align-items:center;color:var(--ac);flex:none}.hd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sub{position:absolute;left:8px;right:60px;bottom:8px;display:flex;gap:8px;align-items:center;background:var(--pn);border-radius:12px;padding:6px 8px;font-size:14px;max-width:520px}#sub input{flex:1;accent-color:var(--ac);height:36px}
+</style>
+<section id="view" aria-label="Доска и модель"><canvas id="c2"></canvas><canvas id="c3" hidden></canvas><div class="seg" id="modes"></div><div id="sheets" class="seg"></div><button class="ic" id="delb" aria-label="Удалить фигурку" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><div id="facts"></div><div id="sub" hidden></div>
+<button class="ic" id="fit" aria-label="Показать целиком"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></section>
+<style>
+#tabs{grid-area:t;display:flex;background:var(--pn);border-bottom:1px solid var(--ln);padding:0 4px}#tabs button{background:none;border-radius:0;flex:1 0 auto;padding:0 8px;color:var(--mut);border-bottom:3px solid transparent;font-size:15px}#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+#panel{grid-area:p;background:var(--pn);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 60px}
+#panel h2{font-size:18px;margin:22px 0 10px}#panel h2:first-child{margin-top:0}#panel p{margin:6px 0;color:var(--mut);font-size:14px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:0 12px;align-items:center;margin:8px 0}.r label{grid-column:1/-1;font-size:15px}.r input[type=range]{width:100%;accent-color:var(--ac);height:36px;margin:0;padding:0}
+input[type=text],select,textarea{background:var(--f);border:0;border-radius:9px;min-height:42px;padding:0 10px;width:100%}textarea{padding:9px 10px;resize:vertical}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:8px 0;align-items:end}.g label{font-size:14px;color:var(--mut)}.g label>input,.g label>select{color:var(--ink);font-size:16px;margin-top:3px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:4px 0;font-size:15px}.tg input{width:24px;height:24px;accent-color:var(--ac);flex:none}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}.lib button{padding:7px 4px 6px;font-size:13px;line-height:1.2}.lib svg{display:block;width:100%;height:52px;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:42px;font-size:14px;padding:0 12px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+.box{background:var(--f);border-radius:14px;padding:6px 12px 10px;margin:10px 0}.box :is(input[type=text],select,textarea,.chips button:not([aria-pressed=true])){background:var(--pn)}
+.big{background:var(--ac);color:var(--on);width:100%;font-weight:700;margin:6px 0;min-height:52px}.wide{width:100%;margin:4px 0}
+.warn{background:light-dark(#ffe2dc,#54241b);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:15px}.inf{background:var(--f);border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px}
+.ct{display:grid;grid-template-columns:40px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:6px 0}.ct button{padding:0;background:var(--pn);color:var(--ac);font-size:20px}.ct svg{width:40px;height:40px}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;max-height:300px;overflow-y:auto;overscroll-behavior:contain}.fonts button{background:var(--pn);padding:6px 10px;text-align:left;font-size:21px;line-height:1.25;min-height:60px;overflow:hidden;white-space:nowrap}.fonts button[aria-pressed=true]{background:var(--ink);color:var(--pn)}.fonts small{display:block;font:13px Rubik,sans-serif;opacity:.75}
+.act{background:var(--ink);color:var(--pn);font-weight:700;width:100%;margin:6px 0}.box .act{background:var(--ink)}
+#ph{width:100%;cursor:pointer;touch-action:manipulation;border-radius:10px;background:#fff;display:block}ol{padding-left:22px;margin:8px 0;font-size:15px}li{margin:6px 0}summary{min-height:40px;cursor:pointer;font-weight:500;padding-top:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 button{margin:0!important;min-height:58px;font-size:17px}.jog{display:grid;grid-template-columns:repeat(3,1fr) 1.3fr;grid-template-rows:repeat(3,52px);gap:6px}.jog button{padding:0;font-weight:500;font-size:16px}.ms{display:flex;justify-content:space-between;font-size:18px}.mc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.mc span{color:var(--mut);font-size:14px}.mc b{display:block;color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}progress{width:100%;height:14px;accent-color:var(--ac)}pre{background:var(--pn);padding:10px;border-radius:9px;font:13px/1.4 ui-monospace,Menlo,monospace;height:180px;overflow:auto;margin:0 0 8px;white-space:pre-wrap}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--pn);padding:10px 16px;border-radius:10px;width:max-content;max-width:90vw;font-size:15px;z-index:5}#toast button{background:var(--pn);color:var(--ink);margin:6px 0 2px;display:block}
+</style>
+<nav id="tabs" role="tablist" aria-label="Разделы"></nav><main id="panel"></main></div><div id="toast" role="status" hidden></div><input type="file" id="file" hidden>
+<script src="vendor/clipper.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="core.js"></script>
+<script src="puzzle.js"></script>
+<script src="lib.js"></script>
+<script src="lib2.js"></script>
+<script src="view.js"></script>
+<script src="machine.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
