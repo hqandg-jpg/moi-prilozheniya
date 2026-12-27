@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>График с сигналами</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Сигналы"><meta name="theme-color" content="#0d1117">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#0d1117;color:#e9edf3;font:15px/1.35 -apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}.up{color:#2fd08c}.dn{color:#ff6b72}
+.pairs,.tf{display:flex;gap:6px;padding:8px 12px}.pairs button,.tf button{flex:1;height:40px;border-radius:11px;background:#1a212c;color:#aeb8c6;font-weight:650}.pairs .on,.tf .on{background:#2a63f6;color:#fff}
+.head{display:flex;align-items:baseline;gap:10px;padding:2px 14px 6px}.head b{font-size:27px;letter-spacing:-.02em}.head span{font-weight:650}.head i{margin-left:auto;font-style:normal;font-size:13px;color:#8b97a8}.head i.up{color:#2fd08c}
+.card{margin:0 12px 8px;border-radius:14px;background:#161c26;border-left:5px solid #475264;padding:9px 13px}.card.buy{border-color:#2fd08c}.card.sell{border-color:#ff6b72}.card h2{font-size:17px}.card h2 small{font-weight:500;color:#8b97a8;font-size:13px;margin-left:6px}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}.nums div{font-size:13px;font-weight:650;white-space:nowrap}.nums small{display:block;color:#8b97a8;font-weight:500;font-size:11.5px}.nums .done{text-decoration:line-through;opacity:.65}
+main{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;touch-action:none}#end{position:absolute;right:84px;bottom:36px;width:42px;height:42px;border-radius:50%;background:#2a63f6;color:#fff;font-size:20px;display:none}
+#msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:30px;color:#aeb8c6}#msg button,.sheet .ok{background:#2a63f6;color:#fff;border-radius:11px;padding:11px 20px;font-weight:650}
+.stat{padding:8px 14px 0;font-size:13.5px;color:#aeb8c6;text-align:left;width:100%}.stat b{color:#e9edf3}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:5}.sheet>div{background:#161c26;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:640px;margin:0 auto;max-height:86%;overflow:auto;line-height:1.5}.sheet h3{margin:12px 0 4px}.sheet p{color:#b9c3d1}.sheet label{display:flex;justify-content:space-between;align-items:center;min-height:44px}.sheet input[type=checkbox]{width:22px;height:22px;accent-color:#2a63f6}.sheet input[type=number]{width:90px;height:38px;border-radius:9px;border:1px solid #334052;background:#0d1117;color:#fff;font-size:16px;padding:0 9px}.sheet .ok{width:100%;margin-top:14px}
+@media(max-height:480px){.stat{display:none}.pairs,.tf{padding:4px 12px}.pairs button,.tf button{height:32px}.card h2{display:inline}}
+</style></head><body>
+<div class="pairs" id="pairs"></div><div class="head"><b id="price">—</b><span id="move"></span><i id="state"></i></div><div class="card" id="card"><h2>Загружаю…</h2></div>
+<main id="main"><canvas id="cv"></canvas><button id="end" aria-label="К последней свече">»</button><div id="msg"></div></main>
+<button class="stat" id="stat"></button><div class="tf" id="tf"></div>
+<script src="engine.js"></script><script src="app.js"></script><script>if('serviceWorker' in navigator&&location.protocol==='https:'){
+// новая версия: пока на странице ничего не нажато, включаем её сразу, иначе при следующем открытии
+const sw=navigator.serviceWorker,had=!!sw.controller;let used=false,done=false;
+['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{used=true},{capture:true}));
+sw.addEventListener('controllerchange',()=>{if(had&&!used&&!done){done=true;location.reload()}});
+sw.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){r.update().catch(()=>{})}})).catch(()=>{});
+}</script></body></html>
