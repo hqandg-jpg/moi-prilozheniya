@@ -35,7 +35,7 @@ const CAT=[
  {g:'Нижние',id:'ld2',n:'Нижний, 2 больших ящика',m:{lvl:'low',W:800,cols:[col([row('drawer'),row('drawer')])]}},
  {g:'Нижние',id:'ldd',n:'Ящик сверху и дверь',m:{lvl:'low',W:600,cols:[col([row('doorL'),row('drawer',{h:140})])]}},
  {g:'Нижние',id:'lmix',n:'Две секции: дверь и ящики',m:{lvl:'low',W:900,cols:[col([row('doorL')]),col([row('drawer'),row('drawer'),row('drawer',{h:140})])]}},
- {g:'Нижние',id:'sink',n:'Под мойку',m:{lvl:'low',W:600,sink:true,back:false,topMode:'planks',cols:[col([row('door2',{sh:0})])]}},
+ {g:'Нижние',id:'sink',n:'Под мойку',m:{lvl:'low',W:600,sink:true,sk:{id:'own'},back:false,topMode:'planks',cols:[col([row('door2',{sh:0})])]}},
  {g:'Нижние',id:'ovl',n:'Под духовку',m:{lvl:'low',W:600,topMode:'planks',back:false,oven:true,cols:[col([row('fixed'),row('oven',{h:595})])]}},
  {g:'Нижние',id:'dw60',n:'Посудомойка 60',m:{lvl:'low',W:600,dw:60,cols:[col([row('fixed')])]}},
  {g:'Нижние',id:'dw45',n:'Посудомойка 45',m:{lvl:'low',W:450,dw:45,cols:[col([row('fixed')])]}},
@@ -84,7 +84,17 @@ const CAT=[
  {g:'Плита и вытяжка',id:'hgi',n:'Вытяжка подвесная (островная)',m:{lvl:'up',kind:'gap',W:600,hd:{id:'Akpo|WK-10 Isla Balmera 800'}}},
  {g:'Пеналы',id:'t1',n:'Пенал с полками',m:{lvl:'tall',W:600,topMode:'full',cols:[col([row('doorL',{h:717,sh:1}),row('doorL',{sh:3})])]}},
  {g:'Пеналы',id:'tfi',n:'Пенал под встроенный холодильник',m:{lvl:'tall',W:600,topMode:'full',back:false,fr:{w:560,h:1780,d:550,split:717},link:true,cols:[col([row('fridge',{h:1780}),row('door2',{sh:0})])]}},
- {g:'Пеналы',id:'tff',n:'Под отдельный холодильник',m:{lvl:'tall',W:640,topMode:'full',back:false,free:true,fr:{w:595,h:1850,d:650,air:10,up:50},link:true,cols:[col([row('niche'),row('door2',{sh:0})])]}},
+ {g:'Мойки и холодильники',id:'sk8',n:'Мойка: две чаши, шкаф 80',m:{lvl:'low',W:800,sink:true,back:false,topMode:'planks',sk:{id:'Blanco|LEXA 8'},cols:[col([row('door2',{sh:0})])]}},
+ {g:'Мойки и холодильники',id:'skw',n:'Мойка: чаша и крыло, шкаф 60',m:{lvl:'low',W:600,sink:true,back:false,topMode:'planks',sk:{id:'Blanco|METRA XL 6 S'},cols:[col([row('door2',{sh:0})])]}},
+ {g:'Мойки и холодильники',id:'sku',n:'Мойка подстольная, шкаф 60',m:{lvl:'low',W:600,sink:true,back:false,topMode:'planks',sk:{id:'Blanco|SUBLINE 500-U'},cols:[col([row('door2',{sh:0})])]}},
+ {g:'Мойки и холодильники',id:'frf',n:'Холодильник без шкафа',m:{lvl:'low',kind:'gap',W:620,ref:{id:'Samsung|RB38C635ES9'}}},
+ {g:'Мойки и холодильники',id:'frs',n:'Side-by-Side без шкафа',m:{lvl:'low',kind:'gap',W:940,ref:{id:'LG|GSXV91BSAE'}}},
+ {g:'Мойки и холодильники',id:'tfs',n:'Side-by-Side в нише со шкафом сверху',m:{lvl:'tall',W:970,topMode:'full',back:false,free:true,fr:{w:913,h:1790,d:735,air:10,up:50},ref:{id:'LG|GSXV91BSAE'},link:true,cols:[col([row('niche'),row('door2',{sh:0})])]}},
+ {g:'Мойки и холодильники',id:'tfm',n:'Многодверный в нише со шкафом сверху',m:{lvl:'tall',W:970,topMode:'full',back:false,free:true,fr:{w:912,h:1779,d:723,air:10,up:50},ref:{id:'Samsung|RF59A70T4S9'},link:true,cols:[col([row('niche'),row('door2',{sh:0})])]}},
+ {g:'Мойки и холодильники',id:'tf7',n:'Встроенный широкий 70 см',m:{lvl:'tall',W:750,topMode:'full',back:false,fr:{w:710,h:1940,d:550,split:717},ref:{id:'Samsung|BRB38G705DWW'},link:true,cols:[col([row('fridge',{h:1940}),row('door2',{sh:0})])]}},
+ {g:'Мойки и холодильники',id:'tfd',n:'Встроенный двойной: холодильник и морозильник',m:{lvl:'tall',W:1200,topMode:'full',back:false,fr:{w:560,h:1780,d:550,split:717},ref:{id:'Liebherr|IXRF 5100 (холодильник + морозильник)'},link:true,cols:[col([row('fridge',{h:1780}),row('doorL',{sh:0})]),col([row('fridge',{h:1780}),row('doorR',{sh:0})])]}},
+ {g:'Мойки и холодильники',id:'ful',n:'Холодильник под столешницу',m:{lvl:'low',W:600,dw:60,fru:true,ref:{id:'Bosch|KUL15AFF0G'},cols:[col([row('fixed')])]}},
+ {g:'Пеналы',id:'tff',n:'Под отдельный холодильник',m:{lvl:'tall',W:640,topMode:'full',back:false,free:true,ref:{id:'own'},fr:{w:595,h:1850,d:650,air:10,up:50},link:true,cols:[col([row('niche'),row('door2',{sh:0})])]}},
  {g:'Пеналы',id:'tov',n:'Пенал: духовка и микроволновка',m:{lvl:'tall',W:600,topMode:'full',back:true,ov:{on:true,w:560,h:595},mw:{on:true,w:560,h:380},link:true,cols:[col([row('drawer',{h:283}),row('drawer',{h:283}),row('oven',{h:595}),row('micro',{h:380}),row('doorL',{sh:1})])]}},
  {g:'Спальня и ванная',id:'wcl',n:'Угловой гардеробный Г-образный',m:{lvl:'tall',W:900,WB:900,H:2400,D:600,minus:0,corner:'L',asm:'up',topMode:'full',cols:[col([row('open',{sh:4})])]}},
  {g:'Спальня и ванная',id:'war',n:'Шкаф для одежды',m:{lvl:'tall',W:1000,topMode:'full',asm:'up',cols:[col([row('door2',{sh:1,shY:[1250],rod:true,inn:2,innH:200})])]}},
@@ -142,14 +152,21 @@ const isT=(m,G)=>m.lvl==='tall'||plHi(m,G);
 const mHd=(m,G)=>m.hnd||(typeof m.hd==='string'?m.hd:'')||m.lvl==='up'&&G.handleU||G.handle;
 const teleHd=m=>!!(m.hd&&typeof m.hd==='object'&&hoodOf(m.hd).t==='tele');
 const dropOf=(m,G)=>m.lvl!=='up'||m.kind==='gap'||m.kind==='plank'?0:has1(m.drop)?Math.max(0,+m.drop):teleHd(m)?0:Math.max(0,+G.dropU||0);
+// планка у высокого шкафа без нижних рядом: становится высокой, без столешницы. Сторона, где у мойки крыло: туда, где больше места
+const FTALL=new WeakMap(),SKSIDE=new WeakMap(),lowW=m=>m.lvl==='low'&&(m.kind==='cab'&&!m.bar&&!m.free2||m.kind==='gap'&&m.wtOver);
+function nbPrep(S){for(const w of'ABC'){const I=S.items[w];if(!I)continue;const a=I.low||[],u=I.up||[];
+  const side=(i,d)=>{for(let j=i+d;j>=0&&j<a.length;j+=d){if(a[j].kind==='filler')continue;return a[j]}return null},isT=m=>!!m&&(m.kind==='cab'&&m.lvl==='tall'&&!m.wr&&!m.rd);
+  a.forEach((m,i)=>{if(m.kind==='filler'){const l=side(i,-1),r=side(i,1),t=[l,r].find(isT);if(t&&![l,r].some(q=>q&&(lowW(q)||q.kind==='cab'&&q.lvl==='low')))FTALL.set(m,{m:t});else if([l,r].some(q=>q&&q.kind==='gap'&&q.ref)&&[l,r].every(q=>!q||q.kind==='gap'&&q.ref))FTALL.set(m,{m:l&&l.ref?l:r,off:1});else FTALL.delete(m)}
+    if(m.sk){const room=d=>{let s=0;for(let j=i+d;j>=0&&j<a.length&&(lowW(a[j])||a[j].kind==='filler'||a[j].kind==='plank');j+=d)s+=+a[j].W||0;return s};SKSIDE.set(m,room(-1)>room(1)?'L':'R')}})}}
 function mdims(m,G){
+  if(m.kind==='filler'&&FTALL.has(m)&&!FTALL.get(m).off){const q=FTALL.get(m),b=mdims({lvl:'low',kind:'filler',W:m.W,cols:[]},G),z=mdims(q.m,G),y0=q.m.free?0:z.y0;return Object.assign(b,{H:r1(z.y0+z.H-y0),y0,legs:q.m.free?0:z.legs,f0:z.f0,front:z.front,gB:q.m.free?0:z.gB,gT:z.gT,off:q.off})}
   if(m.kind==='plank'){const p=plG(m,G),b=mdims({lvl:m.lvl,W:m.W,cols:[]},G);return Object.assign(b,{H:r1(Math.max(1,p.y1-p.y0)),y0:p.y0,front:p.z1,f0:r1(p.z1-b.ft),pl:p})}
   if(m.bar){const h=heights(G),b=m.bar,H=nn(m.H,r1(h.legs+h.lowH+h.wt)),ln=Math.max(200,+b.len||1500),z0=+b.z0||0,t=nn((m.own||{}).t,G.t);return{sl:0,ends:[true,true],W:m.W,H,D:ln,minus:0,t,ft:G.ft,bt:0,dt:G.dt,dc:ln,legs:0,bk:false,f0:r1(z0+ln),front:r1(z0+ln),y0:0,z0,gS:0,gT:0,gB:0,gM:G.gapM}}
   const h=heights(G),o=m.own||{},low=m.lvl!=='up';
   const t=nn(o.t,G.t),ft=nn(o.ft,G.ft),bt=nn(o.bt,G.bt);
   let D=nn(m.D,low?G.lowD:G.upD);const minus=nn(m.minus,low?G.lowMinus:G.upMinus);
   let W=m.W;
-  if(m.link&&m.fr){W=m.free?m.fr.w+2*(m.fr.air||0)+2*t:Math.max(m.fr.w+2*t,596);if(m.free===undefined&&W<600)W=600;
+  if(m.link&&m.fr){W=m.free?m.fr.w+2*(m.fr.air||0)+2*t:m.cols&&m.cols.length>1?m.cols.length*m.fr.w+(m.cols.length+1)*t:Math.max(m.fr.w+2*t,596);if(m.free===undefined&&W<600)W=600;
     if(!m.free)D=Math.max(D,m.fr.d+minus+(G.fInc?ft:0)+(G.bInc?bt:0))}
   if(m.link&&(m.ov||m.mw)){let w=0;if(m.ov&&m.ov.on)w=Math.max(w,m.ov.w);if(m.mw&&m.mw.on)w=Math.max(w,m.mw.w);if(w)W=Math.max(600,w+2*t)}
   const legs=nn(m.legs,h.legs);
@@ -256,11 +273,12 @@ function calc(m,G){
   if(m.kind==='plank'){
     const p=d.pl;warn.push(...p.warn);P('plank','Планка (форматка)',(m.pm||G.fillMat)==='f'?'f':'c','V',0,0,p.z0,W,r1(p.y1-p.y0),r1(p.z1-p.z0),{e:[1,0,0,0]});
     return{parts,hw,warn,vis,d,zones,run}}
+  if(m.kind==='filler'&&FTALL.has(m)&&FTALL.get(m).off){warn.push('Рядом только холодильник без шкафа, планку крепить не к чему. Программа её не делает, это место останется пустым.');return{parts,hw,warn,vis,d,zones,run}}
   if(m.kind==='filler'){P('filler','Планка доборная (фасадная)','f','F',0,d.gB,f0,W,H-d.gB-d.gT,ft,{e:fe,note:'крепить к соседнему шкафу'});return{parts,hw,warn,vis,d,zones,run}}
   if(m.dw){
     const rc=rowsCalc(m.cols[0].rows,H,d);
-    rc.L.forEach((q,i)=>{const p=P('front0_'+i,i?'Фронт верхний':'Фронт посудомойки','f','F',d.gS,q.y,f0,W-2*d.gS,q.h,ft,{e:fe,grp:'ddw'});if(p)p.door={down:1,y:d.gB,last:i===rc.L.length-1}});
-    V(4,0,30,W-8,H-6,f0-40,'steel',{lab:'ПММ '+m.dw});V(12,-d.legs+5,30,W-24,d.legs-5,f0-140,'steel');HW('Встраиваемая посудомойка '+m.dw+' см',1);return{parts,hw,warn,vis,d,zones,run}}
+    rc.L.forEach((q,i)=>{const p=P('front0_'+i,i?'Фронт верхний':m.fru?'Фронт холодильника':'Фронт посудомойки','f','F',d.gS,q.y,f0,W-2*d.gS,q.h,ft,{e:fe,grp:'ddw'});if(p)p.door=m.fru?{hx:p.sx,rot:1,nh:1}:{down:1,y:d.gB,last:i===rc.L.length-1}});
+    V(4,0,30,W-8,H-6,f0-40,'steel',{lab:m.fru?'Холодильник':'ПММ '+m.dw});V(12,-d.legs+5,30,W-24,d.legs-5,f0-140,'steel');HW(m.fru?'Встраиваемый холодильник под столешницу':'Встраиваемая посудомойка '+m.dw+' см',1);return{parts,hw,warn,vis,d,zones,run}}
 
   if(m.rd){calcRd({m,G,d,P,V,HW,common,mirror,shelfYs,parts,warn,vis,zones,out:res});return res}
   const L2=m.corner==='L'||m.corner==='diag',up=(m.asm||(m.lvl==='up'?'up':'low'))==='up';
@@ -336,7 +354,7 @@ function calc(m,G){
     for(let i=0;i<n-1;i++)P('mid'+i,'Перегородка '+(i+1),'c','V',cb[i][1],t,zb,t,H-t,dc,{e:[1,0,0,0]});
     cb.forEach((c,i)=>{const w=c[1]-c[0],s=n>1?' '+(i+1):'',a=G.plankW;
       if(topM==='full')P('top'+i,'Верх'+s,'c','H',c[0],H-t,zb,w,t,dc,{e:[1,0,0,0]});
-      else{const yb2=H-a-(pTop?t:0);if(pTop){
+      else{const yb2=H-a-(pTop&&!m.sk?t:0);if(pTop&&m.sk){P('tpf'+i,'Планка верхняя передняя на ребро'+s,'c','B',c[0],H-a,f0-t,w,a,t,{e:[1,0,0,0]});if(!pBack)P('bpu'+i,'Планка задняя верхняя'+s,'c','B',c[0],yb2,zb,w,a,t)}else if(pTop){
         P('tpf'+i,'Планка верхняя передняя'+s,'c','H',c[0],H-t,f0-a,w,t,a,{e:[1,0,0,0]});
         P('tpb'+i,'Планка верхняя задняя'+s,'c','H',c[0],H-t,zb,w,t,a)}
         if(pBack){P('bpu'+i,'Планка задняя верхняя'+s,'c','B',c[0],yb2,zb,w,a,t);
@@ -381,9 +399,9 @@ function calc(m,G){
       else if(r.t==='fixed')FN('front'+k,'Панель глухая',fxa,FW,q.y,q.h,'body');
       else if(r.t==='fridge'){const f=m.fr||{split:717};
         const a=Math.min(Math.max(150,+f.split||717),q.h-200);
-        FN('front'+k+'a','Фронт холодильника нижний',fxa,FW,q.y,a,'d'+k+'a',{hx:FW,rot:1,nh:1});FN('front'+k+'b','Фронт холодильника верхний',fxa,FW,q.y+a+d.gM,r1(q.h-a-d.gM),'d'+k+'b',{hx:FW,rot:1,nh:1});
-        const fh=Math.min(f.h||1780,zoneTop-t);V(t+(W-2*t-(f.w||560))/2+8,t+2,zb+30,(f.w||560)-16,fh-6,Math.min((f.d||550),dc)-32,'white',{lab:'Холодильник'});
-        HW('Встраиваемый холодильник',1,`ниша ${f.w}×${f.h}×${f.d}`);HW('Решётка вентиляции',2);hnd(2);
+        const dh=()=>cols.length>1&&!ci?{hx:0,rot:-1,nh:1}:{hx:FW,rot:1,nh:1};if(f.one)FN('front'+k+'a','Фронт холодильника',fxa,FW,q.y,q.h,'d'+k+'a',dh());else{FN('front'+k+'a','Фронт холодильника нижний',fxa,FW,q.y,a,'d'+k+'a',dh());FN('front'+k+'b','Фронт холодильника верхний',fxa,FW,q.y+a+d.gM,r1(q.h-a-d.gM),'d'+k+'b',dh())}
+        const fh=Math.min(f.h||1780,zoneTop-t);V(x0+(LW-(f.w||560))/2+8,t+2,zb+30,(f.w||560)-16,fh-6,Math.min((f.d||550),dc)-32,'white',{lab:'Холодильник'});
+        if(!m.ref||!ci)HW('Встраиваемый холодильник',1,`ниша ${f.w}×${f.h}×${f.d}`);HW('Решётка вентиляции',2);hnd(f.one?1:2);
         if(zoneTop-t<f.h)warn.push(`Ниша под холодильник ${r1(zoneTop-t)} мм, а нужно ${f.h} мм`)}
       else if(r.t==='oven'){V(x0+2,q.y+2,zb+40,LW-4,q.h-4,dc-40,'steel');V(x0-14,q.y+2,f0,LW+28,q.h-4,ft,'glass',{lab:'Духовка',hnd:1});HW('Духовка встраиваемая',1,`ниша ${LW}×${r1(q.h)}`);if(q.h<585)warn.push(`Ниша духовки ${r1(q.h)} мм, обычно нужно 590–600 мм`)}
       else if(r.t==='micro'){V(x0+2,q.y+2,zb+40,LW-4,q.h-4,dc-40,'steel');V(x0-14,q.y+2,f0,LW+28,q.h-4,ft,'glass',{lab:'Микроволновка'});HW('Микроволновка встраиваемая',1,`ниша ${LW}×${r1(q.h)}`)}
@@ -530,6 +548,7 @@ function fitModule(S,m,want,min){ // уменьшает ширину, пока �
 
 // ---------- проект целиком: детали + общие элементы ----------
 function project(S){
+  nbPrep(S);
   for(const w of'ABC')for(const l of['low','up'])((S.items[w]||{})[l]||[]).forEach(m=>{if(typeof m.hd==='string'){m.hnd=m.hd;delete m.hd}});
   const G=S.G,L=layout(S),h=L.h,mods=[],gen=[],hw=[],warn=[];
   L.all.forEach(o=>{if(o.m.kind==='gap'){o.c=calc(o.m,G);mods.push(o);return}o.c=calc(o.m,G);o.c.warn.forEach(w=>warn.push(`№${o.no}: ${w}`));mods.push(o)});
@@ -563,12 +582,12 @@ function project(S){
       return rn.filter(r=>r[1]-r[0]>5)};
     const cut=(a,b,f)=>{let n=Math.ceil((b-a)/SH),s=(b-a)/n;for(let i=0;i<n;i++)f(a+s*i,s,n>1?` ${i+1}`:'')};
     if(G.plOn){const off=dl.front-G.plSet,ph=h.legs-(G.plMinus?+G.plM:0);
-      if(ph>10)ext(adj(runs(R.low,q=>q.m.plinth!==false&&(q.m.kind==='cab'||q.m.kind==='filler')&&!q.m.free&&!q.m.hang&&!q.m.rd&&!q.m.bar&&q.m.corner!=='diag'||(q.m.kind==='plank'&&(p=>p.y0>=ph-1||p.z1<=off-G.ft||p.z0>=off)(q.c.d.pl)),q=>q.m.wr?q.c.d.front:0),'low',off),'low',off).forEach((r,i)=>cut(r[0],r[1],(x,s,k)=>GP(`pl${w}${i}${k}`,`Цоколь нижний, стена ${w}${k}`,G.plMat==='c'?'c':'f',w,x,0,(r[2]&&r[2][0]&&r[2][0].m.wr?r[2][0].c.d.front-G.plSet:off)-G.ft,s,ph,G.plMat==='c'?G.t:G.ft,'B')))}
-    if(h.topP>10){const tal=R.low.filter(q=>q.m.lvl==='tall'&&!q.m.rd&&nn(q.m.H,null)===null||q.m.kind==='plank'&&Math.abs(q.c.d.pl.y1-h.upY-h.upH)<1),
+      if(ph>10)ext(adj(runs(R.low,q=>q.m.plinth!==false&&(q.m.kind==='cab'||q.m.kind==='filler'&&!(FTALL.has(q.m)&&FTALL.get(q.m).m.free))&&!q.m.free&&!q.m.hang&&!q.m.rd&&!q.m.bar&&q.m.corner!=='diag'||(q.m.kind==='plank'&&(p=>p.y0>=ph-1||p.z1<=off-G.ft||p.z0>=off)(q.c.d.pl)),q=>q.m.wr?q.c.d.front:0),'low',off),'low',off).filter(r=>!r[2]||r[2].some(q=>q.m.kind==='cab')).forEach((r,i)=>cut(r[0],r[1],(x,s,k)=>GP(`pl${w}${i}${k}`,`Цоколь нижний, стена ${w}${k}`,G.plMat==='c'?'c':'f',w,x,0,(r[2]&&r[2][0]&&r[2][0].m.wr?r[2][0].c.d.front-G.plSet:off)-G.ft,s,ph,G.plMat==='c'?G.t:G.ft,'B')))}
+    if(h.topP>10){const tal=R.low.filter(q=>FTALL.has(q.m)&&!FTALL.get(q.m).off&&nn(FTALL.get(q.m).m.H,null)===null||q.m.lvl==='tall'&&!q.m.rd&&nn(q.m.H,null)===null||q.m.kind==='plank'&&Math.abs(q.c.d.pl.y1-h.upY-h.upH)<1),
         dep=du.front-G.topPSet,upy=h.upY+h.upH;
       ext(adj(runs(R.up,q=>q.m.kind!=='gap'&&!q.m.rd&&!(q.m.kind==='plank'&&q.c.d.pl.y1>upy+1)),'up',dep),'up',dep).forEach((r,i)=>cut(r[0],r[1],(x,s,k)=>GP(`tp${w}${i}${k}`,`Цоколь верхний, стена ${w}${k}`,'u',w,x,upy,dep-G.ft,s,h.topP,G.ft,'B')));
       const td=dl.front-G.topPSet;runs(tal,()=>1).forEach((r,i)=>cut(r[0],r[1],(x,s,k)=>GP(`tt${w}${i}${k}`,`Цоколь верхний над пеналом, стена ${w}${k}`,'f',w,x,upy,Math.max(...r[2].map(q=>mdims(q.m,G).front))-G.topPSet-G.ft,s,h.topP,G.ft,'B')))}
-    if(G.wtOn&&h.wt>0){const over=G.wtD;const rn=runs(R.low,q=>q.m.lvl==='low'&&!q.m.free2&&!q.m.bar&&(q.m.kind!=='gap'||q.m.wtOver)&&!(q.m.kind==='plank'&&q.c.d.pl.y1>h.legs+h.lowH+1));
+    if(G.wtOn&&h.wt>0){const over=G.wtD;const rn=runs(R.low,q=>q.m.lvl==='low'&&!FTALL.has(q.m)&&!q.m.free2&&!q.m.bar&&(q.m.kind!=='gap'||q.m.wtOver)&&!(q.m.kind==='plank'&&q.c.d.pl.y1>h.legs+h.lowH+1)).filter(r=>r[2].some(q=>q.m.kind==='cab'||q.m.kind==='gap'));
       rn.forEach((r,i)=>{let a=r[0],b=r[1];if(R.filllowL!==undefined&&Math.abs(R.filllowL+G.fillT-a)<1)a=R.filllowL;if(R.filllowR!==undefined&&Math.abs(R.filllowR-b)<1)b+=G.fillT;
         if(w!=='A'){const v=L.res.resv[w==='B'?'L':'R'].low;if(v){if(w==='B'&&Math.abs(b-(LL-v))<1)b=LL-over;if(w==='C'&&Math.abs(a-v)<1)a=over}
           if(cvO(w==='B'?'L':'R','low')){if(w==='C'&&a<over)a=over;if(w==='B'&&b>LL-over)b=LL-over}}
@@ -639,7 +658,7 @@ function newState(kind){
     put('A','low',mk('gap',{W:80}),mk('bar1',{W:700,bar:{len:1900,end:'semi',sup:'leg'}}),mk('ld3',{W:420}),mk('sink',{W:900}),mk('ld2',{W:450}),mk('cl',{W:950,WB:950,side:'R'}));put('C','low',mk('hbo',{W:600}),mk('l1',{W:600}),mk('tff'));
     put('A','up',mk('gapU',{W:780}),mk('u1',{W:450}),mk('ugl',{W:500}),mk('ugl',{W:500}),mk('u1',{W:570}),mk('cud',{W:700,WB:700,side:'R'}));put('C','up',mk('gapU',{W:250}),mk('gapU',{W:600,name:'Вытяжка',hd:{id:'own',t:'dom',w:598,d:500,h:650,h2:1200}}),mk('u1',{W:600}))}
   if(kind==='ex3'){Object.assign(S.G,{name:'Угловая 4350 × 2400',shape:'L',corner:'R',LA:4350,LC:2450,roomH:2380,legs:100,lowH:720,wt:38,splash:600,upH:920,topP:0,handleU:'none',dropU:20,fill:{lowL:false,lowR:false,upL:false,upR:false}});
-    put('A','low',mk('gap',{W:950,name:'Холодильник Side-by-Side'}),mk('ld3',{W:600}),mk('sink',{W:800}),mk('dw60'),mk('l2',{W:480}),mk('rlc',{W:920,WB:920,side:'R'}));put('C','low',mk('hbo',{W:600}),mk('rlb',{W:600,rd:{type:'end',R:300,door:'bent'}}));
+    put('A','low',mk('frs',{W:950,name:'Холодильник Side-by-Side'}),mk('ld3',{W:600}),mk('sink',{W:800}),mk('dw60'),mk('l2',{W:480}),mk('rlc',{W:920,WB:920,side:'R'}));put('C','low',mk('hbo',{W:600}),mk('rlb',{W:600,rd:{type:'end',R:300,door:'bent'}}));
     put('A','up',mk('gapU',{W:1550}),mk('u2',{W:600,name:'Сушка'}),mk('uga',{W:750}),mk('ugl',{W:450}),mk('u1',{W:350}),mk('ruc',{W:650,WB:650,side:'R'}));put('C','up',mk('gapU',{W:270}),mk('gapU',{W:600,name:'Вытяжка',hd:{id:'own',t:'slant',w:598,d:390,h:650,h2:1000}}),mk('rug',{W:400}))}
   if(kind==='wr'){Object.assign(S.G,{name:'Шкаф',wtOn:false,topP:0,ledUnder:false,plSet:20})}
   if(kind==='war'){Object.assign(S.G,{name:'Шкаф в спальню',LA:2036,plSet:0,wtOn:false,topP:0,lowMinus:0,ledUnder:false});a('A','low','war','war2','war2')}
