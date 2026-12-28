@@ -124,7 +124,7 @@ function applSink(m,G,c,h){const d=c.d,W=d.W,q=m.sk,o=skOf(q,m),D=+G.wtD,u=o.t==
   if(q.tap!==false){const mb=B.slice().sort((a,b)=>b.w-a.w)[0],tx=r1(x0+mb.x+mb.w/2),tz=r1(Math.max(32,u?z0-45:gz+B[0].z/2)),ty=u?yT:yT+5,k=o.c==='x'?'inox':o.c==='w'?'inox':'blk';p.tap={x:tx,z:tz};V(tx-24,ty,tz-24,48,8,48,k,{g:'cyl'});V(tx-12,ty,tz-12,24,300,24,k,{g:'cyl'});V(tx-9,ty+285,tz-9,18,18,210,k);V(tx-9,ty+225,tz+183,18,62,18,k);V(tx+12,ty+60,tz-6,55,10,12,k);if(u&&z0<75)w(`за подстольной мойкой до стены ${z0} мм, на кран нужно около 80`)}
   c.hw.push({n:`Мойка: ${SKT[o.t].toLowerCase()}, ${apName(o)}`,q:1,note:`${o.w}×${o.d}, вырез ${cutTx(o)}`});if(q.tap!==false)c.hw.push({n:'Смеситель кухонный, отверстие Ø35',q:1,note:''});
   if(!G.wtOn||!(h.wt>0))w('столешница выключена, вырез показать негде');
-  if(o.mc&&W<o.mc-1&&m.corner!=='blind')w(`по карте нужен шкаф от ${o.mc} мм, а у вас ${r1(W)}`);
+  if(o.mc&&W<o.mc-1&&m.corner!=='blind')w(`${o.me?'обычно':'по карте'} нужен шкаф от ${o.mc} мм, а у вас ${r1(W)}`);
   else if(x0+a0<d.t-1||x0+a1>W-d.t+1)w(`чаша ${r1(a1-a0)} мм не проходит между боковинами (${r1(W-2*d.t)} мм). Нужен шкаф шире, чаша меньше или подрезать боковины`);
   if(fr<30||z0<15)w(`вырез слишком близко к краю: спереди ${fr} мм, сзади ${z0} мм`);
   const yb=top-dep,hit=q=>q.x<x0+a1&&q.x+q.sx>x0+a0&&q.z<gz+B[0].z+B[0].d&&q.z+q.sz>gz+B[0].z&&q.y+q.sy>yb+.5;
