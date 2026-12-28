@@ -46,3 +46,94 @@ function mountDrill(m,G,c,add){
       add(H,2,1,[t.x,t.y,c.d.f0],10,dep,'TIP-ON, торец')}
     add(p,2,-1,[Math.max(p.x+12,Math.min(p.x+p.sx-12,t.x)),t.y,p.z],3,2,'ответная пластина TIP-ON')});
 }
+
+// ---------- варочные поверхности и вытяжки ----------
+const HOB0={id:'own',b:'',m:'Своя модель',t:'ind',w:590,d:520,h:50,cw:560,cd:490,n:4,s:'g',src:0},HOOD0={id:'own',b:'',m:'Своя модель',t:'dom',w:600,h:650,h2:1000,d:500,c:'x',src:0};
+const apMerge=(L,O,q)=>{const b=q.id==='own'?O:L.find(x=>x.id===q.id)||O,o=Object.assign({},b);for(const k in q)if(k!=='id'&&q[k]!==null&&q[k]!==undefined&&q[k]!=='')o[k]=typeof b[k]==='number'?+q[k]:q[k];return o};
+const hobOf=q=>{const o=apMerge(HOBS,HOB0,q);if(has1(q.cw))o.cw2=0;if(has1(q.cd))o.cd2=0;if(q.id==='own'&&q.t==='gas'&&!q.n)o.n=o.w>700?5:4;return o},hoodOf=q=>{const o=apMerge(HOODS,HOOD0,q);if(q.id==='own'&&!q.h2&&!'dom slant'.includes(o.t))o.h2=0;return o};
+const apName=o=>(o.b?o.b+' ':'')+o.m;
+const rng2=(a,b)=>b&&b>a?`${a}–${b}`:''+a;
+const cutTx=o=>o.cw?`${rng2(o.cw,o.cw2)}×${rng2(o.cd,o.cd2)}`:'по карте прибора';
+const hobHost=m=>m.lvl==='low'&&(m.kind==='gap'||m.kind==='cab'&&!m.corner&&!m.wr&&!m.free2&&!m.hang),hoodHost=m=>m.lvl==='up'&&(m.kind==='gap'||m.kind==='cab'&&!m.corner&&!m.wr);
+const HOB_CTR={1:[[0,0,95]],2:[[0,-.25,80],[0,.25,100]],3:[[-.2,-.25,75],[-.2,.25,95],[.22,0,75]],4:[[-.25,-.24,90],[-.25,.24,100],[.25,-.24,72],[.25,.24,105]],5:[[-.32,-.24,85],[-.32,.24,95],[.32,-.24,72],[.32,.24,90],[0,0,130]]};
+function hobZones(o){if(o.row)return[-.375,-.125,.125,.375].map((x,i)=>[x*o.w,0,i%2?78:95]);const k=o.t==='vent'?.33:0;return(HOB_CTR[o.n]||HOB_CTR[4]).map(z=>[(k?Math.sign(z[0])*k:z[0])*o.w,z[1]*o.d*(o.t==='gas'?.86:1)-(o.t==='gas'?o.d*.06:0),Math.min(z[2],o.w*.42)*(o.t==='gas'?.62:1)])}
+// местоположение варочной в шкафу: ось, вырез, прибор
+function hobPos(m,G,W){const q=m.hob,o=hobOf(q),D=+G.wtD,cd=o.cd||Math.max(100,o.d-30),rear=o.t==='gas'?60:0;let fr=has1(q.fr)?+q.fr:Math.min(60,(D-cd)/2);if(!has1(q.fr)&&D-fr-cd<rear)fr=D-cd-rear;fr=r1(fr);
+  const z1=r1(D-fr),z0=r1(z1-cd),cx=r1(W/2+(+q.x||0));return{o,cx,fr,z0,z1,cd,cw:o.cw,gz:r1((z0+z1)/2-o.d/2),r:has1(q.r)?+q.r:5}}
+function applHob(m,G,c,h){const d=c.d,W=d.W,p=hobPos(m,G,W),o=p.o,yT=r1(h.legs+h.lowH+h.wt-d.y0),H=o.h||55,V=(x,y,z,sx,sy,sz,k,q)=>c.vis.push(Object.assign({x,y,z,sx,sy,sz,k,ap:'hob'},q)),x0=p.cx-o.w/2;
+  c.hob=p;p.yT=yT;const w=s=>c.warn.push('Варочная: '+s);
+  V(x0,yT,p.gz,o.w,6,o.d,o.s==='x'?'inox':'hobg');if(p.cw)V(p.cx-p.cw/2+8,yT-H+6,p.z0+8,p.cw-16,H-6,p.cd-16,'steel');
+  const Z=hobZones(o);
+  Z.forEach(z=>{const X=p.cx+z[0],zc=p.gz+o.d/2+z[1],R=z[2];
+    if(o.t!=='gas'){V(X-R,yT+6,zc-R,2*R,1,2*R,'zone',{g:'ring'});return}
+    V(X-R,yT+6,zc-R,2*R,9,2*R,'steel',{g:'cyl'});V(X-R*.72,yT+15,zc-R*.72,R*1.44,9,R*1.44,'iron',{g:'cyl'});
+    const a=Math.max(95,R*1.45),y=yT+32;[0,1].forEach(i=>{V(i?X-6:X-a,y,i?zc-a:zc-6,i?12:2*a,10,i?2*a:12,'iron')});V(X-a,yT+6,zc-6,12,28,12,'iron');V(X+a-12,yT+6,zc-6,12,28,12,'iron')});
+  if(o.t==='gas')for(let i=0;i<Z.length;i++)V(p.cx+(i-(Z.length-1)/2)*Math.min(62,o.w/7)-19,yT+6,p.gz+o.d-52,38,20,38,'iron',{g:'cyl'});
+  else{V(p.cx-Math.min(130,o.w*.28),yT+6,p.gz+o.d-34,Math.min(260,o.w*.56),1,9,'zone');if(o.t==='vent')V(p.cx-o.w*.075,yT+6,p.gz+45,o.w*.15,3,o.d-130,'steel')}
+  c.hw.push({n:`Варочная поверхность: ${HOBT[o.t].toLowerCase()}, ${apName(o)}`,q:1,note:`вырез ${cutTx(o)}`});
+  if(!G.wtOn||!(h.wt>0))w('столешница выключена, вырез показать негде');
+  if(!p.cw){w('размера выреза в списке нет. Впишите его из карты прибора');return}
+  const dep=r1(H-h.wt);
+  if(o.mt&&h.wt<o.mt)w(`по карте столешница нужна не тоньше ${o.mt} мм, а у вас ${h.wt}`);
+  if(p.fr<30||p.z0<20)w(`вырез слишком близко к краю: спереди ${p.fr} мм, сзади ${p.z0} мм`);
+  if(o.t==='gas'&&p.z0<50)w(`от выреза до стены ${p.z0} мм, для газовой лучше от 60 мм`);
+  if(m.kind!=='cab')return;
+  const a=p.cx-p.cw/2,b=p.cx+p.cw/2,yb=yT-H,hit=q=>q.x<b&&q.x+q.sx>a&&q.z<p.z1&&q.z+q.sz>p.z0&&q.y+q.sy>yb+.5;
+  if(m.dw){w('стоит над посудомойкой. Можно не с каждой моделью, проверьте в карте прибора');return}
+  if(dep>0){
+    if(a<d.t-.5||b>W-d.t+.5)w(`вырез ${p.cw} мм шире места между боковинами (${r1(W-2*d.t)} мм). Боковины придётся подрезать сверху на ${Math.ceil(dep)} мм или взять шкаф шире`);
+    if(c.parts.some(q=>/^mid/.test(q.key)&&hit(q)))w('под вырез попадает перегородка шкафа');
+    if(c.parts.some(q=>/^(tp|top)/.test(q.key)&&hit(q)))w(m.oven?`верхние планки мешают прибору, их нужно подрезать под вырез`:'верхние планки корпуса мешают прибору. В разделе «Корпус» поставьте верх «только сзади»');
+    if(c.parts.concat(c.vis.filter(v=>v.grp&&v.k==='metal')).some(q=>/^w|^in/.test(q.grp||'')&&!/^front/.test(q.key||'')&&hit(q)))w(`верхний ящик упирается в прибор (он ниже столешницы на ${Math.ceil(dep)} мм). Возьмите низкую боковину ящика или глухую панель сверху`)}}
+function applHood(m,G,c,h){const d=c.d,W=d.W,q=m.hd,o=hoodOf(q),V=(x,y,z,sx,sy,sz,k,e)=>c.vis.push(Object.assign({x,y,z,sx,sy,sz,k,ap:'hd'},e)),C={x:'inox',b:'blk',w:'white2'}[o.c]||'inox',w=s=>c.warn.push('Вытяжка: '+s),cx=r1(W/2+(+q.x||0));
+  const wtY=h.legs+h.lowH+h.wt,P={o,cx};c.hood=P;const cab=m.kind==='cab';
+  if(cab){const lip=o.t==='tele'?(o.nh?o.h-o.nh:35):6,bw=o.nw||Math.min(o.w,W-2*d.t),bh=o.nh||o.h-(o.t==='tele'?35:0),z1=d.f0-4,z0=Math.max(d.bt,z1-(o.nd||o.d));
+    V(cx-bw/2,0,z0,bw,bh,z1-z0,'steel');V(cx-o.w/2,-lip,o.t==='tele'?z0:z0-4,o.w,lip,(o.t==='tele'?d.front:z1+4)-z0,C);if(o.t==='tele')V(cx-o.w/2,-lip,d.front-1,o.w,lip,4,C==='inox'?'steel':C);
+    P.y=r1(d.y0-lip);P.z0=z0;P.z1=d.front;
+    const bot=c.parts.find(p=>p.key==='bottom');if(bot)bot.note=o.kw?`вырез ${o.kw}×${o.kd} под вытяжку`:'вырез под вытяжку, размер по её карте';
+    if((o.nw||o.w)>W-2*d.t+.5&&(o.nw||o.t!=='tele'))w(`${o.nw||o.w} мм не входит между боковинами (${r1(W-2*d.t)} мм), нужен шкаф шире`);
+    else if(o.w>W+.5)w(`шире шкафа: ${o.w} мм, а шкаф ${r1(W)} мм`);
+    if(bh>d.H-d.t)w(`выше места в шкафу: нужно ${bh} мм`);
+    if((o.nd||o.d)>d.dc+.5)w(`глубина прибора ${o.nd||o.d} мм, а корпуса ${d.dc} мм`);
+    const sh=c.parts.filter(p=>/^(sh|fsh|bottom_)/.test(p.key)&&p.y<bh&&p.y>d.t).length;if(sh)w(`полка шкафа попадает на прибор, поднимите её выше ${Math.ceil(bh)} мм или уберите`)}
+  else{const ds=has1(q.y)?+q.y:Math.max(650,o.mG||0),yb=wtY+ds,y=r1(yb-d.y0),top=r1(G.roomH-yb),isl=o.t==='isl'||o.t==='islt',cz=isl?Math.max(o.d/2,G.wtD/2):o.d/2,X=cx-o.w/2;let H=o.h||top;if(o.h2)H=Math.max(o.h,Math.min(o.h2,top));P.y=r1(yb);P.H=r1(H);P.ds=ds;P.z0=cz-o.d/2;P.z1=cz+o.d/2;
+    if(H>top+.5)w(`не помещается по высоте: нужно ${r1(H)} мм, а до потолка ${top} мм`);else if(o.h2&&o.h2<top-1)w(`до потолка не достаёт ${r1(top-o.h2)} мм, нужен удлинитель кожуха`);
+    const chim=(yy,cw,cd,z)=>{if(H-yy>5)V(cx-cw/2,y+yy,z,cw,H-yy,cd,C)};
+    if(o.t==='tube'||o.t==='isl'){if(!isl&&o.d>o.w+5)V(cx-o.w*.3,y+H*.35,0,o.w*.6,H*.4,o.d-o.w*.6,C);V(X,y,cz+(isl?0:o.d/2-o.w/2)-o.w/2,o.w,H,o.w,C,{g:'cyl'});V(X+12,y-3,cz+(isl?0:o.d/2-o.w/2)-o.w/2+12,o.w-24,3,o.w-24,'steel',{g:'cyl'})}
+    else if(o.t==='slant'){const hs=Math.min(H,o.h2?420:Math.max(260,H*.55)),k=Math.min(o.d*.62,hs*.75);V(X,y,0,o.w,hs,o.d,C,{g:'side',pts:[[0,0],[k*.55,0],[o.d,hs-28],[o.d-22,hs],[0,hs]]});chim(hs,Math.min(320,o.w*.55),Math.min(260,o.d*.6),0)}
+    else{const f=o.h2||!o.h?60:Math.min(60,H);V(X,y,P.z0,o.w,f,o.d,C);V(X+o.w*.1,y-3,P.z0+o.d*.15,o.w*.8,3,o.d*.6,'steel');if(!o.h2&&o.h&&o.h<=250){V(cx-o.w*.35,y+f,P.z0,o.w*.7,H-f,o.d*.6,C)}else chim(f,Math.min(o.t==='islt'?340:300,o.w*.5),Math.min(270,o.d*.55),isl?cz-Math.min(270,o.d*.55)/2:0)}
+    if(isl&&H<top-5)[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].forEach(s=>V(cx+s[0]*o.w-2,y+H,cz+s[1]*Math.min(o.d,o.w)-2,4,top-H,4,'rod'));
+    if(o.w>W+.5)w(`шире свободного места: ${o.w} мм, а место ${r1(W)} мм`)}
+  c.hw.push({n:`Вытяжка: ${HOODT[o.t].toLowerCase()}, ${apName(o)}`,q:1,note:o.du?`труба Ø${o.du}`:''})}
+{const _c=calc;calc=function(m,G){const c=_c(m,G);if(m.hob&&hobHost(m))applHob(m,G,c,heights(G));if(m.hd&&hoodHost(m))applHood(m,G,c,heights(G));return c}}
+// столешница: вырезы по месту, расстояние до вытяжки
+{const _p=project;project=function(S){const PR=_p(S),G=S.G,h=PR.h,add=(o,s)=>PR.warn.push((o.no?`№${o.no}: `:'')+s);
+  PR.mods.filter(o=>o.m.kind==='gap').forEach(o=>o.c.warn.forEach(s=>add(o,s)));
+  PR.gen.forEach(p=>{if(p.mat==='wt')p.cuts=[]});
+  PR.mods.filter(o=>o.c.hob).forEach(o=>{const p=o.c.hob,X=r1(o.X+p.cx);p.X=X;if(!p.cw||!G.wtOn||!(h.wt>0))return;
+    const wt=PR.gen.find(g=>g.mat==='wt'&&g.w===o.w&&g.X<X&&g.X+g.sx>X);if(!wt){const s='Варочная: над этим местом нет столешницы'+(o.m.kind==='gap'?'. Поставьте галочку «Столешница проходит сверху»':'');o.c.warn.push(s);add(o,s);return}
+    const x=r1(X-p.cw/2-wt.X),e=r1(wt.sx-x-p.cw);p.wt=wt;p.cut={x,z:p.z0,w:p.cw,d:p.cd,r:p.r,rd:!has1(o.m.hob.r),o:p.o,p,no:o.no,left:x,right:e,front:p.fr,back:p.z0,cl:r1(X-wt.X)};wt.cuts.push(p.cut);
+    {const v=r1(Math.min(p.cut.cl,wt.sx-p.cut.cl)-p.o.w/2);if(v<-.5){const s=`Варочная: прибор выходит за край столешницы на ${-v} мм`;o.c.warn.push(s);add(o,s)}}
+    if(Math.min(x,e)<50){const v=Math.min(x,e),s=v<0?`Варочная: вырез не помещается на столешнице, не хватает ${-v} мм`:`Варочная: от выреза до торца столешницы ${v} мм, лучше не меньше 50`;o.c.warn.push(s);add(o,s)}});
+  PR.gen.forEach(p=>{if(p.cuts){p.cuts.sort((a,b)=>a.x-b.x);p.cuts.forEach((c,i)=>{const q=p.cuts[i-1];c.ok=c.x>1&&c.x+c.w<p.sx-1&&c.z>1&&c.z+c.d<p.sz-1&&!(q&&q.x+q.w>c.x-1);if(q&&q.x+q.w>c.x-30)PR.warn.push('Столешница: вырезы под две варочные слишком близко или накладываются')});if(p.cuts.length)p.note='вырез '+p.cuts.map(c=>`${c.w}×${c.d}`).join(', ')}});
+  PR.mods.filter(o=>o.c.hood).forEach(o=>{const q=o.c.hood,X=o.X+q.cx,u=q.o,hb=PR.mods.filter(z=>z.c.hob&&z.w===o.w&&Math.abs(z.c.hob.X-X)<(z.c.hob.o.w+u.w)/2).sort((a,b)=>Math.abs(a.c.hob.X-X)-Math.abs(b.c.hob.X-X))[0];
+    q.gap=r1(q.y-h.legs-h.lowH-h.wt);if(!hb)return;const gas=hb.c.hob.o.t==='gas',mn=gas?u.mG||650:u.mE||500,W=s=>{o.c.warn.push('Вытяжка: '+s);add(o,'Вытяжка: '+s)};q.hob=hb;q.mn=mn;
+    if(q.gap<mn-.5)W(`до ${gas?'газовой':'варочной'} ${q.gap} мм, а нужно не меньше ${mn} мм${(gas?u.mG:u.mE)?' по карте вытяжки':' (обычная норма, точную смотрите в карте вытяжки)'}`);
+    const sh=r1(X-hb.c.hob.X);if(Math.abs(sh)>15)W(`стоит ${sh>0?'правее':'левее'} оси варочной на ${Math.abs(sh)} мм`)});
+  return PR}}
+// чертёж столешницы сверху: стена вверху, передний край внизу
+const cutG=(D,c,X,Z,fs,lab)=>{const o=c.o,x=X+c.x,z=Z+c.z;D.r(x,z,c.w,c.d,{f:'#fff',s0:'#d8432b',lw:1.8});D.r(X+c.cl-o.w/2,Z+c.p.gz,o.w,o.d,{dash:1,lw:.8,s0:'#3d6f8e'});hobZones(o).forEach(q=>D.c(X+c.cl+q[0],Z+c.p.gz+o.d/2+q[1],q[2],{lw:.4,s0:'#b9bcbe'}))};
+function drawWt(p){const D=Dr(),L=p.sx,B=p.sz,fs=Math.max(24,L/52);D.r(0,0,L,B,{f:'#efe3cd',s0:'#222',lw:1.5});D.l(-20,0,L+20,0,{lw:3});let xs=[0];p.cuts.forEach((c,i)=>{cutG(D,c,0,0,fs);D.t(c.cl,c.z+c.d/2,`вырез ${i+1}`,{fs,a:'m',b:1,c:'#b93219'});D.t(c.cl,c.z+c.d/2+fs*1.25,`${c.w}×${c.d}`,{fs,a:'m',b:1,c:'#b93219'});xs.push(c.x,r1(c.x+c.w))});xs.push(L);xs=[...new Set(xs.filter(v=>v>=0&&v<=L))].sort((a,b)=>a-b);
+  if(p.cuts.length)for(let i=0;i<xs.length-1;i++)if(xs[i+1]-xs[i]>.5)dimH(D,xs[i],xs[i+1],B+fs*2,r1(xs[i+1]-xs[i]),fs*.9);dimH(D,0,L,B+fs*(p.cuts.length?4:2),r1(L),fs*.9);dimV(D,-fs*1.3,0,B,r1(B),fs*.9);D.t(L/2,-fs*.5,'стена',{fs:fs*.8,a:'m'});return D}
+function drawCut(p,i){const c=p.cuts[i],D=Dr(),mg=170,o=c.o,g0=c.cl-Math.max(o.w,c.w)/2,g1=c.cl+Math.max(o.w,c.w)/2,a=Math.max(0,g0-mg),b=Math.min(p.sx,g1+mg),B=p.sz,W=b-a,fs=W/30;
+  D.r(a,0,W,B,{f:'#efe3cd',s0:'#efe3cd'});D.l(a,B,b,B,{lw:1.5});D.l(a-10,0,b+10,0,{lw:3});[[a,a<.5],[b,b>p.sx-.5]].forEach(([x,e])=>D.l(x,0,x,B,e?{lw:1.5}:{lw:.7,dash:1}));cutG(D,c,0,0,fs);
+  const x=c.x,x2=r1(c.x+c.w),z=c.z,z2=r1(c.z+c.d);D.l(c.cl,z-18,c.cl,z2+18,{lw:.5,dash:1,s0:'#b93219'});
+  D.t(c.cl,-fs*.6,'стена',{fs:fs*.85,a:'m'});dimH(D,x,x2,z+fs*2.1,`ширина ${rng2(c.w,o.cw2)}`,fs);dimV(D,x+fs*2.1,z,z2,`глубина ${rng2(c.d,o.cd2)}`,fs);
+  D.t(x2-fs*.5,z2-fs*.6,`углы R${c.r}`,{fs:fs*.8,a:'e',c:'#b93219'});
+  const y=B+fs*2.1;dimH(D,a,x,y,a<.5?c.left:`${c.left} до края`,fs*.95);dimH(D,x,c.cl,y,r1(c.cl-x),fs*.95);dimH(D,c.cl,x2,y,r1(x2-c.cl),fs*.95);dimH(D,x2,b,y,b>p.sx-.5?c.right:`${c.right} до края`,fs*.95);
+  const vx=b+fs*2.2;if(z>1)dimV(D,vx,0,z,z,fs*.95);dimV(D,vx,z,z2,c.d,fs*.95);dimV(D,vx,z2,B,c.front,fs*.95);dimV(D,b+fs*4.6,0,B,B,fs*.95);
+  D.t(a,B+fs*4.4,'красным: вырез, синим пунктиром: край прибора',{fs:fs*.8});return D}
+const cutText=(c,p)=>[`Вырез ${rng2(c.w,c.o.cw2)}×${rng2(c.d,c.o.cd2)} мм${c.o.cw2||c.o.cd2?` (на чертеже ${c.w}×${c.d})`:''}, углы радиусом ${c.r} мм${c.rd?' (обычно так, сверьте с картой прибора)':''}, диагональ ${r1(Math.hypot(c.w,c.d))} мм`,`От левого края столешницы до выреза ${c.left} мм, до оси ${c.cl} мм, справа остаётся ${c.right} мм`,`От переднего края ${c.front} мм, от стены ${c.back} мм`,`Прибор ${c.o.w}×${c.o.d} мм${c.o.h?`, высота ${c.o.h} мм`:''}: накрывает вырез по ${r1((c.o.w-c.w)/2)} мм слева и справа, по ${r1((c.o.d-c.d)/2)} мм спереди и сзади`,c.o.src?`Источник: ${APSRC[c.o.src]}`:'Размеры вписаны вами'];
+function wtDXF(PR){let o='0\nSECTION\n2\nENTITIES\n',oy=0;const ln=(l,a,b,c,d)=>o+=`0\nLINE\n8\n${l}\n10\n${r1(a)}\n20\n${r1(b)}\n11\n${r1(c)}\n21\n${r1(d)}\n`,arc=(l,x,y,r,a,b)=>o+=`0\nARC\n8\n${l}\n10\n${r1(x)}\n20\n${r1(y)}\n40\n${r}\n50\n${a}\n51\n${b}\n`;
+  const rc=(l,x,y,w,h,r)=>{r=Math.min(r||0,w/2,h/2);ln(l,x+r,y,x+w-r,y);ln(l,x+w,y+r,x+w,y+h-r);ln(l,x+w-r,y+h,x+r,y+h);ln(l,x,y+h-r,x,y+r);if(r){arc(l,x+r,y+r,r,180,270);arc(l,x+w-r,y+r,r,270,360);arc(l,x+w-r,y+h-r,r,0,90);arc(l,x+r,y+h-r,r,90,180)}};
+  PR.gen.filter(p=>p.mat==='wt').forEach(p=>{rc('WORKTOP',0,oy,p.sx,p.sz);(p.cuts||[]).forEach(c=>rc('CUTOUT',c.x,oy+c.front,c.w,c.d,c.r));o+=`0\nTEXT\n8\nTEXT\n10\n0\n20\n${r1(oy+p.sz+20)}\n40\n30\n1\nWORKTOP ${p.w} ${p.sx}x${p.sz}x${p.sy}\n`;oy+=p.sz+300});return o+'0\nENDSEC\n0\nEOF\n'}

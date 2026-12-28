@@ -56,3 +56,85 @@ const HINGES={
  b110:'Blum CLIP top BLUMOTION 110°',b107:'Blum CLIP top BLUMOTION 107°',b155:'Blum CLIP top BLUMOTION 155°',b170:'Blum CLIP top 170°',b95:'Blum CLIP top BLUMOTION 95° (толстые и профильные двери)',
  s110:'Hettich Sensys 110°',s165:'Hettich Sensys 165°',g110:'GTV Prestige 110° с доводчиком',x110:'Накладная петля 110° без доводчика'};
 const LIFTS={hktop:'Blum AVENTOS HK top',hks:'Blum AVENTOS HK-S',hkxs:'Blum AVENTOS HK-XS',hf:'Blum AVENTOS HF top (складной)',hl:'Blum AVENTOS HL top (вертикальный)',hs:'Blum AVENTOS HS top (откидной вверх)',gtvp:'GTV PD-LIFT-P2O (как HK-S)',gas:'Газовый лифт (GTV, Hettich, Rejs)'};
+
+// ---------- техника: варочные и вытяжки ----------
+// t: ind индукция, vent индукция с вытяжкой, gas газ. w×d×h прибор, вырез cw(–cw2)×cd(–cd2), mt наименьшая толщина столешницы, n зон, s: g стекло / x сталь
+// src: 1 размеры производителя, 2 магазин или сводная таблица, 3 вырез взят по ширине марки, сверить обязательно
+const HOBS=[];{const A=(b,t,w,d,h,cw,cw2,cd,cd2,n,src,L,o={})=>L.split('|').forEach(m=>HOBS.push(Object.assign({id:b+'|'+m,b,m,t,w,d,h,cw,cw2,cd,cd2,n,src,s:'g'},o)));
+A('Bosch','ind',592,522,51,560,0,490,500,4,1,'PUE611BB5E|PWP611BB5E|PUE611FB1E|PIE61RHB1E|PIE631HB1E|PVS631HC1E|PVS63KBB5E|PVS651FC5E',{mt:16});
+A('Bosch','ind',592,522,0,560,0,490,500,4,2,'PVS63RHB1E|PIX61RHC1E');
+A('Bosch','ind',606,527,51,560,0,490,500,4,1,'PXY675DE3E|PIF675FC1E|PIF672FB1E',{fr:1});
+A('Siemens','ind',592,522,0,560,0,490,500,4,2,'EX651HEC1E|ED651HSC1E|EE611BPB5E|EH631HEB1E|EH631BEB6E');
+A('Siemens','ind',302,520,0,270,0,490,0,2,2,'EH375FBB1E');
+A('Electrolux','ind',580,510,0,560,0,490,0,4,2,'EIS62453IZ|MEXIS607IZ');
+A('Electrolux','ind',590,520,0,560,0,490,0,4,2,'EIV634|EIV63440BW|EIT61443B|LIV63431BK|MIS62453|LIR60430|LIR60430BW|LIR60433');
+A('Electrolux','ind',590,520,0,560,0,490,500,4,3,'EIV63443');
+A('Electrolux','ind',290,520,0,270,0,490,0,2,3,'LIT30231C');
+A('Electrolux','ind',700,510,0,680,0,490,0,4,3,'EIV73440IZ');
+A('Electrolux','ind',780,520,0,750,0,490,0,4,2,'EIV83443CT');
+A('Electrolux','ind',780,520,0,750,0,490,0,4,3,'EIV83443BW|EIS82453|EIS87583|EIS8959|EIV87671|EIV87675');
+A('Electrolux','ind',770,510,0,750,0,490,0,4,3,'KIV84550I');
+A('AEG','ind',580,510,0,560,0,490,0,4,2,'IKE64441IB|TI64IB10IZ');
+A('AEG','ind',590,520,0,560,0,490,0,4,2,'IKB64410FB|TO64IC0SFB|TH64IB30FB');
+A('AEG','ind',710,520,0,680,0,490,0,4,2,'TO74IB00FB');
+A('Samsung','ind',590,520,0,560,0,480,0,4,2,'NZ64B5066GK/U2|NZ64B5066FK/U2|NZ64B5046GK/U2|NZ64B5045KK/U2');
+A('Samsung','ind',590,520,0,560,0,490,0,4,2,'NZ64F3NM1AB|NZ64T3707A1/UR');
+A('Samsung','ind',800,520,0,750,0,490,0,4,3,'NZ84C6057GK/U2');
+A('Whirlpool','ind',590,510,0,560,0,480,492,4,2,'WF S4160 BF|WB S0060 NE|WL S5360 BF/W|WL S6960 BF|WS Q7360 NE');
+A('Whirlpool','ind',288,510,0,275,0,490,0,2,3,'ACM 712/IX');
+A('Whirlpool','ind',900,510,0,860,0,486,490,5,2,'WT 1090 BA');
+A('Beko','ind',590,520,0,560,0,490,0,4,2,'HII64200MT|HII64200FMT|HII64206F2MT|HII64401MT|HII64700UFT|HII64730UFT|HII64880UFT');
+A('Beko','ind',600,520,0,560,0,490,0,4,2,'HII64720SUF2T');A('Beko','ind',580,510,0,560,0,490,0,4,2,'HII68811NT');
+A('Amica','ind',592,522,0,560,0,490,0,4,2,'PIT6540PHTSUN 3.0|PIT6541PHTSUN 3.0|PIT6542PHTSUN HC 3.0|PID6542PHTSUN 3.0|PIDH6140PHTUN 3.0|PIM6541PHTSUN 3.0');
+A('Amica','ind',300,522,0,285,0,490,0,2,2,'PI3520U');
+A('Gorenje','ind',590,520,0,560,0,490,0,4,2,'GI6401BCE');A('Gorenje','ind',595,520,0,560,0,490,0,4,2,'GI621FMC');
+A('Gorenje','ind',595,520,0,560,562,490,0,4,2,'GI6401WSC|GI6433BCWF');A('Gorenje','ind',590,520,0,560,561,480,481,4,2,'GI6432BSCE|GI6442BSCE');
+A('Gorenje','ind',795,520,0,750,752,490,0,4,3,'GI8421BSC');
+A('Teka','ind',600,510,0,560,0,490,0,4,2,'IBF 64 G1 MSP BM|IZC 64630 WH MST|IZC 64630 ST MST|IZF 64440 BK MSP|IZF 68700 MST|IZS 66800 MST');
+A('Teka','ind',590,520,0,560,0,490,0,4,2,'IBC 64110 SSM BK');A('Teka','ind',800,510,0,780,0,490,0,4,2,'AFF 87601 MST');A('Teka','ind',800,510,0,750,0,490,0,4,3,'IZF 88700 MST');
+A('Teka','ind',900,510,0,860,0,490,0,5,3,'IZF 99700 MST|IZS 96700 MST|IZS 97630 MST|IBF 95 FST VG');A('Teka','ind',900,400,0,860,0,380,0,4,3,'IZC 94620 MST',{row:1});
+A('Candy','ind',590,520,0,560,0,490,0,4,2,'CI642C/E1|CI642C/E14U|CTP6SC4/E14U|CTP643C/YEP|CDTP644SC/E1');
+A('Hisense','ind',595,520,0,560,0,490,0,4,2,'HI6443SRWF');A('Haier','ind',590,520,0,560,0,490,0,4,2,'HAISJ64MC');
+A('Lin','ind',590,520,0,560,0,490,0,4,2,'LI-B47400');A('Lin','ind',290,520,0,270,0,490,0,2,2,'LI-A23511');A('Lin','ind',900,520,0,870,0,500,0,5,3,'LI-B57235');
+A('Berg','ind',450,510,0,425,0,495,0,3,2,'BRGI 405 N');A('MPM','ind',450,510,0,425,0,495,0,3,3,'45-IM-16/W');A('MPM','ind',290,510,0,268,0,500,0,2,3,'30-IM-09');
+A('Bosch','vent',710,522,223,560,0,490,0,4,3,'PVQ711F15E|PVQ711H26E',{mt:16});A('Bosch','vent',802,522,223,750,0,490,500,4,3,'PVQ811F15E|PIE811B15E',{mt:16});A('Bosch','vent',802,522,223,750,0,490,0,4,2,'PVS811B16E');
+A('Siemens','vent',802,522,0,750,0,490,0,4,3,'EX875LX67E');
+A('Electrolux','vent',800,510,0,750,0,490,0,4,3,'ECC83410CK|ECC83410CT|KCC84450CZ');A('Electrolux','vent',830,515,0,750,0,490,500,4,3,'KCC85450');
+A('Elica','vent',780,515,0,750,0,490,0,4,2,'NikolaTesla Alpha B BL/A/78');A('Elica','vent',830,515,0,750,0,490,0,4,3,'NikolaTesla Alpha B BL/A/83');
+A('Whirlpool','vent',650,515,0,560,0,490,0,4,2,'WVH 1065B F KIT');
+A('Bora','vent',760,515,199,0,0,0,0,4,2,'Pure PURA (вывод наружу)|Pure PURU (фильтр)');
+A('Bosch','gas',582,520,45,560,562,480,492,4,1,'PCH6A5B90|PCP6A5B90',{mt:30,s:'x'});A('Bosch','gas',582,520,45,560,0,480,490,4,2,'PCH6A5I90',{mt:30,s:'x'});
+A('Bosch','gas',590,520,0,560,0,480,490,4,2,'PRP6A6H40');A('Bosch','gas',752,520,45,560,562,480,492,5,1,'PPQ7A6B90',{mt:30});
+A('Bosch','gas',915,520,45,850,852,490,502,5,1,'PCR9A5B90',{s:'x'});A('Bosch','gas',915,520,45,850,852,490,502,5,1,'PPS9A6B90');
+A('Siemens','gas',582,520,45,560,562,480,492,4,1,'EC6A5HB90I',{s:'x'});
+A('Electrolux','gas',590,520,40,560,0,480,0,4,1,'EGG64362K');A('Electrolux','gas',590,520,0,560,0,480,0,4,2,'KGG643753K');A('Electrolux','gas',740,510,43,560,0,480,0,4,1,'KGG75362K');
+A('Electrolux','gas',740,510,0,560,0,480,0,5,2,'KGG753753K');A('Electrolux','gas',590,510,0,550,0,470,0,4,2,'EGG6407K');
+A('Amica','gas',590,520,0,560,0,490,0,4,2,'PGCD6111ApFB STUDIO');A('Haier','gas',745,510,0,560,0,480,0,5,2,'HAVG7WL4BPB');A('Gorenje','gas',600,520,0,560,0,490,0,4,2,'GW6D42CLI');
+A('Kernau','gas',600,510,0,570,0,480,0,4,2,'KGH 6434 T CI B Step Flame');A('Kernau','gas',440,520,0,410,0,490,0,3,2,'KGH 4346 B');
+A('Smeg','gas',600,500,30,555,560,478,482,4,2,'SER60SGH3',{s:'x'});}
+// t: tele телескопическая, ins встраиваемая, dom каминная, slant наклонная, tube труба у стены, isl труба подвесная, islt островная Т, h–h2 высота от/до, nw×nh×nd ниша, kw×kd вырез в дне
+const HOODS=[];{const A=(b,t,w,h,h2,d,src,L,o={})=>L.split('|').forEach(m=>HOODS.push(Object.assign({id:b+'|'+m,b,m,t,w,h,h2,d,src,c:'x'},o)));
+A('Bosch','tele',598,426,0,290,1,'DFS067A51',{nw:524,nh:385,nd:290,mE:430,mG:650,du:150});A('Bosch','tele',598,180,0,280,1,'DFT63AC50',{mE:500,mG:650,du:120});
+A('Electrolux','tele',598,179,0,284,2,'LFP316S|LFP216S',{du:120});A('Electrolux','tele',598,179,0,284,2,'LFP316FB',{c:'b',du:120});A('Electrolux','tele',598,179,0,284,2,'LFP326FW',{c:'w'});
+A('Samsung','tele',598,180,0,280,2,'NK24M1030IS');A('Amica','tele',600,174,0,325,2,'OTS625I');A('Amica','tele',600,268,0,300,2,'OTP6651BG',{c:'b'});
+A('Akpo','tele',600,170,0,282,2,'WK-7 Light Eco 60',{c:'w',du:120});A('Akpo','tele',500,170,0,282,2,'WK-7 Light Glass Eco 50',{c:'b'});
+A('Beko','tele',595,290,0,300,2,'HNT61520BH',{c:'b'});A('Hisense','tele',600,130,0,290,2,'MH6TL4TB',{c:'b'});A('Götze & Jensen','tele',595,161,0,305,2,'TH210KM',{c:'b'});
+A('Ciarko','ins',600,172,0,310,2,'S-BOX60',{nw:516,nh:172,nd:276,kw:516,kd:276,c:'b'});
+A('Faber','ins',520,174,0,286,2,'Inka Smart HCS 52');A('Faber','ins',522,343,0,286,2,'Inka Plus HC X 52');A('Akpo','ins',530,155,0,290,2,'WK-7 Micra',{c:'b'});
+A('Electrolux','ins',540,250,0,300,2,'EFG716R|LFG716R');A('Electrolux','ins',540,250,0,270,2,'KFG726X');A('AEG','ins',542,436,0,300,2,'GG96D52AB',{c:'b'});A('Elica','ins',514,322,0,283,2,'Lane IX/A/52');
+A('Hisense','ins',540,299,0,331,2,'CH6BI7236BG',{c:'b'});A('Hisense','ins',598,260,0,271,2,'CH6BI3GB',{c:'b'});A('Hisense','ins',714,291,0,260,2,'CH8BI5138B',{c:'b'});
+A('Götze & Jensen','ins',520,150,0,255,2,'BH905KG',{c:'b'});A('Götze & Jensen','ins',520,175,0,253,2,'BH100KM',{c:'b'});A('Götze & Jensen','ins',515,273,0,253,2,'BH910KT',{c:'b'});A('Götze & Jensen','ins',596,235,0,264,2,'BH400KM|BH600KM',{c:'b'});A('Götze & Jensen','ins',596,235,0,264,2,'BH600WM',{c:'w'});
+A('Bosch','dom',600,635,965,500,1,'DWB66DM50',{mE:550,mG:650,du:150});A('Electrolux','dom',598,690,1020,450,2,'LFC316X');A('Samsung','dom',600,620,0,505,2,'NK24C5703TM',{c:'b'});
+A('Amica','dom',600,690,990,400,2,'OKC 653T');A('Amica','dom',500,717,890,505,2,'OKC5111MI');A('Amica','dom',500,650,930,505,2,'OKC5111MW',{c:'w'});A('Amica','dom',596,650,875,350,2,'OKM6241S');A('Amica','dom',596,750,1080,415,2,'OKS6541S');
+A('Akpo','dom',500,865,1060,385,2,'WK-4 Venus Eco 50',{c:'b'});A('Akpo','dom',598,180,0,450,2,'WK-4 Classic Mini 60',{c:'b'});
+A('Bosch','slant',590,928,1258,499,2,'DWK67CM60',{c:'b',du:150});A('Electrolux','slant',598,837,0,379,2,'EFV60657OK',{c:'b'});A('Electrolux','slant',598,915,0,390,2,'LFV416K',{c:'b'});A('Electrolux','slant',898,915,0,390,2,'LFV419K',{c:'b'});A('Electrolux','slant',898,543,0,396,2,'LFV439K',{c:'b'});
+A('Amica','slant',598,765,1145,367,2,'OKP6241S',{c:'b'});A('Amica','slant',600,960,1340,394,2,'OKP6651SW',{c:'w'});A('Amica','slant',598,653,0,308,2,'OKP6251S',{c:'b'});A('Amica','slant',600,960,0,305,2,'OKC624S',{c:'b'});
+A('Akpo','slant',500,690,920,246,2,'WK-4 Nero 50',{c:'b'});A('Götze & Jensen','slant',596,860,0,405,2,'VH461KT',{c:'b'});A('Maan','slant',896,300,0,127,2,'Vertical 2 90',{c:'b'});
+A('Amica','tube',322,712,0,322,2,'OKC3245BO',{c:'b'});A('Amica','tube',390,800,0,500,2,'OKC4441BO',{c:'b'});A('Akpo','tube',350,800,0,420,2,'WK-12 Balmera WL Slim|WK-4 Velaria');A('Faber','tube',370,0,0,370,2,'Cylindra Plus BK Matt',{c:'b',du:150});
+A('Akpo','isl',400,870,0,400,2,'WK-10 Isla Balmera 800',{c:'b'});A('Akpo','isl',400,0,0,400,2,'WK-4 Isla Balmera',{c:'b'});A('Akpo','isl',350,870,0,350,2,'WK-12 Isla Balmera Slim|WK-4 Isla Balmera Slim',{c:'b'});A('Akpo','isl',420,420,0,420,2,'WK-9 Inez (на тросах)',{c:'b',rope:1});
+A('Amica','isl',380,0,0,380,2,'OWC4241BO|OWC4441BO',{c:'b'});A('Amica','isl',420,0,0,420,2,'OWC4445BP',{c:'b'});A('Beko','isl',310,875,0,310,2,'BHCI31322BBH',{c:'b'});A('VDB','isl',390,890,0,390,2,'Tube',{c:'b'});A('VDB','isl',390,0,0,390,2,'Mah Isla Glass',{c:'b'});
+A('Götze & Jensen','isl',390,0,0,390,2,'IH700KS',{c:'b'});A('Götze & Jensen','isl',390,0,0,390,2,'IH700SS');A('Götze & Jensen','isl',390,0,0,390,2,'IH700WS',{c:'w'});A('Franke','isl',370,0,0,370,2,'Tube Plus 3707 I XS');A('Berg','isl',380,0,0,380,2,'Floyd Premium Isola',{c:'b'});A('Lanilia','isl',380,955,0,380,2,'Newelio Isola 39.1',{c:'w'});A('Afrelli','isl',500,0,0,500,2,'Lumia 50',{c:'b'});
+A('Akpo','islt',900,0,0,600,2,'WK-9 Isla Feniks 90');A('Akpo','islt',1500,740,0,592,2,'WK-9 Lungo 150',{c:'b'});A('Akpo','islt',1200,0,0,592,2,'WK-9 Lungo 120',{c:'b'});A('Amica','islt',900,0,0,600,2,'OWC9751TB HC',{c:'b'});A('Afrelli','islt',900,0,0,540,2,'AW-3 Nessi Isola Classic 90',{c:'b'});A('Afrelli','islt',600,0,0,540,2,'AW-3 Nessi Isola Classic 60',{c:'b'});A('Afrelli','islt',1460,809,0,532,2,'A-4G Nuvola Cordia 146',{c:'b'});}
+const HOBT={ind:'Индукционная',vent:'Индукционная с вытяжкой',gas:'Газовая'};
+const HOODT={tele:'Телескопическая',ins:'Встраиваемая в шкаф',dom:'Каминная (Т)',slant:'Наклонная',tube:'Труба у стены',isl:'Подвесная труба',islt:'Островная Т'};
+const APSRC={1:'размеры с сайта производителя',2:'размеры из магазина или таблицы, сверьте с картой прибора',3:'размеры примерные, обязательно сверьте с картой прибора'};

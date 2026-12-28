@@ -21,7 +21,8 @@ function drawElev(PR,w){
   D.r(0,0,R.L,H,{lw:1.2});D.l(-60,H,R.L+60,H,{lw:2.4});
   PR.gen.filter(g=>g.w===w&&!g.vis&&!g.gid&&!/^fill/.test(g.key)).forEach(g=>D.r(g.X,Y(g.y+g.sy),g.sx,g.sy,{lw:.8,f:g.mat==='wt'?'#d9c4a1':'#eceae6',s0:'#333'}));
   PR.gen.filter(g=>/^fill/.test(g.key)&&g.w===w).forEach(g=>D.r(g.X,Y(g.y+g.sy),g.sx,g.sy,{lw:.8,f:'#cfcac1',s0:'#333'}));
-  const draw=o=>{const d=o.c.d,x=o.X,y0=d.y0,m=o.m;if(m.kind==='gap'){D.r(x,Y(y0+(m.lvl==='up'?d.H:h.lowH)),o.wd,m.lvl==='up'?d.H:h.lowH+h.legs,{dash:1,lw:.6});D.t(x+o.wd/2,Y(y0+d.H/2),'пусто',{fs:fs*.7,a:'m'});return}
+  const apEl=o=>{const L=o.c.vis.filter(v=>v.ap&&v.k!=='zone'&&!(v.ap==='hob'&&v.k==='steel'&&!v.g)&&!(o.m.kind==='cab'&&v.ap==='hd'&&v.k==='steel'&&v.y>=0));const F={hobg:'#2a2c30',inox:'#d5d9dc',steel:'#b4babe',iron:'#3a3c3f',blk:'#4a4c50',white2:'#f6f6f4',rod:'#888'};L.forEach(v=>D.r(o.X+v.x,Y(o.c.d.y0+v.y+v.sy),v.sx,v.sy,{f:F[v.k]||'#ccc',s0:'#222',lw:.7}));return L.length};
+  const draw=o=>{const d=o.c.d,x=o.X,y0=d.y0,m=o.m;if(m.kind==='gap'){D.r(x,Y(y0+(m.lvl==='up'?d.H:h.lowH)),o.wd,m.lvl==='up'?d.H:h.lowH+h.legs,{dash:1,lw:.6});if(!apEl(o))D.t(x+o.wd/2,Y(y0+d.H/2),'пусто',{fs:fs*.7,a:'m'});return}
     if(m.kind==='plank'||m.kind==='filler'){const p=o.c.parts[0];if(!p)return;D.r(x,Y(y0+p.y+p.sy),p.sx,p.sy,{f:'#cfcac1',s0:'#333',lw:.8});return}
     D.r(x,Y(y0+d.H),o.wd,d.H+(m.free?d.legs:0),{f:'#ffffff',s0:'#222',lw:1.1});
     if(m.wr&&o.c.cells){drawWr(D,o,v=>x+v,v=>Y(y0+v),{fs:fs*.7,dims:1});wrFronts(D,o,v=>x+v,v=>Y(y0+v),{thin:1});const cy=Y(y0+d.H/2),cr=fs*.8;D.c(x+o.wd/2,cy,cr,{f:'#d8432b',s0:'#d8432b'});D.t(x+o.wd/2,cy+fs*.3,o.no,{fs:fs*.85,a:'m',b:1,c:'#fff'});return}
@@ -32,7 +33,8 @@ function drawElev(PR,w){
       else if(p.door&&p.door.pull)D.l((a+b)/2-60,t+30,(a+b)/2+60,t+30,{lw:1.6,s0:'#555'})});
     if(m.cols&&m.cols.some(c=>c.rows.some(r=>r.t==='open')))o.c.parts.filter(p=>/^(sh|bottom|top)/.test(p.key)).forEach(p=>D.r(x+p.x,Y(y0+p.y+p.sy),p.sx,p.sy,{lw:.5,s0:'#555'}));
     const cy=Y(y0+d.H/2),cr=fs*.95;D.c(x+o.wd/2,cy,cr,{f:'#d8432b',s0:'#d8432b'});D.t(x+o.wd/2,cy+fs*.36,o.no,{fs,a:'m',b:1,c:'#fff'})};
-  R.low.forEach(draw);R.up.forEach(draw);
+  R.low.forEach(draw);R.up.forEach(draw);R.low.concat(R.up).forEach(o=>{if(o.m.kind==='cab')apEl(o)});
+  R.up.forEach(o=>{const q=o.c.hood;if(!q)return;const x=o.X+q.cx;dimV(D,x+fs*.2,Y(q.y),Y(q.y-q.gap),q.gap,fs*.75);D.t(x+fs*.7,Y(q.y-q.gap/2)+fs*.3,'до вытяжки',{fs:fs*.6})});
   PR.gen.filter(g=>g.w===w&&g.gid&&!g.vis).forEach((g,i)=>{D.r(g.X,Y(g.y+g.sy),g.sx,g.sy,{dash:1,lw:1,s0:'#b0601f'});D.t(g.X+g.sx/2,Y(g.y)-fs*.3,`купе ${i+1}: ${g.sx}×${g.sy}`,{fs:fs*.6,a:'m',c:'#b0601f'})});
   // линия навесов
   {const G2={};R.up.concat(R.low).forEach(o=>{if(!o.c.hang||!o.c.hang.length)return;const h=o.c.hang[0],yy=r1(o.c.d.y0+h.y);D.l(o.X,Y(yy),o.X+o.wd,Y(yy),{lw:.7,s0:'#0f7f86',dash:1});const k=h.K.n+'|'+yy;(G2[k]=G2[k]||[]).push(o)});Object.entries(G2).forEach(([k,L])=>{const[n,y]=k.split('|');D.t(L[0].X+fs*.3,Y(+y)+fs*.75,`${n}: ось ${y} от пола`,{fs:fs*.62,c:'#0f7f86'})})}
@@ -54,6 +56,7 @@ function drawPlan(PR){
     pts=pts.map(q=>toWorld(PR,o.w,o.X,q[0],q[1]));D.p(pts,{f:up?'none':'#f4f1ea',s0:up?'#d8432b':'#222',lw:up?.8:1.1,dash:up});
     const c=toWorld(PR,o.w,o.X,o.wd/2,up?d.front*.35:d.front*.72);if(o.m.corner&&o.m.corner!=='blind'){const q=toWorld(PR,o.w,o.X,o.m.side==='R'?o.wd-d.front*.5:d.front*.5,up?d.front*.4:d.front*.8);c[0]=q[0];c[1]=q[1]}
     D.t(c[0],c[1]+fs*.3,o.no,{fs:up?fs*.75:fs,a:'m',b:1,c:up?'#d8432b':'#222'})});
+  PR.mods.forEach(o=>{const q=o.c.hob,u=o.m.kind==='gap'&&o.c.hood,R=(x0,z0,w,d,e)=>D.p([[x0,z0],[x0+w,z0],[x0+w,z0+d],[x0,z0+d]].map(v=>toWorld(PR,o.w,o.X,v[0],v[1])),e);if(q){R(q.cx-q.o.w/2,q.gz,q.o.w,q.o.d,{f:q.o.s==='x'?'#e3e6e8':'#5a5d62',s0:'#222',lw:.9});if(q.cw)R(q.cx-q.cw/2,q.z0,q.cw,q.cd,{lw:.8,dash:1,s0:'#d8432b'});hobZones(q.o).forEach(z=>{const c=toWorld(PR,o.w,o.X,q.cx+z[0],q.gz+q.o.d/2+z[1]);D.c(c[0],c[1],z[2],{lw:.7,s0:q.o.s==='x'?'#444':'#d5d9dc'})});if(o.no){const c=toWorld(PR,o.w,o.X,q.cx,q.gz+q.o.d/2);D.c(c[0],c[1],fs*.72,{f:'#fff',s0:'#222',lw:.8});D.t(c[0],c[1]+fs*.33,o.no,{fs:fs*.9,a:'m',b:1})}}if(u)R(u.cx-u.o.w/2,u.z0,u.o.w,u.o.d,{lw:.9,dash:1,s0:'#3d6f8e'})});
   dimH(D,0,G.LA,-fs*1.6,G.LA,fs);if(W.B)dimV(D,-fs*1.4,0,LB,LB,fs);if(W.C)dimV(D,G.LA+fs*2.4,0,LC,LC,fs);
   return D}
 // содержимое секционного шкафа: корпус, значки, цифры
@@ -98,6 +101,7 @@ function drawMod(o,mini){
         if(p.door&&p.door.pull)D.l(a+sx/2-sx*.12,t+Math.min(30,p.sy*.2),a+sx/2+sx*.12,t+Math.min(30,p.sy*.2),{lw:2,s0:'#555'});
         if(!mini&&p.or==='F'&&p.sy>fs)D.t(a+sx/2,t+p.sy/2+fs*.3,`${r1(p.sx)}×${r1(p.sy)}`,{fs:Math.min(fs*.7,sx/6),a:'m'})})}};
   const legs=o.c.vis.filter(v=>v.k==='leg'),lg=legs.length?d.legs:0;
+  if(mini||o.m.kind==='cab'){if(o.c.hob){const q=o.c.hob,k=mini?fs*.7:14;D.r(q.cx-q.o.w/2,-k*1.6,q.o.w,k,{f:q.o.s==='x'?'#d5d9dc':'#2a2c30',s0:'#222',lw:.8});if(q.o.t==='gas')[-.25,.25].forEach(z=>D.r(q.cx+z*q.o.w-60,-k*2.4,120,k*.8,{f:'#3a3c3f',s0:'#222',lw:.6}))}if(o.c.hood){const q=o.c.hood,k=mini?fs*1.3:20;D.r(q.cx-q.o.w/2,H,q.o.w,k,{f:q.o.c==='b'?'#4a4c50':'#d5d9dc',s0:'#222',lw:.8})}}
   one(0,2);if(!mini){dimH(D,0,W,H+lg+fs*2,r1(W),fs*.9);dimV(D,-fs*1.2,0,H,r1(H),fs*.9);
     if(o.m.kind==='cab'&&!o.m.dw){const ox=W+fs*4;one(ox,1);[...new Set(legs.map(v=>v.x))].forEach(x=>{D.r(ox+x+22,H,34,lg-10,{f:'#4a4b4d',s0:'#222',lw:.6});D.r(ox+x,H+lg-10,78,10,{f:'#4a4b4d',s0:'#222',lw:.6})});if(lg)dimV(D,ox-fs*.5,H,H+lg,lg,fs*.7);const cs=o.c.parts.filter(p=>/^(side|mid)/.test(p.key)&&p.or==='V').sort((a,b)=>a.x-b.x);if(cs.length>1)for(let i=0;i<cs.length-1;i++){const a=cs[i].x+cs[i].sx,b=cs[i+1].x;if(b>a)dimH(D,ox+a,ox+b,H+lg+fs*2,r1(b-a),fs*.8)}}
     }
@@ -154,6 +158,7 @@ function makePDF(PR,NS,shots,S){
     let y=146;const hw=o.c.hw.map(h=>[h.n+(h.note?`, ${h.note==='м'?'метров':h.note}`:''),h.q]);if(hw.length)pdfTable(doc,[['Фурнитура и техника',88],['Кол-во',17,1]],hw,12,y,{fs:7.5,next:()=>{np();return 24}});
     const ye=pdfTable(doc,[['№',14],['Деталь',62],['Длина L',17,1],['Ширина B',17,1],['Толщ.',11,1],['Кромка',21],['Примечание',22]],o.c.parts.map(p=>[p.no,p.name,p.L,p.B,p.T,edTxt(p),p.note]),121,26,{fs:7.5,next:()=>{np();T(`№${o.no}, продолжение`);return 24}});
     const lg=drawLegs(o);if(lg){let y=ye+9;if(y>150){np();T(`№${o.no}, ножки`);y=30}doc.setFont('R','bold');doc.setFontSize(9);doc.text('Разметка ножек, вид на дно сверху',121,y);pdfDraw(doc,lg,121,y+3,164,Math.min(80,196-y-3))}});
+  PR.gen.filter(g=>g.cuts&&g.cuts.length).forEach(p=>{np();T(`Столешница, стена ${p.w}: вырезы под варочную`,`Вид сверху. Стена вверху, передний край внизу. Столешница ${p.sx}×${p.sz}×${p.sy} мм`);pdfDraw(doc,drawWt(p),12,24,273,p.cuts.length?72:170);p.cuts.forEach((c,i)=>{if(i){np();T(`Столешница, стена ${p.w}: вырез ${i+1}`)}const y=i?24:100;pdfDraw(doc,drawCut(p,i),12,y,150,196-y);doc.setFont('R','bold');doc.setFontSize(10);doc.text(`Вырез ${i+1}: ${apName(c.o)}`,170,y+8);doc.setFont('R','normal');doc.setFontSize(9);let yy=y+15;cutText(c,p).forEach(s=>{const L=doc.splitTextToSize(s,113);doc.text(L,170,yy);yy+=L.length*4.6+2})})});
   const gp=PR.gen.filter(g=>!g.vis);if(gp.length){np();T('Общие элементы','Цоколи, планки у стен, столешницы');pdfTable(doc,[['№',18],['Деталь',110],['Длина L',26,1],['Ширина B',26,1],['Толщ.',18,1],['Кромка',30],['Примечание',45]],gp.map(p=>[p.no,p.name,p.L,p.B,p.T,edTxt(p),p.note]),12,26,{next:()=>{np();return 24}})}
   NS.forEach(n=>n.sheets.forEach((s,i)=>{np();T(`Раскрой: ${n.dc.brand} ${n.code}, ${n.T} мм. Лист ${i+1} из ${n.sheets.length}`,`${n.dc.name}. Лист ${n.dc.L}×${n.dc.W}, использовано ${Math.round(s.use*100)}%, пропил ${G.kerf} мм, обрезка края ${G.trim} мм. Красная линия: кромка`);pdfDraw(doc,drawSheet(n,s,i),12,24,273,174)}));
   np();T('Плиты и остатки');let y=pdfTable(doc,[['Плита',120],['Толщ.',16,1],['Деталей',20,1],['Листов',18,1],['Детали м²',24,1],['Остатки, мм',75]],NS.map(n=>[`${n.dc.brand} ${n.code} ${n.dc.name}`,n.T,n.items.length,n.sheets.length,r1(n.area),n.sheets.map((s,i)=>s.rest.length?`лист ${i+1}: `+s.rest.slice(0,5).map(f=>`${f.w}×${f.h}`).join(', '):'').filter(Boolean).join('; ')||'нет']),12,22,{next:()=>{np();return 24}});
