@@ -128,7 +128,7 @@ function post(m,G,c){const d=c.d,P=c.parts,L2=m.corner==='L'||m.corner==='diag',
     else p.arm='full'});
   // ручки
   const lowSide=m.lvl==='up'?G.hsUp:m.lvl==='tall'?G.hsTall:G.hsLow;
-  FR.forEach(p=>{const id=hdId(m,G,p),h=hdInfo(G,id),D=p.door,o=m.fo&&m.fo[p.key]||{};p.hd=id;p.hty=h.ty;if(D.fa){p.hty='none';return}const door=D.hx!==undefined||D.hz!==undefined;if(tipOf(m,G)&&(door||D.lift)&&!D.nh&&!o.hd){p.hty='none';return}if(h.ty==='none'||h.ty==='bar'||h.ty==='knob'||D.down&&!D.last)return;
+  FR.forEach(p=>{const id=hdId(m,G,p),h=hdInfo(G,id),D=p.door,o=m.fo&&m.fo[p.key]||{};p.hd=id;p.hty=h.ty;if(D.fa){p.hty='none';return}const door=D.hx!==undefined||D.hz!==undefined;if(tipOf(m,G)&&(door||D.lift)&&!D.nh&&!o.hd){p.hty='none';return}if(p.or==='C'){p.he='';p.hl=0;return}if(h.ty==='none'||h.ty==='bar'||h.ty==='knob'||D.down&&!D.last)return;
     const s=(D.fold&&o.hs==='side'?'':o.hs)||(D.pull||D.down?'top':D.lift?'bot':D.fold?(m.lvl==='up'?'bot':'top'):lowSide)||'side',e=s==='top'?'T':s==='bot'?'B':D.hz!==undefined?'Z':D.hx>0?'L':'R';p.he=e;p.hl=h.ty==='profile'?0:+h.len||0;const k=+h.ded||0;
     if(h.mt&&p.T>h.mt)c.warn.push(`Ручка ${h.br} ${h.n} рассчитана на фронт 16–${h.mt} мм, а у вас ${p.T} мм`);
     const len=e==='T'||e==='B'?(p.or==='R'?p.sz:p.sx):p.sy;if(p.hl>len&&!o.hd){const fm=(p.hd||'').replace(/\d+$/,''),alt=Object.entries(HANDLES).filter(([k,q])=>k.replace(/\d+$/,'')===fm&&q.len<=len).sort((a,b)=>b[1].len-a[1].len)[0];if(alt){p.hd=alt[0];p.hl=+alt[1].len}}if(p.hl>len){c.warn.push(`${p.name}: ручка ${p.hl} мм длиннее стороны фронта ${r1(len)} мм`);p.hl=0}

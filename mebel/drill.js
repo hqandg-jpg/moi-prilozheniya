@@ -78,7 +78,7 @@ function drill(m,G,c){
     if(D.fr&&R.fx&&!r.inner){const f=P.find(p=>p.key==='front'+r.k);if(f)[r.x0+R.fx,r.x1-R.fx].forEach(x=>[0,32].forEach(dy=>add(f,2,-1,[x,r.row+R.fy+dy,f.z],10,12,'крепление фронта ящика',{chk:!R.ok})))}});
   // --- петли
   
-  P.filter(p=>p.door&&!p.door.nh&&(p.door.hx!==undefined||p.door.hz!==undefined)&&!p.glass).forEach(p=>{
+  P.filter(p=>p.door&&!p.door.nh&&(p.door.hx!==undefined||p.door.hz!==undefined)&&!p.glass&&!p.buy).forEach(p=>{
     const d=p.door,i=d.hz!==undefined?2:0,j=2-i,W=sz(p,i),far=i===2?d.hz>0:d.hx>0,hk=p.fam||hingeKey(m,G),pat=HPAT(hk),hchk=!(hk==='b110'||hk==='b107'||hk==='b170'),n=p.hn||hingeN(p.sy,W,p.T).n,back=i===0?-1:(m.side==='R'?1:-1);
     const edge=far?hi(p,i):lo(p,i);let q=null;
     if(p.ry===undefined)q=panels.filter(b=>thickAx(b)===i&&lo(b,1)<=p.y+60&&hi(b,1)>=p.y+p.sy-60).map(b=>({b,fa:far?edge-lo(b,i):hi(b,i)-edge})).filter(z=>z.fa>(p.inset?-4:1)&&z.fa<=z.b.T+3).sort((a,b)=>b.fa-a.fa)[0];
@@ -114,14 +114,14 @@ function drill(m,G,c){
       for(let k=0;k<n;k++){const X=r1(p.x+e+(p.sx-2*e)*k/(n-1));add(p,2,-1,[X,cy,p.z],35,13,'чашка петли',{chk:true});[-1,1].forEach(v=>add(p,2,-1,[X+v*pat[0]/2,cy-pat[1],p.z],D.hfix==='d8'?8:3,D.hfix==='d8'?13:3,'крепление петли',{chk:true}));[-16,16].forEach(v=>add(top,1,-1,[X+v,un,hi(top,2)-D.plate-zf],5,13,'площадка петли',{chk:true}))}
       const hn=HINGES[hk],o=c.hw.find(h=>h.n===hn&&!h.note);if(o)o.q+=n;else c.hw.push({n:hn,q:n,note:''})}});
   // --- ручки, ножки
-  if(D.handles)P.forEach(p=>{const h=handlePos(p,up,c.d.y0,G);if(!h)return;const i=p.door.hz!==undefined?2:0,j=2-i;h.forEach(v=>add(p,j,1,W3(i,lo(p,i)+v[0],1,p.y+v[1],j,hi(p,j)),5,p.T,'ручка',{thr:1}))});
+  if(D.handles)P.forEach(p=>{if(p.buy)return;const h=handlePos(p,up,c.d.y0,G);if(!h)return;const i=p.door.hz!==undefined?2:0,j=2-i;h.forEach(v=>add(p,j,1,W3(i,lo(p,i)+v[0],1,p.y+v[1],j,hi(p,j)),5,p.T,'ручка',{thr:1}))});
   const bt=P.find(p=>p.key==='bottom');if(D.legs&&bt)c.vis.filter(v=>v.k==='leg').forEach(v=>add(bt,1,-1,[v.x+39,bt.y,v.z+39],3,3,'центр ножки'));
   if(c.hang)mountDrill(m,G,c,add);
   // --- сдвоенные отверстия и пересечения
   P.forEach(p=>{const t=thickAx(p),H=p.holes;for(let i=0;i<H.length;i++)for(let j=H.length-1;j>i;j--){const a=H[i],b=H[j];if(a.ax!==t||b.ax!==t)continue;const ds=Math.hypot(...[0,1,2].filter(q=>q!==t).map(q=>a.o[q]-b.o[q]));
       if(ds<.7&&a.d===b.d&&(a.s===b.s||a.thr||b.thr||a.dep+b.dep>p.T-2)){if(a.s!==b.s&&!a.thr){a.thr=1;a.dep=p.T}if(a.k!==b.k&&!a.k.includes(b.k))a.k+=' / '+b.k;a.chk=a.chk||b.chk;H.splice(j,1);continue}
       if((a.s===b.s||a.thr||b.thr||a.dep+b.dep>p.T-1)&&ds<(a.d+b.d)/2+1.5&&!(/петли/.test(a.k)&&/петли/.test(b.k))&&!/центр/.test(a.k+b.k)){const w=`${p.name}: отверстия «${a.k}» и «${b.k}» слишком близко, сдвиньте полку или ящик`;if(!c.warn.includes(w))c.warn.push(w)}}})}
-const _calc0=calc;calc=function(m,G){const c=_calc0(m,G);if(m.kind==='cab')post(m,G,c);if(m.kind==='cab'&&!m.dw)mount(m,G,c);if(m.kind!=='gap'&&G.dr)drill(m,G,c);return c};
+const _calc0=calc;calc=function(m,G){const c=_calc0(m,G);if(m.kind==='cab')post(m,G,c);if(m.kind==='cab'&&!m.dw)mount(m,G,c);if(m.kind!=='gap'&&G.dr)drill(m,G,c);if(m.kind==='cab')glFin(m,G,c);return c};
 
 // ---- вид детали для присадки: какая пласть, где верх и перед
 function drillView(p,fs){const T=thickAx(p),R=[0,1,2].filter(i=>i!==T),sz=[p.sx,p.sy,p.sz];let L=R[0],B=R[1];if(L===1)[L,B]=[B,L];else if(B!==1&&Math.abs(sz[L]-p.L)>.2)[L,B]=[B,L];const up=B===1;
@@ -182,7 +182,7 @@ function mtText(p,s){const R=mtRuns(p,s),o=[],H=p.sy,seen={};R.forEach((g,i)=>{c
   if(R.length)o.push('Отверстия Ø5×12 под системный винт (евровинт) 6×14,5; под шуруп 4×16 достаточно наметки');Object.values(seen).filter(g=>g.src).forEach(g=>o.push(`${sysNm(g.id)}: ${g.src}`));
   mtLifts(p,s).forEach(g=>{if(!g.ys.length){o.push(`${g.nm}: ${g.src}`);return}o.push(`${g.nm}: ${g.ys.map(y=>`${y} мм от верха плиты (${r1(H-y)} от низа)`).join(' и ')}; от переднего края ${g.x1.join(', ')} мм; ${g.txt}${g.chk?' *':''}`);if(g.scr.length)o.push('Шурупы (от переда / от верха): '+g.scr.map(v=>v.join(' / ')).join('; '));o.push(`${g.nm}: ${g.src}${g.ld?`. Нужна глубина внутри от ${g.ld} мм`:''}`)});return o}
 const sysNm=id=>((SYS0[id]||{}).n||id).replace(/ \(.*/,'');
-const drilled=PR=>PR.mods.filter(o=>o.no).flatMap(o=>o.c.parts.filter(p=>p.holes&&(p.holes.length||p.cuts)).map(p=>({o,p})));
+const drilled=PR=>PR.mods.filter(o=>o.no).flatMap(o=>o.c.parts.filter(p=>p.holes&&!p.buy&&(p.holes.length||p.cuts||p.poly&&o.m.kind==='cab')).map(p=>({o,p})));
 function drillPDF(PR){const doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});[['R','normal'],['B','bold']].forEach(([f,s])=>{doc.addFileToVFS(f+'.ttf',window['FONT_'+f]);doc.addFont(f+'.ttf','R',s)});
   let pg=0,occ=[1,1,1,1],cur=null;const G=PR.G;const page=o=>{if(pg)doc.addPage();pg++;occ=[0,0,0,0];cur=o.no;doc.setFont('R','bold');doc.setFontSize(14);doc.setTextColor('#222222');doc.text(`Присадка: №${o.no} ${o.m.name}`,12,13);doc.setFont('R','normal');doc.setFontSize(8);doc.text(`${G.name}. Размеры в мм, выносные линии от центров отверстий. Пунктир: торец или обратная сторона. Звёздочка *: сверить с картой производителя`,12,18);doc.text(String(pg),285,205,{align:'right'})};
   const box=(o,p,sub,L,ml,dr)=>{const V=drillView(p),tall=V.h>450&&V.h>V.w*1.12,find=()=>tall?[0,1].find(c=>!occ[c]&&!occ[c+2]):[0,1,2,3].find(c=>!occ[c]);if(cur!==o.no||find()===undefined)page(o);const c=find();occ[c]=1;if(tall)occ[c+2]=1;const x=12+(c%2)*139,y=22+Math.floor(c/2)*91,h=tall?179:88;doc.setDrawColor('#d8d3c9');doc.setLineWidth(.15);doc.setLineDashPattern([],0);doc.rect(x,y,135,h);

@@ -27,6 +27,7 @@ function mount(m,G,c){
   const tp=tipOf(m,G);if(!tp)return;const V=P.filter(p=>p.grp==='body'&&p.mat==='c');
   P.filter(p=>p.door&&!p.door.nh&&!p.door.fa&&!p.door.pull&&!p.door.down&&(p.door.hx!==undefined||p.door.hz!==undefined||p.door.lift)).forEach(p=>{
     const D=p.door,i=D.hz!==undefined?2:0,yy=d.y0+p.y,low=up||yy>1500,long=tp==='long'||tp==='auto'&&p.sy>1300;p.tip=long?'long':'short';
+    if(p.or==='C'){HW('Blum TIP-ON 956.1004 короткий, с магнитом',1,'к гнутому фасаду, место по образцу');return}
     HW(long?'Blum TIP-ON 956A1004 длинный, с магнитом':'Blum TIP-ON 956.1004 короткий, с магнитом',1,long?'отверстие Ø10×76':'отверстие Ø10×50');
     if(tp==='short'&&p.sy>1300)c.warn.push(`${p.name} выше 1300 мм: короткий TIP-ON не подойдёт, нужен длинный`);
     if(D.lift)HW('Подъёмник заказывать в версии для TIP-ON',1);
@@ -54,7 +55,7 @@ const hobOf=q=>{const o=apMerge(HOBS,HOB0,q);if(has1(q.cw))o.cw2=0;if(has1(q.cd)
 const apName=o=>(o.b?o.b+' ':'')+o.m;
 const rng2=(a,b)=>b&&b>a?`${a}–${b}`:''+a;
 const cutTx=o=>o.cw?`${rng2(o.cw,o.cw2)}×${rng2(o.cd,o.cd2)}`:'по карте прибора';
-const hobHost=m=>m.lvl==='low'&&(m.kind==='gap'||m.kind==='cab'&&!m.corner&&!m.wr&&!m.free2&&!m.hang),hoodHost=m=>m.lvl==='up'&&(m.kind==='gap'||m.kind==='cab'&&!m.corner&&!m.wr);
+const hobHost=m=>m.lvl==='low'&&(m.kind==='gap'||m.kind==='cab'&&!m.corner&&!m.rd&&!m.bar&&!m.wr&&!m.free2&&!m.hang),hoodHost=m=>m.lvl==='up'&&(m.kind==='gap'||m.kind==='cab'&&!m.corner&&!m.rd&&!m.wr);
 const HOB_CTR={1:[[0,0,95]],2:[[0,-.25,80],[0,.25,100]],3:[[-.2,-.25,75],[-.2,.25,95],[.22,0,75]],4:[[-.25,-.24,90],[-.25,.24,100],[.25,-.24,72],[.25,.24,105]],5:[[-.32,-.24,85],[-.32,.24,95],[.32,-.24,72],[.32,.24,90],[0,0,130]]};
 function hobZones(o){if(o.row)return[-.375,-.125,.125,.375].map((x,i)=>[x*o.w,0,i%2?78:95]);const k=o.t==='vent'?.33:0;return(HOB_CTR[o.n]||HOB_CTR[4]).map(z=>[(k?Math.sign(z[0])*k:z[0])*o.w,z[1]*o.d*(o.t==='gas'?.86:1)-(o.t==='gas'?o.d*.06:0),Math.min(z[2],o.w*.42)*(o.t==='gas'?.62:1)])}
 // местоположение варочной в шкафу: ось, вырез, прибор
@@ -111,7 +112,7 @@ function applHood(m,G,c,h){const d=c.d,W=d.W,q=m.hd,o=hoodOf(q),V=(x,y,z,sx,sy,s
   PR.mods.filter(o=>o.m.kind==='gap').forEach(o=>o.c.warn.forEach(s=>add(o,s)));
   PR.gen.forEach(p=>{if(p.mat==='wt')p.cuts=[]});
   PR.mods.filter(o=>o.c.hob).forEach(o=>{const p=o.c.hob,X=r1(o.X+p.cx);p.X=X;if(!p.cw||!G.wtOn||!(h.wt>0))return;
-    const wt=PR.gen.find(g=>g.mat==='wt'&&g.w===o.w&&g.X<X&&g.X+g.sx>X);if(!wt){const s='Варочная: над этим местом нет столешницы'+(o.m.kind==='gap'?'. Поставьте галочку «Столешница проходит сверху»':'');o.c.warn.push(s);add(o,s);return}
+    const wt=PR.gen.find(g=>g.mat==='wt'&&!g.fil&&g.w===o.w&&g.X<X&&g.X+g.sx>X);if(!wt){const s='Варочная: над этим местом нет столешницы'+(o.m.kind==='gap'?'. Поставьте галочку «Столешница проходит сверху»':'');o.c.warn.push(s);add(o,s);return}
     const x=r1(X-p.cw/2-wt.X),e=r1(wt.sx-x-p.cw);p.wt=wt;p.cut={x,z:p.z0,w:p.cw,d:p.cd,r:p.r,rd:!has1(o.m.hob.r),o:p.o,p,no:o.no,left:x,right:e,front:p.fr,back:p.z0,cl:r1(X-wt.X)};wt.cuts.push(p.cut);
     {const v=r1(Math.min(p.cut.cl,wt.sx-p.cut.cl)-p.o.w/2);if(v<-.5){const s=`Варочная: прибор выходит за край столешницы на ${-v} мм`;o.c.warn.push(s);add(o,s)}}
     if(Math.min(x,e)<50){const v=Math.min(x,e),s=v<0?`Варочная: вырез не помещается на столешнице, не хватает ${-v} мм`:`Варочная: от выреза до торца столешницы ${v} мм, лучше не меньше 50`;o.c.warn.push(s);add(o,s)}});
@@ -123,10 +124,18 @@ function applHood(m,G,c,h){const d=c.d,W=d.W,q=m.hd,o=hoodOf(q),V=(x,y,z,sx,sy,s
   return PR}}
 // чертёж столешницы сверху: стена вверху, передний край внизу
 const cutG=(D,c,X,Z,fs,lab)=>{const o=c.o,x=X+c.x,z=Z+c.z;D.r(x,z,c.w,c.d,{f:'#fff',s0:'#d8432b',lw:1.8});D.r(X+c.cl-o.w/2,Z+c.p.gz,o.w,o.d,{dash:1,lw:.8,s0:'#3d6f8e'});hobZones(o).forEach(q=>D.c(X+c.cl+q[0],Z+c.p.gz+o.d/2+q[1],q[2],{lw:.4,s0:'#b9bcbe'}))};
-function drawWt(p){const D=Dr(),L=p.sx,B=p.sz,fs=Math.max(24,L/52);D.r(0,0,L,B,{f:'#efe3cd',s0:'#222',lw:1.5});D.l(-20,0,L+20,0,{lw:3});let xs=[0];p.cuts.forEach((c,i)=>{cutG(D,c,0,0,fs);D.t(c.cl,c.z+c.d/2,`вырез ${i+1}`,{fs,a:'m',b:1,c:'#b93219'});D.t(c.cl,c.z+c.d/2+fs*1.25,`${c.w}×${c.d}`,{fs,a:'m',b:1,c:'#b93219'});xs.push(c.x,r1(c.x+c.w))});xs.push(L);xs=[...new Set(xs.filter(v=>v>=0&&v<=L))].sort((a,b)=>a-b);
+const wtPoly=p=>p.poly?p.poly.map(q=>p.bar?[q[0],r1(q[1]-p.z)]:q):[[0,0],[p.sx,0],[p.sx,p.sz],[0,p.sz]],wtSg=p=>p.sg||(q=>q.map((a,i)=>['l',...a,...q[(i+1)%q.length]]))(wtPoly(p));
+function drawWt(p){if(p.bar||p.fil||p.poly&&!p.cuts.length)return drawWtR(p);const D=Dr(),L=p.sx,B=p.sz,fs=Math.max(24,L/52);D.p(wtPoly(p),{f:'#efe3cd',s0:'#222',lw:1.5});wtRad(D,p,fs);D.l(-20,0,L+20,0,{lw:3});let xs=[0];p.cuts.forEach((c,i)=>{cutG(D,c,0,0,fs);D.t(c.cl,c.z+c.d/2,`вырез ${i+1}`,{fs,a:'m',b:1,c:'#b93219'});D.t(c.cl,c.z+c.d/2+fs*1.25,`${c.w}×${c.d}`,{fs,a:'m',b:1,c:'#b93219'});xs.push(c.x,r1(c.x+c.w))});xs.push(L);xs=[...new Set(xs.filter(v=>v>=0&&v<=L))].sort((a,b)=>a-b);
   if(p.cuts.length)for(let i=0;i<xs.length-1;i++)if(xs[i+1]-xs[i]>.5)dimH(D,xs[i],xs[i+1],B+fs*2,r1(xs[i+1]-xs[i]),fs*.9);dimH(D,0,L,B+fs*(p.cuts.length?4:2),r1(L),fs*.9);dimV(D,-fs*1.3,0,B,r1(B),fs*.9);D.t(L/2,-fs*.5,'стена',{fs:fs*.8,a:'m'});return D}
+// радиусы и дуги на чертеже столешницы
+function wtRad(D,p,fs,fl){wtSg(p).filter(s=>s[0]==='a').forEach(([,cx,cz,r,a0,a1])=>{const a=(a0+a1)/2,x=cx+r*Math.cos(a),z=cz+r*Math.sin(a),big=r>1200,l=Math.min(r,fs*4),k=big?-1:1,x2=x-Math.cos(a)*l*k,z2=z-Math.sin(a)*l*k,f=v=>fl?-v:v;if(!big)D.c(cx,cz,fs*.18,{f:'#1f5fa8',s0:'#1f5fa8'});D.l(x,f(z),x2,f(z2),{lw:.8,s0:'#1f5fa8'});D.t(x2,f(z2)+(big?fs*1.1:-fs*.25),`R${r1(r)}`,{fs:fs*.95,a:'m',b:1,c:'#1f5fa8'})})}
+function drawWtR(p){const D=Dr(),q=wtPoly(p),tall=p.bar&&p.sz>p.sx*1.3,P=tall?q.map(a=>[a[1],a[0]]):q,xs=P.map(a=>a[0]),zs=P.map(a=>a[1]),L=Math.max(...xs),B=Math.max(...zs),fs=Math.max(20,Math.max(L,B)/45);D.p(P,{f:'#efe3cd',s0:'#222',lw:1.5});
+  const T=tall?{...p,sg:wtSg(p).map(s=>s[0]==='l'?['l',s[2],s[1],s[4],s[3]]:['a',s[2],s[1],s[3],Math.PI/2-s[4],Math.PI/2-s[5]])}:p;wtRad(D,T,fs);if(!p.fil&&!p.bar)D.l(-20,0,L+20,0,{lw:3});
+  if(p.fil){let y=B+fs*2.2;dimH(D,0,L,y,r1(L),fs);dimV(D,-fs*1.5,0,B,r1(B),fs);const d=q.slice(1);if(d.length===2)D.t((d[0][0]+d[1][0])/2+fs*2,(d[0][1]+d[1][1])/2+fs,r1(Math.hypot(d[0][0]-d[1][0],d[0][1]-d[1][1])),{fs,b:1,c:'#1f5fa8'});else{const m=d[Math.floor(d.length/2)];D.t(m[0]+fs*.6,m[1]+fs*1.2,'вогнутая дуга',{fs:fs*.9,c:'#1f5fa8'})}return D}
+  const X=[...new Set([0,...wtSg(T).flatMap(s=>s[0]==='l'?[r1(s[1]),r1(s[3])]:[]),r1(L)])].sort((a,b)=>a-b).filter((v,i,A)=>!i||v-A[i-1]>1);if(X.length>2)for(let i=0;i<X.length-1;i++)dimH(D,X[i],X[i+1],B+fs*2,r1(X[i+1]-X[i]),fs*.9);dimH(D,0,L,B+fs*(X.length>2?4:2),r1(L),fs*.9);dimV(D,-fs*1.3,0,p.sm?p.sz:B,r1(p.sm?p.sz:B),fs*.9);if(p.sm)dimV(D,L+fs*2.4,0,B,r1(B),fs*.9);if(!p.bar)D.t(L/2,-fs*.5,'стена',{fs:fs*.8,a:'m'});return D}
+const wtName=p=>p.bar?'Барная стойка':p.fil?'Вставка в угол':`Стена ${p.w}`,wtTxt=p=>[p.rl?`Слева угол радиусом ${p.rl} мм`:'',p.rr?`Справа угол радиусом ${p.rr} мм`:'',p.sm?`Дуга спереди выступает на ${p.sm} мм`:'',p.fil?'Стык с двумя столешницами на стяжках':''].filter(Boolean);
 function drawCut(p,i){const c=p.cuts[i],D=Dr(),mg=170,o=c.o,g0=c.cl-Math.max(o.w,c.w)/2,g1=c.cl+Math.max(o.w,c.w)/2,a=Math.max(0,g0-mg),b=Math.min(p.sx,g1+mg),B=p.sz,W=b-a,fs=W/30;
-  D.r(a,0,W,B,{f:'#efe3cd',s0:'#efe3cd'});D.l(a,B,b,B,{lw:1.5});D.l(a-10,0,b+10,0,{lw:3});[[a,a<.5],[b,b>p.sx-.5]].forEach(([x,e])=>D.l(x,0,x,B,e?{lw:1.5}:{lw:.7,dash:1}));cutG(D,c,0,0,fs);
+  if(p.poly)D.p(wtPoly(p).map(v=>[Math.max(a,Math.min(b,v[0])),v[1]]),{f:'#efe3cd',s0:'#222',lw:1});else D.r(a,0,W,B,{f:'#efe3cd',s0:'#efe3cd'});D.l(a,B,b,B,{lw:1.5});D.l(a-10,0,b+10,0,{lw:3});[[a,a<.5],[b,b>p.sx-.5]].forEach(([x,e])=>D.l(x,0,x,B,e?{lw:1.5}:{lw:.7,dash:1}));cutG(D,c,0,0,fs);
   const x=c.x,x2=r1(c.x+c.w),z=c.z,z2=r1(c.z+c.d);D.l(c.cl,z-18,c.cl,z2+18,{lw:.5,dash:1,s0:'#b93219'});
   D.t(c.cl,-fs*.6,'стена',{fs:fs*.85,a:'m'});dimH(D,x,x2,z+fs*2.1,`ширина ${rng2(c.w,o.cw2)}`,fs);dimV(D,x+fs*2.1,z,z2,`глубина ${rng2(c.d,o.cd2)}`,fs);
   D.t(x2-fs*.5,z2-fs*.6,`углы R${c.r}`,{fs:fs*.8,a:'e',c:'#b93219'});
@@ -136,4 +145,4 @@ function drawCut(p,i){const c=p.cuts[i],D=Dr(),mg=170,o=c.o,g0=c.cl-Math.max(o.w
 const cutText=(c,p)=>[`Вырез ${rng2(c.w,c.o.cw2)}×${rng2(c.d,c.o.cd2)} мм${c.o.cw2||c.o.cd2?` (на чертеже ${c.w}×${c.d})`:''}, углы радиусом ${c.r} мм${c.rd?' (обычно так, сверьте с картой прибора)':''}, диагональ ${r1(Math.hypot(c.w,c.d))} мм`,`От левого края столешницы до выреза ${c.left} мм, до оси ${c.cl} мм, справа остаётся ${c.right} мм`,`От переднего края ${c.front} мм, от стены ${c.back} мм`,`Прибор ${c.o.w}×${c.o.d} мм${c.o.h?`, высота ${c.o.h} мм`:''}: накрывает вырез по ${r1((c.o.w-c.w)/2)} мм слева и справа, по ${r1((c.o.d-c.d)/2)} мм спереди и сзади`,c.o.src?`Источник: ${APSRC[c.o.src]}`:'Размеры вписаны вами'];
 function wtDXF(PR){let o='0\nSECTION\n2\nENTITIES\n',oy=0;const ln=(l,a,b,c,d)=>o+=`0\nLINE\n8\n${l}\n10\n${r1(a)}\n20\n${r1(b)}\n11\n${r1(c)}\n21\n${r1(d)}\n`,arc=(l,x,y,r,a,b)=>o+=`0\nARC\n8\n${l}\n10\n${r1(x)}\n20\n${r1(y)}\n40\n${r}\n50\n${a}\n51\n${b}\n`;
   const rc=(l,x,y,w,h,r)=>{r=Math.min(r||0,w/2,h/2);ln(l,x+r,y,x+w-r,y);ln(l,x+w,y+r,x+w,y+h-r);ln(l,x+w-r,y+h,x+r,y+h);ln(l,x,y+h-r,x,y+r);if(r){arc(l,x+r,y+r,r,180,270);arc(l,x+w-r,y+r,r,270,360);arc(l,x+w-r,y+h-r,r,0,90);arc(l,x+r,y+h-r,r,90,180)}};
-  PR.gen.filter(p=>p.mat==='wt').forEach(p=>{rc('WORKTOP',0,oy,p.sx,p.sz);(p.cuts||[]).forEach(c=>rc('CUTOUT',c.x,oy+c.front,c.w,c.d,c.r));o+=`0\nTEXT\n8\nTEXT\n10\n0\n20\n${r1(oy+p.sz+20)}\n40\n30\n1\nWORKTOP ${p.w} ${p.sx}x${p.sz}x${p.sy}\n`;oy+=p.sz+300});return o+'0\nENDSEC\n0\nEOF\n'}
+  PR.wts.forEach(p=>{const D8=180/Math.PI;oy+=p.sm||0;if(p.poly)wtSg(p).forEach(s=>{if(s[0]==='l')ln('WORKTOP',s[1],oy+p.sz-s[2],s[3],oy+p.sz-s[4]);else{let a=-s[4]*D8,b=-s[5]*D8;if(a>b)[a,b]=[b,a];const n=v=>r2(((v%360)+360)%360);arc('WORKTOP',s[1],oy+p.sz-s[2],r1(s[3]),n(a),n(b))}});else rc('WORKTOP',0,oy,p.sx,p.sz);(p.cuts||[]).forEach(c=>rc('CUTOUT',c.x,oy+c.front,c.w,c.d,c.r));o+=`0\nTEXT\n8\nTEXT\n10\n0\n20\n${r1(oy+p.sz+20)}\n40\n30\n1\nWORKTOP ${p.bar?'BAR':p.fil?'CORNER':p.w} ${p.sx}x${p.sz}x${p.sy}\n`;oy+=p.sz+300});return o+'0\nENDSEC\n0\nEOF\n'}

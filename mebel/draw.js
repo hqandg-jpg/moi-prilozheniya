@@ -27,7 +27,7 @@ function drawElev(PR,w){
     D.r(x,Y(y0+d.H),o.wd,d.H+(m.free?d.legs:0),{f:'#ffffff',s0:'#222',lw:1.1});
     if(m.wr&&o.c.cells){drawWr(D,o,v=>x+v,v=>Y(y0+v),{fs:fs*.7,dims:1});wrFronts(D,o,v=>x+v,v=>Y(y0+v),{thin:1});const cy=Y(y0+d.H/2),cr=fs*.8;D.c(x+o.wd/2,cy,cr,{f:'#d8432b',s0:'#d8432b'});D.t(x+o.wd/2,cy+fs*.3,o.no,{fs:fs*.85,a:'m',b:1,c:'#fff'});return}
     o.c.vis.filter(v=>v.k==='glass'||v.k==='white').forEach(v=>D.r(x+v.x,Y(y0+v.y+v.sy),v.sx,v.sy,{f:v.k==='glass'?'#dfe3e6':'#f4f4f2',s0:'#777',lw:.6}));
-    o.c.parts.filter(p=>p.grp!=='body'&&p.or==='F'&&isFront(p)||/^front|^cp1/.test(p.key)&&p.or==='F').forEach(p=>{const sx=p.ry?p.sx*Math.cos(p.ry):p.sx;const a=x+p.x,b=a+sx,t=Y(y0+p.y+p.sy),e=Y(y0+p.y);D.r(a,t,sx,p.sy,{f:p.glass?'#e9f1f3':'#fbfaf7',s0:'#222',lw:.9});
+    o.c.parts.filter(p=>p.grp!=='body'&&(p.or==='F'||p.or==='C')&&isFront(p)||/^front|^cp1/.test(p.key)&&p.or==='F'||p.wt||/^plc|^pls|^tpc|^bp/.test(p.key)&&m.bar||p.key==='plc'||p.key==='pls'||p.key==='tpc').forEach(p=>{const sx=p.ry?p.sx*Math.cos(p.ry):p.sx;const a=x+p.x,b=a+sx,t=Y(y0+p.y+p.sy),e=Y(y0+p.y);D.r(a,t,sx,p.sy,{f:p.wt?'#d9c4a1':p.gl&&!p.gl.w?'#e2eef1':'#fbfaf7',s0:'#222',lw:.9});if(p.gl&&p.gl.w)D.r(a+p.gl.w*sx/p.sx,t+p.gl.w,sx*(1-2*p.gl.w/p.sx),p.sy-2*p.gl.w,{f:'#e2eef1',s0:'#777',lw:.6});
       if(p.door&&p.door.hx!==undefined){const hx=p.door.hx?b:a,ox=p.door.hx?a:b;D.l(ox,t,hx,(t+e)/2,{lw:.4,s0:'#888'});D.l(ox,e,hx,(t+e)/2,{lw:.4,s0:'#888'})}
       else if(p.door&&p.door.lift){D.l(a,e,(a+b)/2,t,{lw:.4,s0:'#888'});D.l(b,e,(a+b)/2,t,{lw:.4,s0:'#888'})}
       else if(p.door&&p.door.pull)D.l((a+b)/2-60,t+30,(a+b)/2+60,t+30,{lw:1.6,s0:'#555'})});
@@ -52,7 +52,7 @@ function drawPlan(PR){
   const D=Dr(),G=PR.G,W=PR.L.res,LB=W.B?G.LB:0,LC=W.C?G.LC:0,dep=Math.max(LB,LC,G.lowD+500),fs=Math.max(42,G.LA/50);
   D.l(0,0,G.LA,0,{lw:3});if(W.B)D.l(0,0,0,LB,{lw:3});if(W.C)D.l(G.LA,0,G.LA,LC,{lw:3});
   PR.L.all.slice().sort((a,b)=>(a.lv==='up')-(b.lv==='up')).forEach(o=>{if(o.m.kind==='gap')return;const d=o.c.d,up=o.lv==='up';
-    let pts=o.m.corner&&o.m.corner!=='blind'?(()=>{const a=o.wd,b=o.m.WB||o.m.W,f=d.front;const p=o.m.corner==='diag'?[[0,0],[a,0],[a,f],[f,b],[0,b]]:[[0,0],[a,0],[a,f],[f,f],[f,b],[0,b]];return o.m.side==='R'?p.map(q=>[a-q[0],q[1]]):p})():[[0,0],[o.wd,0],[o.wd,d.front],[0,d.front]];
+    let pts=o.c.plan?o.c.plan:o.m.corner&&o.m.corner!=='blind'?(()=>{const a=o.wd,b=o.m.WB||o.m.W,f=d.front;const p=o.m.corner==='diag'?[[0,0],[a,0],[a,f],[f,b],[0,b]]:[[0,0],[a,0],[a,f],[f,f],[f,b],[0,b]];return o.m.side==='R'?p.map(q=>[a-q[0],q[1]]):p})():[[0,0],[o.wd,0],[o.wd,d.front],[0,d.front]];
     pts=pts.map(q=>toWorld(PR,o.w,o.X,q[0],q[1]));D.p(pts,{f:up?'none':'#f4f1ea',s0:up?'#d8432b':'#222',lw:up?.8:1.1,dash:up});
     const c=toWorld(PR,o.w,o.X,o.wd/2,up?d.front*.35:d.front*.72);if(o.m.corner&&o.m.corner!=='blind'){const q=toWorld(PR,o.w,o.X,o.m.side==='R'?o.wd-d.front*.5:d.front*.5,up?d.front*.4:d.front*.8);c[0]=q[0];c[1]=q[1]}
     D.t(c[0],c[1]+fs*.3,o.no,{fs:up?fs*.75:fs,a:'m',b:1,c:up?'#d8432b':'#222'})});
@@ -95,7 +95,8 @@ function drawMod(o,mini){
       const sh=o.c.parts.filter(p=>/^(sh|fsh|ish)/.test(p.key)).sort((a,b)=>a.y-b.y);let y=d.t;if(!mini&&sh.length&&o.m.cols&&o.m.cols.length===1){sh.concat([{y:H-d.t,sy:0}]).forEach(p=>{if(p.y-y>25){dimV(D,X(W*.55),Y(p.y),Y(y),r1(p.y-y),fs*.7)}y=p.y+p.sy})}}
     else{o.c.vis.filter(v=>v.k==='glass'||v.k==='white').forEach(v=>D.r(X(v.x),Y(v.y+v.sy),v.sx,v.sy,{f:v.k==='glass'?'#dfe3e6':'#eef2f4',s0:'#777',lw:.8}));
       const op=o.m.cols&&o.m.cols.some(c=>c.rows.some(r=>r.t==='open'||r.t==='niche'));if(op)o.c.parts.filter(p=>p.grp==='body'&&p.or!=='B'&&!isFront(p)).forEach(p=>D.r(X(p.x),Y(p.y+p.sy),p.sx,p.sy,{lw:.7,f:'#e9dfcf',s0:'#444'}));
-      o.c.parts.filter(p=>(/^front|^cp|^plank/.test(p.key))).forEach(p=>{const sx=p.ry?p.sx*Math.cos(p.ry):p.sx;const a=X(p.x),t=Y(p.y+p.sy);D.r(a,t,sx,p.sy,{lw:1,f:p.or==='R'?'#e4e0d8':'#f6f2ea',s0:'#222'});
+      if(o.m.bar){o.c.parts.forEach(p=>D.r(X(p.x),Y(p.y+p.sy),p.sx,p.sy,{lw:1,f:p.wt?'#d9c4a1':'#f6f2ea',s0:'#222'}));o.c.vis.forEach(v=>D.r(X(v.x),Y(v.y+v.sy),v.sx,v.sy,{lw:.7,f:'#d5d9dc',s0:'#333'}))}
+      o.c.parts.filter(p=>(/^front|^cp|^plank/.test(p.key))).forEach(p=>{const sx=p.ry?p.sx*Math.cos(p.ry):p.sx;const a=X(p.x),t=Y(p.y+p.sy);D.r(a,t,sx,p.sy,{lw:1,f:p.gl&&!p.gl.w?'#e2eef1':p.or==='R'?'#e4e0d8':'#f6f2ea',s0:'#222'});if(p.gl&&p.gl.w&&p.or!=='R')D.r(a+p.gl.w*sx/p.sx,t+p.gl.w,sx*(1-2*p.gl.w/p.sx),p.sy-2*p.gl.w,{f:'#e2eef1',s0:'#777',lw:.6});
         if(p.door&&p.door.hx!==undefined){const hx=p.door.hx?a+sx:a,ox2=p.door.hx?a:a+sx;D.l(ox2,t,hx,t+p.sy/2,{lw:.4,s0:'#999'});D.l(ox2,t+p.sy,hx,t+p.sy/2,{lw:.4,s0:'#999'})}
         if(p.door&&p.door.lift){D.l(a,t+p.sy,a+sx/2,t,{lw:.4,s0:'#999'});D.l(a+sx,t+p.sy,a+sx/2,t,{lw:.4,s0:'#999'})}
         if(p.door&&p.door.pull)D.l(a+sx/2-sx*.12,t+Math.min(30,p.sy*.2),a+sx/2+sx*.12,t+Math.min(30,p.sy*.2),{lw:2,s0:'#555'});
@@ -123,7 +124,7 @@ function drawSheet(n,s,i){const D=Dr(),L=n.dc.L,W=n.dc.W;D.r(0,0,L,W,{f:'#fff',s
   dimH(D,0,L,-30,L,50);dimV(D,-30,0,W,W,50);return D}
 // карточка детали с кромкой
 function partSVG(p,id){const k=Math.max(p.L,p.B),w=p.L/k*100,h=Math.max(14,p.B/k*100),e=p.e;const E=(i,x1,y1,x2,y2)=>`<line class="ed${e[i]?' on':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="hit" data-edge="${esc(id)}|${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  return `<svg viewBox="-12 -12 124 ${h+24}" class="pt" role="group" aria-label="Кромка: нажмите сторону"><rect x="0" y="0" width="${w}" height="${h}"/>${E(0,0,h,w,h)}${E(1,0,0,w,0)}${E(2,0,0,0,h)}${E(3,w,0,w,h)}<text x="${w/2}" y="${h/2+4}">${r1(p.L)}×${r1(p.B)}</text></svg>`}
+  return `<svg viewBox="-12 -12 124 ${h+24}" class="pt" role="group" aria-label="Кромка: нажмите сторону">${p.poly&&p.or==='H'&&p.sx>0&&p.sz>0?`<rect x="0" y="0" width="${w}" height="${h}" style="opacity:.35"/><polygon points="${p.poly.map(q=>[r1((q[0]-p.x)/p.sx*w),r1((q[1]-p.z)/p.sz*h)].join()).join(' ')}" fill="#f4f1ea" stroke="#444" stroke-width="1"/>`:`<rect x="0" y="0" width="${w}" height="${h}"/>`}${E(0,0,h,w,h)}${E(1,0,0,w,0)}${E(2,0,0,0,h)}${E(3,w,0,w,h)}<text x="${w/2}" y="${h/2+4}">${r1(p.L)}×${r1(p.B)}</text></svg>`}
 
 // ---------- PDF ----------
 function pdfDraw(doc,D,x,y,w,h){const b=bounds(D.a),k=Math.min(w/b.w,h/b.h),ox=x+(w-b.w*k)/2-b.x0*k,oy=y+(h-b.h*k)/2-b.y0*k,X=v=>ox+v*k,Y=v=>oy+v*k;
@@ -151,6 +152,7 @@ function makePDF(PR,NS,shots,S){
   pdfTable(doc,[['Материал',40],['Декор',100],['Толщина',22,1]],[['Корпус',dn(G.mat.c),G.t],['Фасады нижние и пеналы',dn(G.mat.f),G.ft],['Фасады верхние',dn(G.mat.u),G.ft],['Задняя стенка',dn(G.mat.b),G.bt],['Ящики (дно, стенки)',dn(G.mat.d),G.dt]],12,147,{fs:8,next:()=>147});
   pdfTable(doc,[['Общие размеры',60],['мм',20,1]],[['Высота помещения',G.roomH],['Нижние шкафы + ножки',`${PR.h.lowH} + ${PR.h.legs}`],['Расстояние до верхних',PR.h.splash],['Верхние шкафы',PR.h.upH],['Верхний цоколь / до потолка',`${PR.h.topP} / ${PR.h.ceil}`]],192,147,{fs:8,next:()=>147});
   if(shots[3]){np();T('Рисунок');doc.addImage(shots[3],'JPEG',12,22,273,176)}
+  if(shots[4]){np();T('Размеры','Ширины вдоль низа и верха, высоты сбоку, общие размеры в овалах');doc.addImage(shots[4],'JPEG',12,22,273,176);np();T('Размеры, вид сверху');doc.addImage(shots[5],'JPEG',12,22,273,176)}
   PR.L.W.forEach(x=>{np();T(`Чертёж, стена ${x.w}`,'Номера в кружках совпадают с номерами шкафов в списке деталей');pdfDraw(doc,drawElev(PR,x.w),12,24,273,172)});
   np();T('План сверху','Сплошная линия: нижние шкафы и пеналы. Красный пунктир: верхние шкафы');pdfDraw(doc,drawPlan(PR),12,24,273,172);
   PR.mods.filter(o=>o.no).forEach(o=>{np();const d=o.c.d;T(`№${o.no}  ${o.m.name}`,`Ширина ${r1(o.wd)}${o.m.corner&&o.m.corner!=='blind'?' / '+(o.m.WB||o.m.W):''}, высота ${d.H}, глубина ${r1(d.dc+(d.front>d.f0?d.ft:0))} (корпус ${d.dc}${d.front>d.f0?` + фронт ${d.ft}`:''}), задняя стенка ${d.bk?d.bt:'нет'}${o.c.hang&&o.c.hang.length?`. Навес ${o.c.hang[0].K.n}`:''}${o.c.tips&&o.c.tips.length?'. Двери на TIP-ON':''}`);
@@ -158,6 +160,7 @@ function makePDF(PR,NS,shots,S){
     let y=146;const hw=o.c.hw.map(h=>[h.n+(h.note?`, ${h.note==='м'?'метров':h.note}`:''),h.q]);if(hw.length)pdfTable(doc,[['Фурнитура и техника',88],['Кол-во',17,1]],hw,12,y,{fs:7.5,next:()=>{np();return 24}});
     const ye=pdfTable(doc,[['№',14],['Деталь',62],['Длина L',17,1],['Ширина B',17,1],['Толщ.',11,1],['Кромка',21],['Примечание',22]],o.c.parts.map(p=>[p.no,p.name,p.L,p.B,p.T,edTxt(p),p.note]),121,26,{fs:7.5,next:()=>{np();T(`№${o.no}, продолжение`);return 24}});
     const lg=drawLegs(o);if(lg){let y=ye+9;if(y>150){np();T(`№${o.no}, ножки`);y=30}doc.setFont('R','bold');doc.setFontSize(9);doc.text('Разметка ножек, вид на дно сверху',121,y);pdfDraw(doc,lg,121,y+3,164,Math.min(80,196-y-3))}});
+  PR.wts.filter(p=>p.poly&&!p.cuts.length).forEach(p=>{np();T(`Столешница: ${wtName(p).toLowerCase()}`,`${p.bar||p.fil?'Вид сверху':'Вид сверху. Стена вверху'}. Габарит ${r1(p.sx)}×${r1(p.bar?p.sz:p.B)}×${r1(p.sy)} мм. ${wtTxt(p).join('. ')}`);pdfDraw(doc,drawWt(p),12,26,273,168)});
   PR.gen.filter(g=>g.cuts&&g.cuts.length).forEach(p=>{np();T(`Столешница, стена ${p.w}: вырезы под варочную`,`Вид сверху. Стена вверху, передний край внизу. Столешница ${p.sx}×${p.sz}×${p.sy} мм`);pdfDraw(doc,drawWt(p),12,24,273,p.cuts.length?72:170);p.cuts.forEach((c,i)=>{if(i){np();T(`Столешница, стена ${p.w}: вырез ${i+1}`)}const y=i?24:100;pdfDraw(doc,drawCut(p,i),12,y,150,196-y);doc.setFont('R','bold');doc.setFontSize(10);doc.text(`Вырез ${i+1}: ${apName(c.o)}`,170,y+8);doc.setFont('R','normal');doc.setFontSize(9);let yy=y+15;cutText(c,p).forEach(s=>{const L=doc.splitTextToSize(s,113);doc.text(L,170,yy);yy+=L.length*4.6+2})})});
   const gp=PR.gen.filter(g=>!g.vis);if(gp.length){np();T('Общие элементы','Цоколи, планки у стен, столешницы');pdfTable(doc,[['№',18],['Деталь',110],['Длина L',26,1],['Ширина B',26,1],['Толщ.',18,1],['Кромка',30],['Примечание',45]],gp.map(p=>[p.no,p.name,p.L,p.B,p.T,edTxt(p),p.note]),12,26,{next:()=>{np();return 24}})}
   NS.forEach(n=>n.sheets.forEach((s,i)=>{np();T(`Раскрой: ${n.dc.brand} ${n.code}, ${n.T} мм. Лист ${i+1} из ${n.sheets.length}`,`${n.dc.name}. Лист ${n.dc.L}×${n.dc.W}, использовано ${Math.round(s.use*100)}%, пропил ${G.kerf} мм, обрезка края ${G.trim} мм. Красная линия: кромка`);pdfDraw(doc,drawSheet(n,s,i),12,24,273,174)}));
