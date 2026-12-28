@@ -103,7 +103,7 @@ const HANDLES={
  songo:{br:'Nomet',n:'Songo, скоба 160 или 320',ty:'bar'},amaro:{br:'Nomet',n:'Amaro, скоба',ty:'bar'},schw160:{br:'Schwinn',n:'Чёрная матовая, скоба 160',ty:'bar'},schwk:{br:'Schwinn',n:'Кнопка',ty:'knob'}};
 const hdInfo=(G,id)=>{const h=HANDLES[id]||HANDLES.bar,o=G.hdOv&&G.hdOv[id]||{};return Object.assign({id,ded:0},h,o)};
 const hdName=h=>h.br==='Общие'?({bar:'Ручка-скоба',knob:'Ручка-кнопка',edge:'Ручка торцевая накладная',profile:'Профиль-ручка'}[h.id]||h.n):`Ручка ${h.br} ${h.n}`;
-const hdId=(m,G,p)=>(p&&m.fo&&m.fo[p.key]&&m.fo[p.key].hd)||m.hd||G.handle;
+const hdId=(m,G,p)=>(p&&m.fo&&m.fo[p.key]&&m.fo[p.key].hd)||mHd(m,G);
 const ARM={full:'накладная',half:'полунакладная',inset:'вкладная'};
 const HART={b110:{full:'71B3550',half:'71B3650',inset:'71B3750'},b155:{full:'71B7550',half:'71B7650',inset:'полунакладная + площадка 9 мм'}};
 Object.assign(HINGES,{b125:'Blum CLIP top BLUMOTION 125° (толстые фасады до 30 мм)',bthin:'Blum CLIP top BLUMOTION для тонких дверей от 8 мм',bcrist:'Blum CLIP top BLUMOTION CRISTALLO (стекло и зеркало)',balu:'Blum CLIP top 95° для алюминиевой рамки',s95:'Hettich Sensys 95° (толстые двери)',s165:'Hettich Sensys 165° без выступа',b155:'Blum CLIP top BLUMOTION 155° без выступа'});
@@ -111,7 +111,7 @@ delete HART.b155.full;delete HART.b155.half;
 const zeroH=k=>k&&k[0]==='s'?'s165':'b155';
 const famOf=(m,G,p)=>{const o=m.fo&&m.fo[p.key]||{};if(o.h)return o.h;if(tipOf(m,G)&&!p.needZ)return'bt110';const b=m.hinge||G.hinge;return p.needZ&&!/^(b155|b170|s165)$/.test(b)?zeroH(b):b};
 // ---------- доводка фронтов: наложение петли, вкладные двери, вычет под ручку, подсчёт петель и ручек
-function post(m,G,c){const d=c.d,P=c.parts,L2=m.corner==='L'||m.corner==='diag',HW=(n,q,note='')=>{const e=c.hw.find(h=>h.n===n&&h.note===note);if(e)e.q=r1(e.q+q);else c.hw.push({n,q,note})};
+function post(m,G,c){{const dp=dropOf(m,G),bad=(m.cols||[]).some(q=>q.rows.filter(r=>/^(door|lift)/.test(r.t)).length>1);if(dp&&mHd(m,G)==='none'&&!tipOf(m,G)&&bad)c.warn.push('За нижний край берётся только нижний фронт: верхнему нужна ручка или TIP-ON');if(dp&&teleHd(m))c.warn.push(`Фасад опущен на ${dp} мм, а под шкафом выдвижная вытяжка: проверьте по её карте, не мешает ли он выдвигать козырёк`)}const d=c.d,P=c.parts,L2=m.corner==='L'||m.corner==='diag',HW=(n,q,note='')=>{const e=c.hw.find(h=>h.n===n&&h.note===note);if(e)e.q=r1(e.q+q);else c.hw.push({n,q,note})};
   const FR=P.filter(p=>p.door&&/^front/.test(p.key)),body=P.filter(p=>p.grp==='body'&&p.mat==='c'&&!/^(plank|cp|hk)/.test(p.key)),vert=body.filter(p=>p.or==='V'&&p.sx<60&&!/^(tp|bp)/.test(p.key)),hor=body.filter(p=>p.or==='H'&&/^(top|bottom|fsh)/.test(p.key));
   const re=p=>{p.x=r1(p.x);p.y=r1(p.y);p.z=r1(p.z);p.sx=r1(p.sx);p.sy=r1(p.sy);p.sz=r1(p.sz);p.L=p.sy;p.B=p.or==='R'?p.sz:p.sx};
   const add=(p,s)=>{p.note=p.note?p.note+', '+s:s};

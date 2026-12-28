@@ -19,7 +19,7 @@ function defaults(){return{
  grainF:'v',rot:true,kerf:4,trim:10,minRest:100,
  ledUnder:true,ledUnderP:20,custom:[],sysOv:{},
  hgrUp:'c806',hgrLow:'c807',cam:{},camCut:true,tip:'',tipM:'bore',tipY:100,
- hsLow:'side',hsUp:'side',hsTall:'side',hdOv:{},slOv:{},legF:90,legB:60,legS:50,dr:typeof DR0==='undefined'?null:JSON.parse(JSON.stringify(DR0))}}
+ handleU:'',dropU:0,hsLow:'side',hsUp:'side',hsTall:'side',hdOv:{},slOv:{},legF:90,legB:60,legS:50,dr:typeof DR0==='undefined'?null:JSON.parse(JSON.stringify(DR0))}}
 // Ножки Häfele AXILO 78: монтажная высота, регулировка от/до, артикул
 const AXILO=[[60,53,80,'637.76.351'],[80,70,100,'637.76.352'],[100,90,120,'637.76.353'],[125,115,145,'637.76.354'],[150,140,170,'637.76.355'],[200,190,220,'637.76.357']];
 const axilo=h=>AXILO.filter(a=>h>=a[1]&&h<=a[2]).sort((a,b)=>Math.abs(a[0]-h)-Math.abs(b[0]-h))[0];
@@ -138,6 +138,10 @@ function plG(m,G){const h=heights(G),d=mdims({lvl:m.lvl,W:m.W,cols:[]},G),nb=PNB
 const G_bt=q=>q.bt;
 const plHi=(m,G)=>m.kind==='plank'&&m.lvl!=='up'&&plG(m,G).y1>heights(G).upY+.5;
 const isT=(m,G)=>m.lvl==='tall'||plHi(m,G);
+// ручка шкафа: своя, для верхних отдельная, иначе общая; фасад верхнего ниже дна, чтобы открывать за край
+const mHd=(m,G)=>m.hnd||(typeof m.hd==='string'?m.hd:'')||m.lvl==='up'&&G.handleU||G.handle;
+const teleHd=m=>!!(m.hd&&typeof m.hd==='object'&&hoodOf(m.hd).t==='tele');
+const dropOf=(m,G)=>m.lvl!=='up'||m.kind==='gap'||m.kind==='plank'?0:has1(m.drop)?Math.max(0,+m.drop):teleHd(m)?0:Math.max(0,+G.dropU||0);
 function mdims(m,G){
   if(m.kind==='plank'){const p=plG(m,G),b=mdims({lvl:m.lvl,W:m.W,cols:[]},G);return Object.assign(b,{H:r1(Math.max(1,p.y1-p.y0)),y0:p.y0,front:p.z1,f0:r1(p.z1-b.ft),pl:p})}
   if(m.bar){const h=heights(G),b=m.bar,H=nn(m.H,r1(h.legs+h.lowH+h.wt)),ln=Math.max(200,+b.len||1500),z0=+b.z0||0,t=nn((m.own||{}).t,G.t);return{sl:0,ends:[true,true],W:m.W,H,D:ln,minus:0,t,ft:G.ft,bt:0,dt:G.dt,dc:ln,legs:0,bk:false,f0:r1(z0+ln),front:r1(z0+ln),y0:0,z0,gS:0,gT:0,gB:0,gM:G.gapM}}
@@ -156,7 +160,7 @@ function mdims(m,G){
   const dc=Math.round(D-nn(m.minus,m.wr?0:minus)-(fIn?ft:0)-(G.bInc&&bk?bt:0));
   const g=m.gap||{};
   return{sl,ends,W,H,D,minus,t,ft,bt,dt:G.dt,dc,legs,bk,f0:bt+dc,front:bt+dc+fF,
-    y0:m.lvl==='up'?h.upY+h.upH-H:legs,gS:nn(g.S,G.gapS)/2,gT:nn(g.T,G.gapT),gB:nn(g.B,G.gapB),gM:nn(g.M,G.gapM)}}
+    y0:m.lvl==='up'?h.upY+h.upH-H:legs,gS:nn(g.S,G.gapS)/2,gT:nn(g.T,G.gapT),gB:dropOf(m,G)>0?-dropOf(m,G):nn(g.B,G.gapB),gM:nn(g.M,G.gapM)}}
 
 function matOf(m,G,k){const o=m.own||{};
   if(k==='wt')return nn(o.w,G.mat.w);if(k==='c')return nn(o.c,G.mat.c);if(k==='b')return nn(o.b,G.mat.b);if(k==='d')return nn(o.d,G.mat.d);
@@ -526,6 +530,7 @@ function fitModule(S,m,want,min){ // уменьшает ширину, пока �
 
 // ---------- проект целиком: детали + общие элементы ----------
 function project(S){
+  for(const w of'ABC')for(const l of['low','up'])((S.items[w]||{})[l]||[]).forEach(m=>{if(typeof m.hd==='string'){m.hnd=m.hd;delete m.hd}});
   const G=S.G,L=layout(S),h=L.h,mods=[],gen=[],hw=[],warn=[];
   L.all.forEach(o=>{if(o.m.kind==='gap'){o.c=calc(o.m,G);mods.push(o);return}o.c=calc(o.m,G);o.c.warn.forEach(w=>warn.push(`№${o.no}: ${w}`));mods.push(o)});
   L.over.forEach(o=>warn.push(`Стена ${o.w}, ${o.lv==='low'?'низ':'верх'}: шкафы длиннее места на ${o.by} мм`));
@@ -633,7 +638,7 @@ function newState(kind){
   if(kind==='ex2'){Object.assign(S.G,{name:'Кухня с барной стойкой',shape:'L',corner:'R',LA:3500,LC:3100,upH:720,fill:{lowL:false,lowR:false,upL:false,upR:false}});
     put('A','low',mk('gap',{W:80}),mk('bar1',{W:700,bar:{len:1900,end:'semi',sup:'leg'}}),mk('ld3',{W:420}),mk('sink',{W:900}),mk('ld2',{W:450}),mk('cl',{W:950,WB:950,side:'R'}));put('C','low',mk('hbo',{W:600}),mk('l1',{W:600}),mk('tff'));
     put('A','up',mk('gapU',{W:780}),mk('u1',{W:450}),mk('ugl',{W:500}),mk('ugl',{W:500}),mk('u1',{W:570}),mk('cud',{W:700,WB:700,side:'R'}));put('C','up',mk('gapU',{W:250}),mk('gapU',{W:600,name:'Вытяжка',hd:{id:'own',t:'dom',w:598,d:500,h:650,h2:1200}}),mk('u1',{W:600}))}
-  if(kind==='ex3'){Object.assign(S.G,{name:'Угловая 4350 × 2400',shape:'L',corner:'R',LA:4350,LC:2450,roomH:2380,legs:100,lowH:720,wt:38,splash:600,upH:920,topP:0,fill:{lowL:false,lowR:false,upL:false,upR:false}});
+  if(kind==='ex3'){Object.assign(S.G,{name:'Угловая 4350 × 2400',shape:'L',corner:'R',LA:4350,LC:2450,roomH:2380,legs:100,lowH:720,wt:38,splash:600,upH:920,topP:0,handleU:'none',dropU:20,fill:{lowL:false,lowR:false,upL:false,upR:false}});
     put('A','low',mk('gap',{W:950,name:'Холодильник Side-by-Side'}),mk('ld3',{W:600}),mk('sink',{W:800}),mk('dw60'),mk('l2',{W:480}),mk('rlc',{W:920,WB:920,side:'R'}));put('C','low',mk('hbo',{W:600}),mk('rlb',{W:600,rd:{type:'end',R:300,door:'bent'}}));
     put('A','up',mk('gapU',{W:1550}),mk('u2',{W:600,name:'Сушка'}),mk('uga',{W:750}),mk('ugl',{W:450}),mk('u1',{W:350}),mk('ruc',{W:650,WB:650,side:'R'}));put('C','up',mk('gapU',{W:270}),mk('gapU',{W:600,name:'Вытяжка',hd:{id:'own',t:'slant',w:598,d:390,h:650,h2:1000}}),mk('rug',{W:400}))}
   if(kind==='wr'){Object.assign(S.G,{name:'Шкаф',wtOn:false,topP:0,ledUnder:false,plSet:20})}

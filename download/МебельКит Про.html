@@ -1368,7 +1368,7 @@ function defaults(){return{
  grainF:'v',rot:true,kerf:4,trim:10,minRest:100,
  ledUnder:true,ledUnderP:20,custom:[],sysOv:{},
  hgrUp:'c806',hgrLow:'c807',cam:{},camCut:true,tip:'',tipM:'bore',tipY:100,
- hsLow:'side',hsUp:'side',hsTall:'side',hdOv:{},slOv:{},legF:90,legB:60,legS:50,dr:typeof DR0==='undefined'?null:JSON.parse(JSON.stringify(DR0))}}
+ handleU:'',dropU:0,hsLow:'side',hsUp:'side',hsTall:'side',hdOv:{},slOv:{},legF:90,legB:60,legS:50,dr:typeof DR0==='undefined'?null:JSON.parse(JSON.stringify(DR0))}}
 // Ножки Häfele AXILO 78: монтажная высота, регулировка от/до, артикул
 const AXILO=[[60,53,80,'637.76.351'],[80,70,100,'637.76.352'],[100,90,120,'637.76.353'],[125,115,145,'637.76.354'],[150,140,170,'637.76.355'],[200,190,220,'637.76.357']];
 const axilo=h=>AXILO.filter(a=>h>=a[1]&&h<=a[2]).sort((a,b)=>Math.abs(a[0]-h)-Math.abs(b[0]-h))[0];
@@ -1487,6 +1487,10 @@ function plG(m,G){const h=heights(G),d=mdims({lvl:m.lvl,W:m.W,cols:[]},G),nb=PNB
 const G_bt=q=>q.bt;
 const plHi=(m,G)=>m.kind==='plank'&&m.lvl!=='up'&&plG(m,G).y1>heights(G).upY+.5;
 const isT=(m,G)=>m.lvl==='tall'||plHi(m,G);
+// ручка шкафа: своя, для верхних отдельная, иначе общая; фасад верхнего ниже дна, чтобы открывать за край
+const mHd=(m,G)=>m.hnd||(typeof m.hd==='string'?m.hd:'')||m.lvl==='up'&&G.handleU||G.handle;
+const teleHd=m=>!!(m.hd&&typeof m.hd==='object'&&hoodOf(m.hd).t==='tele');
+const dropOf=(m,G)=>m.lvl!=='up'||m.kind==='gap'||m.kind==='plank'?0:has1(m.drop)?Math.max(0,+m.drop):teleHd(m)?0:Math.max(0,+G.dropU||0);
 function mdims(m,G){
   if(m.kind==='plank'){const p=plG(m,G),b=mdims({lvl:m.lvl,W:m.W,cols:[]},G);return Object.assign(b,{H:r1(Math.max(1,p.y1-p.y0)),y0:p.y0,front:p.z1,f0:r1(p.z1-b.ft),pl:p})}
   if(m.bar){const h=heights(G),b=m.bar,H=nn(m.H,r1(h.legs+h.lowH+h.wt)),ln=Math.max(200,+b.len||1500),z0=+b.z0||0,t=nn((m.own||{}).t,G.t);return{sl:0,ends:[true,true],W:m.W,H,D:ln,minus:0,t,ft:G.ft,bt:0,dt:G.dt,dc:ln,legs:0,bk:false,f0:r1(z0+ln),front:r1(z0+ln),y0:0,z0,gS:0,gT:0,gB:0,gM:G.gapM}}
@@ -1505,7 +1509,7 @@ function mdims(m,G){
   const dc=Math.round(D-nn(m.minus,m.wr?0:minus)-(fIn?ft:0)-(G.bInc&&bk?bt:0));
   const g=m.gap||{};
   return{sl,ends,W,H,D,minus,t,ft,bt,dt:G.dt,dc,legs,bk,f0:bt+dc,front:bt+dc+fF,
-    y0:m.lvl==='up'?h.upY+h.upH-H:legs,gS:nn(g.S,G.gapS)/2,gT:nn(g.T,G.gapT),gB:nn(g.B,G.gapB),gM:nn(g.M,G.gapM)}}
+    y0:m.lvl==='up'?h.upY+h.upH-H:legs,gS:nn(g.S,G.gapS)/2,gT:nn(g.T,G.gapT),gB:dropOf(m,G)>0?-dropOf(m,G):nn(g.B,G.gapB),gM:nn(g.M,G.gapM)}}
 
 function matOf(m,G,k){const o=m.own||{};
   if(k==='wt')return nn(o.w,G.mat.w);if(k==='c')return nn(o.c,G.mat.c);if(k==='b')return nn(o.b,G.mat.b);if(k==='d')return nn(o.d,G.mat.d);
@@ -1875,6 +1879,7 @@ function fitModule(S,m,want,min){ // уменьшает ширину, пока �
 
 // ---------- проект целиком: детали + общие элементы ----------
 function project(S){
+  for(const w of'ABC')for(const l of['low','up'])((S.items[w]||{})[l]||[]).forEach(m=>{if(typeof m.hd==='string'){m.hnd=m.hd;delete m.hd}});
   const G=S.G,L=layout(S),h=L.h,mods=[],gen=[],hw=[],warn=[];
   L.all.forEach(o=>{if(o.m.kind==='gap'){o.c=calc(o.m,G);mods.push(o);return}o.c=calc(o.m,G);o.c.warn.forEach(w=>warn.push(`№${o.no}: ${w}`));mods.push(o)});
   L.over.forEach(o=>warn.push(`Стена ${o.w}, ${o.lv==='low'?'низ':'верх'}: шкафы длиннее места на ${o.by} мм`));
@@ -1982,7 +1987,7 @@ function newState(kind){
   if(kind==='ex2'){Object.assign(S.G,{name:'Кухня с барной стойкой',shape:'L',corner:'R',LA:3500,LC:3100,upH:720,fill:{lowL:false,lowR:false,upL:false,upR:false}});
     put('A','low',mk('gap',{W:80}),mk('bar1',{W:700,bar:{len:1900,end:'semi',sup:'leg'}}),mk('ld3',{W:420}),mk('sink',{W:900}),mk('ld2',{W:450}),mk('cl',{W:950,WB:950,side:'R'}));put('C','low',mk('hbo',{W:600}),mk('l1',{W:600}),mk('tff'));
     put('A','up',mk('gapU',{W:780}),mk('u1',{W:450}),mk('ugl',{W:500}),mk('ugl',{W:500}),mk('u1',{W:570}),mk('cud',{W:700,WB:700,side:'R'}));put('C','up',mk('gapU',{W:250}),mk('gapU',{W:600,name:'Вытяжка',hd:{id:'own',t:'dom',w:598,d:500,h:650,h2:1200}}),mk('u1',{W:600}))}
-  if(kind==='ex3'){Object.assign(S.G,{name:'Угловая 4350 × 2400',shape:'L',corner:'R',LA:4350,LC:2450,roomH:2380,legs:100,lowH:720,wt:38,splash:600,upH:920,topP:0,fill:{lowL:false,lowR:false,upL:false,upR:false}});
+  if(kind==='ex3'){Object.assign(S.G,{name:'Угловая 4350 × 2400',shape:'L',corner:'R',LA:4350,LC:2450,roomH:2380,legs:100,lowH:720,wt:38,splash:600,upH:920,topP:0,handleU:'none',dropU:20,fill:{lowL:false,lowR:false,upL:false,upR:false}});
     put('A','low',mk('gap',{W:950,name:'Холодильник Side-by-Side'}),mk('ld3',{W:600}),mk('sink',{W:800}),mk('dw60'),mk('l2',{W:480}),mk('rlc',{W:920,WB:920,side:'R'}));put('C','low',mk('hbo',{W:600}),mk('rlb',{W:600,rd:{type:'end',R:300,door:'bent'}}));
     put('A','up',mk('gapU',{W:1550}),mk('u2',{W:600,name:'Сушка'}),mk('uga',{W:750}),mk('ugl',{W:450}),mk('u1',{W:350}),mk('ruc',{W:650,WB:650,side:'R'}));put('C','up',mk('gapU',{W:270}),mk('gapU',{W:600,name:'Вытяжка',hd:{id:'own',t:'slant',w:598,d:390,h:650,h2:1000}}),mk('rug',{W:400}))}
   if(kind==='wr'){Object.assign(S.G,{name:'Шкаф',wtOn:false,topP:0,ledUnder:false,plSet:20})}
@@ -2378,7 +2383,7 @@ const camOf=(G,k)=>Object.assign({},CAM0[k],G.cam&&G.cam[k]||{});
 const HGR=[['c806','Camar 806, малый: до 100 кг на пару'],['c807','Camar 807, большой: до 240 кг на пару'],['std','Другой навес, без присадки']];
 const TIPN=[['off','Нет'],['auto','TIP-ON, длину подобрать по высоте двери'],['short','TIP-ON короткий 956.1004, Ø10×50'],['long','TIP-ON длинный 956A1004, Ø10×76']];
 const hangOf=(m,G)=>m.kind!=='cab'||m.dw?null:m.lvl==='up'?(m.hgr||G.hgrUp):m.hang?(m.hgr||G.hgrLow):null;
-const tipOf=(m,G)=>{const v=m.tip||G.tip;return v&&v!=='off'?v:(m.hd||G.handle)==='none'&&!m.tip&&v!=='off'?'auto':null};
+const tipOf=(m,G)=>{const v=m.tip||G.tip;return v&&v!=='off'?v:mHd(m,G)==='none'&&!m.tip&&v!=='off'&&!(dropOf(m,G)>0)?'auto':null};
 const hingeKey=(m,G)=>tipOf(m,G)?'bt110':(m.hinge||G.hinge);
 HINGES.bt110='Blum CLIP top 110° без пружины (для TIP-ON)';
 function mount(m,G,c){
@@ -2626,7 +2631,7 @@ const HANDLES={
  songo:{br:'Nomet',n:'Songo, скоба 160 или 320',ty:'bar'},amaro:{br:'Nomet',n:'Amaro, скоба',ty:'bar'},schw160:{br:'Schwinn',n:'Чёрная матовая, скоба 160',ty:'bar'},schwk:{br:'Schwinn',n:'Кнопка',ty:'knob'}};
 const hdInfo=(G,id)=>{const h=HANDLES[id]||HANDLES.bar,o=G.hdOv&&G.hdOv[id]||{};return Object.assign({id,ded:0},h,o)};
 const hdName=h=>h.br==='Общие'?({bar:'Ручка-скоба',knob:'Ручка-кнопка',edge:'Ручка торцевая накладная',profile:'Профиль-ручка'}[h.id]||h.n):`Ручка ${h.br} ${h.n}`;
-const hdId=(m,G,p)=>(p&&m.fo&&m.fo[p.key]&&m.fo[p.key].hd)||m.hd||G.handle;
+const hdId=(m,G,p)=>(p&&m.fo&&m.fo[p.key]&&m.fo[p.key].hd)||mHd(m,G);
 const ARM={full:'накладная',half:'полунакладная',inset:'вкладная'};
 const HART={b110:{full:'71B3550',half:'71B3650',inset:'71B3750'},b155:{full:'71B7550',half:'71B7650',inset:'полунакладная + площадка 9 мм'}};
 Object.assign(HINGES,{b125:'Blum CLIP top BLUMOTION 125° (толстые фасады до 30 мм)',bthin:'Blum CLIP top BLUMOTION для тонких дверей от 8 мм',bcrist:'Blum CLIP top BLUMOTION CRISTALLO (стекло и зеркало)',balu:'Blum CLIP top 95° для алюминиевой рамки',s95:'Hettich Sensys 95° (толстые двери)',s165:'Hettich Sensys 165° без выступа',b155:'Blum CLIP top BLUMOTION 155° без выступа'});
@@ -2634,7 +2639,7 @@ delete HART.b155.full;delete HART.b155.half;
 const zeroH=k=>k&&k[0]==='s'?'s165':'b155';
 const famOf=(m,G,p)=>{const o=m.fo&&m.fo[p.key]||{};if(o.h)return o.h;if(tipOf(m,G)&&!p.needZ)return'bt110';const b=m.hinge||G.hinge;return p.needZ&&!/^(b155|b170|s165)$/.test(b)?zeroH(b):b};
 // ---------- доводка фронтов: наложение петли, вкладные двери, вычет под ручку, подсчёт петель и ручек
-function post(m,G,c){const d=c.d,P=c.parts,L2=m.corner==='L'||m.corner==='diag',HW=(n,q,note='')=>{const e=c.hw.find(h=>h.n===n&&h.note===note);if(e)e.q=r1(e.q+q);else c.hw.push({n,q,note})};
+function post(m,G,c){{const dp=dropOf(m,G),bad=(m.cols||[]).some(q=>q.rows.filter(r=>/^(door|lift)/.test(r.t)).length>1);if(dp&&mHd(m,G)==='none'&&!tipOf(m,G)&&bad)c.warn.push('За нижний край берётся только нижний фронт: верхнему нужна ручка или TIP-ON');if(dp&&teleHd(m))c.warn.push(`Фасад опущен на ${dp} мм, а под шкафом выдвижная вытяжка: проверьте по её карте, не мешает ли он выдвигать козырёк`)}const d=c.d,P=c.parts,L2=m.corner==='L'||m.corner==='diag',HW=(n,q,note='')=>{const e=c.hw.find(h=>h.n===n&&h.note===note);if(e)e.q=r1(e.q+q);else c.hw.push({n,q,note})};
   const FR=P.filter(p=>p.door&&/^front/.test(p.key)),body=P.filter(p=>p.grp==='body'&&p.mat==='c'&&!/^(plank|cp|hk)/.test(p.key)),vert=body.filter(p=>p.or==='V'&&p.sx<60&&!/^(tp|bp)/.test(p.key)),hor=body.filter(p=>p.or==='H'&&/^(top|bottom|fsh)/.test(p.key));
   const re=p=>{p.x=r1(p.x);p.y=r1(p.y);p.z=r1(p.z);p.sx=r1(p.sx);p.sy=r1(p.sy);p.sz=r1(p.sz);p.L=p.sy;p.B=p.or==='R'?p.sz:p.sx};
   const add=(p,s)=>{p.note=p.note?p.note+', '+s:s};
@@ -3081,7 +3086,7 @@ const armO=[['','сам по стенке'],['full','накладная'],['half
 function foUI(m,p){const o=m.fo&&m.fo[p.key]||{},D=p.door,s=(l,k,opts,nul)=>`<label class="f">${l}<select data-fo="${p.key}|${k}">${nul?`<option value="">${esc(nul)}</option>`:''}${opts.map(([v,n])=>`<option value="${v}" ${(o[k]||'')===v?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`,hng=D.hx!==undefined&&!D.nh&&p.ry===undefined&&p.or==='F';
   return`<div class="row"><b>${p.no} ${esc(p.name)}</b><p class="mut">${p.L}×${p.B}×${p.T} мм${p.note?', '+esc(p.note):''}</p>${hng?`<p style="margin:0 0 6px">Петля: ${esc(HINGES[p.fam]||'')}, ${ARM[p.arm||'full']}, ${p.hn} шт.</p>`:''}<div class="g2">${hng?s('Посадка петли','arm',armO.slice(1),'сам: '+ARM[p.arm||'full'])+s('Модель петли','h',hinOpts,'как у шкафа')+`<label class="f">Петель, шт.<input type="number" min="2" max="8" data-fo="${p.key}|hn" value="${o.hn||''}" placeholder="${p.hn}"></label>`:''}${s('Ручка','hd',Object.keys(HANDLES).map(k=>[k,hdShort(k)]),'как у шкафа')}${p.hty==='edge'||p.hty==='profile'?s('Место ручки','hs',hsO,'сам'):''}</div></div>`}
 const frontsOf=o=>o.c.parts.filter(p=>p.door&&/^front/.test(p.key));
-const foSec=(m,o)=>{const F=frontsOf(o);return F.length&&m.kind==='cab'?det('fo',`Петли и ручки: ${F.length} ${F.length===1?'фронт':F.length<5?'фронта':'фронтов'}`,`<div class="g2" style="margin-bottom:10px"><label class="f">Петли этого шкафа<select data-p="m.hinge" data-nul="1"><option value="">как в настройках</option>${hinOpts.map(([k,n])=>`<option value="${k}" ${m.hinge===k?'selected':''}>${esc(n)}</option>`).join('')}</select></label><label class="f">Ручка этого шкафа<select data-p="m.hd" data-nul="1"><option value="">как в настройках</option>${Object.keys(HANDLES).map(k=>`<option value="${k}" ${m.hd===k?'selected':''}>${esc(hdShort(k))}</option>`).join('')}</select></label></div>${m.corner?'':`<label class="c"><input type="checkbox" data-arm="1" ${m.arm==='inset'?'checked':''}><span>Все двери вкладные, внутри корпуса</span></label>`}<p class="mut">Петлю программа выбирает сама: на крайней стенке накладная, на общей перегородке полунакладная, и двери по ширине посчитаны под это. Ниже можно поменять для одной двери.</p>${F.map(p=>foUI(m,p)).join('')}`):''};
+const foSec=(m,o)=>{const F=frontsOf(o);return F.length&&m.kind==='cab'?det('fo',`Петли и ручки: ${F.length} ${F.length===1?'фронт':F.length<5?'фронта':'фронтов'}`,`<div class="g2" style="margin-bottom:10px"><label class="f">Петли этого шкафа<select data-p="m.hinge" data-nul="1"><option value="">как в настройках</option>${hinOpts.map(([k,n])=>`<option value="${k}" ${m.hinge===k?'selected':''}>${esc(n)}</option>`).join('')}</select></label><label class="f">Ручка этого шкафа<select data-p="m.hnd" data-nul="1"><option value="">как в настройках</option>${Object.keys(HANDLES).map(k=>`<option value="${k}" ${m.hnd===k?'selected':''}>${esc(hdShort(k))}</option>`).join('')}</select></label>${m.lvl==='up'?fN('Фасад ниже дна на, мм','m.drop',{nul:1,ph:dropOf(m,S.G)}):''}</div>${m.lvl==='up'&&teleHd(m)&&!has1(m.drop)&&+S.G.dropU>0?'<p class="mut">Под шкафом выдвижная вытяжка, поэтому фасад сам не опускается: он мешал бы козырьку. Без ручки дверь считается на TIP-ON. Можно вписать свой размер.</p>':''}${m.corner?'':`<label class="c"><input type="checkbox" data-arm="1" ${m.arm==='inset'?'checked':''}><span>Все двери вкладные, внутри корпуса</span></label>`}<p class="mut">Петлю программа выбирает сама: на крайней стенке накладная, на общей перегородке полунакладная, и двери по ширине посчитаны под это. Ниже можно поменять для одной двери.</p>${F.map(p=>foUI(m,p)).join('')}`):''};
 function slUI(r){const g=S.grp[r.gid],sl=g.sl,os=r.ms.map(m=>oOf(m.id)),t=os[0].c.d.t,D=os.reduce((s,o)=>s+o.wd,0)-2*t,H=Math.min(...os.map(o=>o.c.d.H))-2*t,q=slCalc(S.G,sl,D,H),Y=q.S,e=(l,k)=>`<label class="f">${l}<input type="number" step="any" data-sls="${sl.sys}|${k}" value="${Y[k]}"></label>`;
   return`<div class="g2"><label class="f">Система<select data-sl="sys">${Object.entries(SLS0).map(([k,s])=>`<option value="${k}" ${sl.sys===k?'selected':''}>${esc(s.n)}</option>`).join('')}</select></label><label class="f">Створок<select data-sl="n"><option value="0">сам (${q.N})</option>${[2,3,4,5].map(n=>`<option ${sl.n===n?'selected':''}>${n}</option>`).join('')}</select></label><label class="f">Место под двери, мм<input type="number" data-sl="dep" value="${sl.dep}"></label></div>
   <p style="margin-top:10px">Проём ${r1(D)}×${r1(H)}. Створка <b>${q.d}×${q.h}</b>, полотно <b>${q.pw}×${q.ph}×${Y.th}</b> мм.</p><p class="mut">Полки и перегородки сами стали мельче на ${sl.dep} мм.${Y.ok?'':' Вычеты примерные: впишите из карты своей системы.'}</p>
@@ -3097,7 +3102,7 @@ function wrPanel(m,o){const d=o.c.d,r=runOfM(m)||{ms:[m]},n=r.ms.length,W=r1(r.m
   h+=det('led','Подсветка',`${fC('LED слева, на всю длину боковины','m.led.L')}${fC('LED справа, на всю длину боковины','m.led.R')}${fC('LED в ящиках','m.ledD')}`);
   h+=det('body','Корпус',`${fC('Задняя стенка','m.back',{def:1})}${fC('Цоколь под этим шкафом','m.plinth',{def:1})}<div class="g2">${fS('Система ящиков','m.sys',sysOpts,{nul:'как в настройках'})}</div>`);return h}
 // ---- ручки в настройках
-function hdSet(){const G=S.G,h=hdInfo(G,G.handle),ed=h.ty==='edge'||h.ty==='profile';return`<button class="btn" id="hdB" style="width:100%;height:auto;padding:8px 12px;line-height:1.35;text-align:left">${esc(hdShort(G.handle))}<br><span class="mut">Нажмите, чтобы выбрать другую</span></button>${ed?`<div class="g2" style="margin-top:9px"><label class="f">Отнять от фронта, мм<input type="number" step="any" data-hdo="${h.id}|ded" value="${h.ded}"></label>${h.ty==='edge'?`<label class="f">Длина ручки, мм<input type="number" step="any" data-hdo="${h.id}|len" value="${h.len||''}"></label>`:''}${fS('На нижних дверях','S.G.hsLow',hsO)}${fS('На верхних дверях','S.G.hsUp',hsO)}${fS('На пеналах и шкафах','S.G.hsTall',hsO)}</div><div class="warn" style="margin-top:9px"><p>Фронт становится меньше на толщину ручки с той стороны, где она стоит. На ящиках это верх. Толщину полки ручки измерьте на своей: производители её обычно не пишут, стоит 2 мм.</p></div>`:'<p class="mut" style="margin-top:8px">Эта ручка размер фронта не меняет. Расстояние между отверстиями: «Присадка».</p>'}`}
+function hdSet(){const G=S.G,h=hdInfo(G,G.handle),ed=h.ty==='edge'||h.ty==='profile';return`<button class="btn" id="hdB" style="width:100%;height:auto;padding:8px 12px;line-height:1.35;text-align:left">${esc(hdShort(G.handle))}<br><span class="mut">Нажмите, чтобы выбрать другую</span></button><h3>Верхние шкафы</h3><div class="rw" style="margin-bottom:9px"><button class="btn ${G.handleU==='none'&&+G.dropU>0?'on':''}" data-upn="1">Без ручек, фасад ниже на 20 мм</button></div><div class="g2">${fS('Ручки верхних','S.G.handleU',Object.keys(HANDLES).map(k=>[k,hdShort(k)]),{nul:'как у всех'})}${fN('Фасад ниже дна на, мм','S.G.dropU')}</div><p class="mut" style="margin-top:8px">Опущенный фасад открывают рукой за нижний край, ручка и TIP-ON не нужны.</p>${ed?`<div class="g2" style="margin-top:9px"><label class="f">Отнять от фронта, мм<input type="number" step="any" data-hdo="${h.id}|ded" value="${h.ded}"></label>${h.ty==='edge'?`<label class="f">Длина ручки, мм<input type="number" step="any" data-hdo="${h.id}|len" value="${h.len||''}"></label>`:''}${fS('На нижних дверях','S.G.hsLow',hsO)}${fS('На верхних дверях','S.G.hsUp',hsO)}${fS('На пеналах и шкафах','S.G.hsTall',hsO)}</div><div class="warn" style="margin-top:9px"><p>Фронт становится меньше на толщину ручки с той стороны, где она стоит. На ящиках это верх. Толщину полки ручки измерьте на своей: производители её обычно не пишут, стоит 2 мм.</p></div>`:'<p class="mut" style="margin-top:8px">Эта ручка размер фронта не меняет. Расстояние между отверстиями: «Присадка».</p>'}`}
 let hbr='';function openHd(){dlg('Ручки',hdUI())}
 function hdUI(){const br=[...new Set(Object.values(HANDLES).map(h=>h.br))],T={bar:'скоба',knob:'кнопка',edge:'торцевая, фронт уменьшится',profile:'на всю длину',none:'нажатием'};return`<div class="rw" style="margin-bottom:10px"><button class="btn s ${hbr?'':'on'}" data-hb="">Все</button>${br.map(b=>`<button class="btn s ${hbr===b?'on':''}" data-hb="${b}">${b}</button>`).join('')}</div>${Object.entries(HANDLES).filter(([,h])=>!hbr||h.br===hbr).map(([k,h])=>`<button class="dc" data-hd="${k}" style="${S.G.handle===k?'border-color:var(--ac)':''}"><span><b>${esc(hdShort(k))}</b><small>${T[h.ty]}${h.sz?', '+h.sz:''}${h.mt?', для фронта 16–'+h.mt+' мм':''}${h.ded?', −'+hdInfo(S.G,k).ded+' мм':''}</small></span></button>`).join('')}`}
 // ---- каталоги
@@ -3161,7 +3166,7 @@ document.addEventListener('click',e=>{const cl=e.target.closest&&e.target.closes
   if(D.pcn){const n=Math.max(1,Math.min(8,PC.n+ +D.pcn)),k=PC.W/PC.n;PC.n=n;PC.W=Math.round(Math.max(n*250,Math.min(PC.nw?n*k:Math.min(freeAt(),n*k),n*1000)));$('dbd').innerHTML=preUI();return}
   if(D.pcd){PC.dr=D.pcd;$('dbd').innerHTML=preUI();return}if(D.pco){PC.one=D.pco==='1';$('dbd').innerHTML=preUI();return}if(D.pcw){PC.nw=D.pcw==='1';if(!PC.nw&&PC.W>freeAt()&&freeAt()>=PC.n*200)PC.W=freeAt();$('dbd').innerHTML=preUI();return}
   if(D.pcgo){preGo();return}if(D.pcback){dlg('Что добавить',catUI());return}
-  if(b.id==='hdB'){openHd();return}if(D.hb!==undefined){hbr=D.hb;$('dbd').innerHTML=hdUI();return}if(D.hd){S.G.handle=D.hd;$('dlg').close();commit();return}
+  if(b.id==='hdB'){openHd();return}if(D.upn){const G=S.G,on=G.handleU==='none'&&+G.dropU>0;G.handleU=on?'':'none';G.dropU=on?0:20;commit();return}if(D.hb!==undefined){hbr=D.hb;$('dbd').innerHTML=hdUI();return}if(D.hd){S.G.handle=D.hd;$('dlg').close();commit();return}
   if(D.newc){addCtx={side:1,ref:null,w:'A',lv:null,tab:D.newc};$('dbd').innerHTML=catUI();$('dt').textContent='Что добавить';return}
   if(!m||!m.wr)return;const o=oOf(m.id);
   if(D.ct){const q=wrCell(m,selC),k=D.ct;if(k==='x'&&q.t!=='x'){const c=JSON.parse(JSON.stringify(q));c.h=null;['f','brk','ns','seat'].forEach(z=>delete c[z]);q.sec=[{w:null,it:[c]},{w:null,it:[{t:'s',h:null,n:3}]}];q.t='x';delete q.n;selC=selC+'.0.0'}else if(k!=='x'){q.t=k;if(CTN[k])q.n=q.n||{s:3,d:3,b:2,o:3,O:2,h:4,f:2}[k];else delete q.n;if(q.f==='x'&&k!=='d')delete q.f;if(k==='f')delete q.f}commit();return}
@@ -3179,7 +3184,7 @@ document.addEventListener('click',e=>{const cl=e.target.closest&&e.target.closes
 </script>
 <script>
 // ---- своя проверка новой версии: при открытии, при возврате на экран и раз в 5 минут
-const APPV=6;var APPN='28.12, №6';
+const APPV=7;var APPN='28.12, №7';
 (()=>{let last=0,off=0;const go=async()=>{try{const sw=navigator.serviceWorker,r=sw&&await sw.getRegistration();if(r){const w0=r.active;await r.update();const w=r.installing||r.waiting;if(w)await Promise.race([new Promise(k=>w.addEventListener('statechange',()=>{if(w.state==='activated')k()})),new Promise(k=>setTimeout(k,25000))])}}catch(e){}try{location.reload()}catch(e){}};
   async function chk(f){const n=Date.now();if(!f&&n-last<60000)return;last=n;try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const q=await r.json();if(!(q.v>APPV)||q.v<=off||document.getElementById('newv'))return;
     const d=document.createElement('div');d.id='newv';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:9999;max-width:520px;margin:auto;background:#232426;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #0006';
@@ -3570,20 +3575,20 @@ bar (только low): барная стойка или полуостров, �
 Если у стены длиннее мебели, остаток отметь gap с той стороны, где пусто.
 Типы фронтов: door, doorR (петли справа), door2 две двери, drawer ящик, lift подъёмный, open, fixed глухая панель, oven, micro, cargo, fridge. Высота фронта по чертежу.
 h: room высота помещения; legs нижний цоколь; low высота корпуса нижних БЕЗ цоколя и столешницы; wt толщина столешницы; splash от верха столешницы до низа верхних; up высота верхних шкафов; top верхняя планка или цоколь над ними. d: глубина нижнего и верхнего ряда по чертежу.
-colors: low фасады низа и пеналов, up фасады верхних, wt столешница. kind: "u" однотонный, "w" дерево, "s" камень или бетон, "m" металл. code: точный код декора, только если он написан (например "H1180 ST37"), иначе "". hex: цвет на глаз, лучше с рендера. handle: "bar" скоба, "profile" профиль или торцевая ручка, "knob" кнопка, "none" без ручек, null если не видно. led: есть ли подсветка под верхними.
+colors: low фасады низа и пеналов, up фасады верхних, wt столешница. kind: "u" однотонный, "w" дерево, "s" камень или бетон, "m" металл. code: точный код декора, только если он написан (например "H1180 ST37"), иначе "". hex: цвет на глаз, лучше с рендера. handle: "bar" скоба, "profile" профиль или торцевая ручка, "knob" кнопка, "none" без ручек, null если не видно. handleUp: ручки верхних шкафов, если они другие, чем внизу (те же значения; "none" верх без ручек), иначе null. drop: на сколько мм фасады верхних шкафов опущены ниже дна, чтобы открывать рукой за край («с занижением вниз на 20 мм, без ручки» это handleUp "none" и drop 20), иначе 0. Если у одного шкафа ручка или свес другие, добавь ему "hn" (те же значения) и "dr" (мм). led: есть ли подсветка под верхними.
 doubts: короткие фразы по-русски, что прочитано неуверенно, что не сходится, что придётся проверить. До 8 штук.
 Рендеры используй для цветов, ручек и числа фронтов, размеры только с чертежа.
 
 Пример формы ответа:
-{"name":"Кухня","shape":"L","corner":"R","len":{"A":2400,"B":null,"C":1800},"h":{"room":2600,"legs":100,"low":720,"wt":38,"splash":600,"up":900,"top":80},"d":{"low":600,"up":320},"walls":{"A":{"low":[{"t":"hob","w":800,"f":[["drawer",360],["drawer",360]]},{"t":"cab","w":950,"f":[["door2",720]]},{"t":"filler","w":50},{"t":"void","w":600}],"up":[]},"C":{"low":[{"t":"void","w":600},{"t":"filler","w":50},{"t":"sink","w":550,"f":[["door",720]]},{"t":"dw","w":600,"f":[["fixed",720]]}],"up":[]}},"colors":{"low":{"name":"дуб","code":"","kind":"w","hex":"#c9ab7c"},"up":null,"wt":null},"handle":null,"led":false,"doubts":[]}`;
+{"name":"Кухня","shape":"L","corner":"R","len":{"A":2400,"B":null,"C":1800},"h":{"room":2600,"legs":100,"low":720,"wt":38,"splash":600,"up":900,"top":80},"d":{"low":600,"up":320},"walls":{"A":{"low":[{"t":"hob","w":800,"f":[["drawer",360],["drawer",360]]},{"t":"cab","w":950,"f":[["door2",720]]},{"t":"filler","w":50},{"t":"void","w":600}],"up":[]},"C":{"low":[{"t":"void","w":600},{"t":"filler","w":50},{"t":"sink","w":550,"f":[["door",720]]},{"t":"dw","w":600,"f":[["fixed",720]]}],"up":[]}},"colors":{"low":{"name":"дуб","code":"","kind":"w","hex":"#c9ab7c"},"up":null,"wt":null},"handle":null,"handleUp":null,"drop":0,"led":false,"doubts":[]}`;
 
 // приводим ответ к строгому виду: только известные типы и числа
 function impClean(q){
   q=q&&typeof q==='object'?q:{};const o=(v)=>v&&typeof v==='object'?v:{};const sh=['one','L','U'].includes(q.shape)?q.shape:'one';
-  const d={name:txt(q.name,60)||'Кухня по чертежу',shape:sh,corner:q.corner==='R'?'R':'L',len:{},h:{},d:{},walls:{},colors:{},handle:['bar','profile','knob','none'].includes(q.handle)?q.handle:null,led:q.led===true,doubts:(Array.isArray(q.doubts)?q.doubts:[]).map(s=>txt(s,260)).filter(Boolean).slice(0,10)};
+  const d={name:txt(q.name,60)||'Кухня по чертежу',shape:sh,corner:q.corner==='R'?'R':'L',len:{},h:{},d:{},walls:{},colors:{},handle:['bar','profile','knob','none'].includes(q.handle)?q.handle:null,handleUp:['bar','profile','knob','none'].includes(q.handleUp)?q.handleUp:null,drop:num(q.drop,0,60)||0,led:q.led===true,doubts:(Array.isArray(q.doubts)?q.doubts:[]).map(s=>txt(s,260)).filter(Boolean).slice(0,10)};
   for(const w of'ABC'){d.len[w]=num(o(q.len)[w],200,15000);const W=o(o(q.walls)[w]);d.walls[w]={};
     for(const l of['low','up']){const ok=IT[l].map(x=>x[0]);d.walls[w][l]=(Array.isArray(W[l])?W[l]:[]).slice(0,30).map(i=>{i=o(i);const t=ok.includes(i.t)?i.t:'cab';
-      return{t,w:num(i.w,5,6000),wb:num(i.wb,100,3000),...(['round','bow','cave'].includes(i.t)?{r:num(i.r,20,1000),s:i.s==='L'?'L':i.s==='R'?'R':null}:{}),...(i.t==='bar'?{l:num(i.l,300,5000),e:['semi','round','straight'].includes(i.e)?i.e:'semi',p:i.p==='panel'?'panel':'leg',h:num(i.h,600,1400),z:num(i.z,0,4000)}:{}),f:(Array.isArray(i.f)?i.f:[]).slice(0,9).map(f=>Array.isArray(f)?[FT[f[0]]?f[0]:'door',num(f[1],20,2900),...(/^[gan][mt]?$/.test(f[2])?[f[2]]:[])]:null).filter(Boolean)}})}}
+      return{t,w:num(i.w,5,6000),wb:num(i.wb,100,3000),...(['bar','profile','knob','none'].includes(i.hn)?{hn:i.hn}:{}),...(l==='up'&&num(i.dr,0,60)!==null?{dr:num(i.dr,0,60)}:{}),...(['round','bow','cave'].includes(i.t)?{r:num(i.r,20,1000),s:i.s==='L'?'L':i.s==='R'?'R':null}:{}),...(i.t==='bar'?{l:num(i.l,300,5000),e:['semi','round','straight'].includes(i.e)?i.e:'semi',p:i.p==='panel'?'panel':'leg',h:num(i.h,600,1400),z:num(i.z,0,4000)}:{}),f:(Array.isArray(i.f)?i.f:[]).slice(0,9).map(f=>Array.isArray(f)?[FT[f[0]]?f[0]:'door',num(f[1],20,2900),...(/^[gan][mt]?$/.test(f[2])?[f[2]]:[])]:null).filter(Boolean)}})}}
   const lim={room:[1500,6000],legs:[0,400],low:[200,1200],wt:[0,120],splash:[0,1500],up:[150,2000],top:[0,900]};for(const k in lim)d.h[k]=num(o(q.h)[k],...lim[k]);
   d.d.low=num(o(q.d).low,250,1200);d.d.up=num(o(q.d).up,150,900);
   for(const k of['low','up','wt']){const c=o(o(q.colors)[k]);const hex=/^#[0-9a-f]{6}$/i.test(c.hex)?c.hex:null,code=/^[A-Za-z0-9][A-Za-z0-9 .\-\/]{2,18}$/.test(c.code||'')?txt(c.code,20).replace(/\s*\/\s*/g,' '):'';d.colors[k]=hex||code?{name:txt(c.name,60),code,brand:txt(c.brand,20),kind:['u','w','s','m'].includes(c.kind)?c.kind:'u',hex}:null}
@@ -3605,14 +3610,15 @@ function impBuild(d,opt={}){
   if(!WL.some(w=>d.walls[w].up.length)&&d.h.top===null)G.topP=0;
   const rest=r1(G.roomH-G.legs-G.lowH-G.wt-G.splash-G.upH-G.topP);G.auto='ceil';if(Math.abs(rest)>0&&Math.abs(rest)<=10&&G.splash>0){G.splash=r1(G.splash+rest)}else if(rest<0)N(`Высоты в сумме больше потолка на ${-rest} мм: проверьте во вкладке «Стены».`);else if(rest>10)N(`До потолка осталось ${rest} мм: программа оставила это как зазор.`);
   if(d.d.low)G.lowD=d.d.low,G.wtD=d.d.low;if(d.d.up)G.upD=d.d.up;
-  G.fill={lowL:!!opt.fl,lowR:!!opt.fr,upL:!!opt.fl,upR:!!opt.fr};if(d.handle)G.handle=d.handle;G.ledUnder=!!d.led;
+  G.fill={lowL:!!opt.fl,lowR:!!opt.fr,upL:!!opt.fl,upR:!!opt.fr};if(d.handle)G.handle=d.handle;if(d.handleUp)G.handleU=d.handleUp;if(d.drop)G.dropU=d.drop;G.ledUnder=!!d.led;
   [['low','f'],['up','u'],['wt','w']].forEach(([k,g])=>{const c=impDecor(S,d.colors[k],k);if(!c)return;G.mat[g]=c.code;const nm={low:'Фасады низа',up:'Фасады верха',wt:'Столешница'}[k];if(c.near)N(`${nm}: кода на чертеже нет, взят похожий по цвету ${c.near.brand} ${c.near.code} «${c.near.name}».`);else if(c.own)N(`${nm}: декора ${c.code} нет в каталоге программы, добавлен по коду с примерным цветом.`)});
   const gB=+G.gapB,gT=+G.gapT,gM=+G.gapM,fl=mdims({lvl:'low',cols:[]},G),fu=mdims({lvl:'up',cols:[]},G);
   const rowsOf=(f,H,lv,def)=>{let r=f.map(x=>[FT[x[0]],x[1],x[2]]).filter(x=>x[0]);if(!r.length)r=[[def,null]];
     const out=r.map(([t,h,gl])=>row(t,{...(gl&&DOORS[t]&&t!=='open'?{glass:true,gf:{g:'mdf',a:'alu',n:'none'}[gl[0]],...(gl[1]?{gc:gl[1]==='m'?'m':'g'}:{})}:{}),h:t==='oven'?595:t==='micro'?380:h===null?null:Math.max(40,r1(h-gM)),sh:DOORS[t]&&t!=='fridge'?(lv==='up'?2:lv==='tall'?(h&&h<700?1:3):1):0}));
     const c=out.filter(x=>!APPL[x.t]),b=c.filter(x=>x.h===null).length?null:c.reduce((a,x)=>!a||x.h>a.h?x:a,null);if(b)b.h=null;if(!c.length)out.push(row('doorL'));
     const fx=out.reduce((s,x)=>s+(x.h||0),0);if(fx>H-60*out.length)out.forEach(x=>{if(!APPL[x.t])x.h=null});return out};
-  const mk=(i,lv)=>{const w=i.w||600,def=w>650?'door2':'doorL';let x;
+  const mk=(i,lv)=>{const x=mk0(i,lv);if(i.hn&&x.kind==='cab')x.hnd=i.hn;if(has1(i.dr)&&x.kind==='cab')x.drop=i.dr;return x};
+  const mk0=(i,lv)=>{const w=i.w||600,def=w>650?'door2':'doorL';let x;
     if(i.t==='gap'||i.t==='void'){x=catM(lv==='up'?'gapU':'gap');x.W=w;return x}
     if(i.t==='filler'){x=catM(lv==='up'?'filU':'fil');x.W=w;return x}
     if(i.t==='dw'){x=catM(w<520?'dw45':'dw60');x.W=w;const f=i.f.filter(q=>q[1]);if(f.length>1)x.cols=[col(rowsOf(f.map(q=>['fixed',q[1]]),G.lowH,'low','fixed'))];return x}
