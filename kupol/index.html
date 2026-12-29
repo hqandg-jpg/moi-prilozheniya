@@ -9,6 +9,23 @@
 <meta name="apple-mobile-web-app-title" content="КуполКит">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>КуполКит</title>
+<script id="ios-save">
+// iPhone и iPad: с иконки обычное скачивание не работает, поэтому файл отдаём через меню «Поделиться» → «Сохранить в Файлы»
+(()=>{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;if(!ios||window.claude)return;
+const T={pdf:'application/pdf',zip:'application/zip',json:'application/json',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',csv:'text/csv',txt:'text/plain',html:'text/html','3mf':'model/3mf',stl:'model/stl'};let box;
+const el=(t,s,x)=>{const e=document.createElement(t);e.style.cssText=s;if(x)e.textContent=x;return e},close=()=>{box&&box.remove();box=null};
+const sheet=(name,file,err)=>{close();box=el('div','position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font:16px/1.4 -apple-system,sans-serif');const c=el('div','background:#fff;color:#16181d;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))');c.setAttribute('role','dialog');
+c.append(el('div','font-weight:700;font-size:18px;margin-bottom:4px',err?'Файл не загрузился':file?'Файл готов':'Загружаю файл…'),el('div','color:#5b5e66;word-break:break-word;margin-bottom:14px',err||name));const B='display:block;width:100%;min-height:52px;border:0;border-radius:12px;font:inherit;font-weight:600;margin-top:8px;';
+if(file){let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+if(ok){const b=el('button',B+'background:#b3123a;color:#fff','Сохранить');b.onclick=async()=>{try{await navigator.share({files:[file]});close()}catch(e){if(e.name!=='AbortError')h.textContent='Меню не открылось. Нажмите «Сохранить» ещё раз.'}};c.append(b)}
+else{const a=el('a',B+'background:#b3123a;color:#fff;text-align:center;line-height:52px;text-decoration:none','Открыть файл');a.href=URL.createObjectURL(file);a.target='_blank';c.append(a)}
+const h=el('div','color:#5b5e66;font-size:14px;margin-top:10px',ok?'В меню выберите «Сохранить в Файлы» или отправьте файл себе в Telegram или на почту.':'Когда файл откроется, нажмите «Поделиться» и «Сохранить в Файлы».');c.append(h)}
+const x=el('button',B+'background:#ebecec;color:#16181d','Закрыть');x.onclick=close;c.append(x);box.append(c);box.onclick=e=>{if(e.target===box)close()};['click','pointerdown','keydown','input','change'].forEach(k=>box.addEventListener(k,e=>e.stopPropagation()));document.body.append(box)};
+const give=async a=>{const u=a.href,web=!u.startsWith('blob:')&&!u.startsWith('data:');const name=a.getAttribute('download')||decodeURIComponent(u.split('/').pop().split('?')[0]);if(web)sheet(name);try{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.blob();if(web&&!box)return;sheet(name,new File([b],name,{type:T[(name.split('.').pop()||'').toLowerCase()]||'application/octet-stream'}))}catch(e){sheet(name,null,'Проверьте интернет и попробуйте ещё раз.')}};
+const old=HTMLElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download')&&this.href)give(this);else old.call(this)};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(a&&a.href&&!(box&&box.contains(a))){e.preventDefault();give(a)}},true)})();
+</script>
+
 <meta name="claude:search" content="КуполКит: конструктор геодезических куполов. Задаёте ширину и высоту, программа сама подбирает частоту, рёбра и узлы. Есть четыре системы сборки: фанера в паз, печатные узлы, труба на болт и треугольные рамы. Показывает купол в 3D, раскрой листов и досок, шаги сборки и проверку на снег и ветер. Отдаёт DXF и G-code для ЧПУ, 3MF для Bambu Lab A1 и PDF-инструкцию. Отдельная вкладка проектирует мебель из листов: рёберные кресла, скамейки, стулья, столы и стеллажи в паз. Геокупол, geodesic dome calculator, parametric furniture.">
 <style>
 /* Идея: берёзовый купол на лугу под ясным небом. Небо — фон сцены, белая панель, вишнёвый акцент. Заголовки Unbounded, текст Rubik. */
