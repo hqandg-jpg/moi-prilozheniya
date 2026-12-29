@@ -1,5 +1,5 @@
 // ---- своя проверка новой версии: при открытии, при возврате на экран и раз в 5 минут
-const APPV=9;var APPN='28.12, №9';
+const APPV=10;var APPN='29.12, №10';
 (()=>{let last=0,off=0;const go=async()=>{try{const sw=navigator.serviceWorker,r=sw&&await sw.getRegistration();if(r){const w0=r.active;await r.update();const w=r.installing||r.waiting;if(w)await Promise.race([new Promise(k=>w.addEventListener('statechange',()=>{if(w.state==='activated')k()})),new Promise(k=>setTimeout(k,25000))])}}catch(e){}try{location.reload()}catch(e){}};
   async function chk(f){const n=Date.now();if(!f&&n-last<60000)return;last=n;try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const q=await r.json();if(!(q.v>APPV)||q.v<=off||document.getElementById('newv'))return;
     const d=document.createElement('div');d.id='newv';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;bottom:76px;z-index:9999;max-width:520px;margin:auto;background:#232426;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px #0006';

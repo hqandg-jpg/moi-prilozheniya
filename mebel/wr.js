@@ -113,11 +113,11 @@ const famOf=(m,G,p)=>{const o=m.fo&&m.fo[p.key]||{};if(o.h)return o.h;if(tipOf(m
 // ---------- доводка фронтов: наложение петли, вкладные двери, вычет под ручку, подсчёт петель и ручек
 function post(m,G,c){{const dp=dropOf(m,G),bad=(m.cols||[]).some(q=>q.rows.filter(r=>/^(door|lift)/.test(r.t)).length>1);if(dp&&mHd(m,G)==='none'&&!tipOf(m,G)&&bad)c.warn.push('За нижний край берётся только нижний фронт: верхнему нужна ручка или TIP-ON');if(dp&&teleHd(m))c.warn.push(`Фасад опущен на ${dp} мм, а под шкафом выдвижная вытяжка: проверьте по её карте, не мешает ли он выдвигать козырёк`)}const d=c.d,P=c.parts,L2=m.corner==='L'||m.corner==='diag',HW=(n,q,note='')=>{const e=c.hw.find(h=>h.n===n&&h.note===note);if(e)e.q=r1(e.q+q);else c.hw.push({n,q,note})};
   const FR=P.filter(p=>p.door&&/^front/.test(p.key)),body=P.filter(p=>p.grp==='body'&&p.mat==='c'&&!/^(plank|cp|hk)/.test(p.key)),vert=body.filter(p=>p.or==='V'&&p.sx<60&&!/^(tp|bp)/.test(p.key)),hor=body.filter(p=>p.or==='H'&&/^(top|bottom|fsh)/.test(p.key));
-  const re=p=>{p.x=r1(p.x);p.y=r1(p.y);p.z=r1(p.z);p.sx=r1(p.sx);p.sy=r1(p.sy);p.sz=r1(p.sz);p.L=p.sy;p.B=p.or==='R'?p.sz:p.sx};
+  const re=p=>{if(p.sln)slCut(p);p.x=r1(p.x);p.y=r1(p.y);p.z=r1(p.z);p.sx=r1(p.sx);p.sy=r1(p.sy);p.sz=r1(p.sz);p.L=p.sy;p.B=p.or==='R'?p.sz:p.sx};
   const add=(p,s)=>{p.note=p.note?p.note+', '+s:s};
   if(!L2)FR.filter(p=>p.or==='F'&&p.door.hx!==undefined&&!p.door.nh).forEach(p=>{const o=m.fo&&m.fo[p.key]||{},D=p.door,far=D.hx>0,edge=far?p.x+p.sx:p.x,mid=p.x+p.sx/2;
-    const q=vert.filter(b=>b.y<=p.y+60&&b.y+b.sy>=p.y+p.sy-60).map(b=>({b,fa:far?edge-b.x:b.x+b.sx-edge})).filter(z=>z.fa>-4&&z.fa<=z.b.sx+3).sort((a,b)=>b.fa-a.fa)[0];
-    const want=o.arm||(m.arm==='inset'?'inset':'');
+    const q=vert.filter(b=>b.y<=p.y+60&&b.y+b.sy>=p.y+slHY(p)-60).map(b=>({b,fa:far?edge-b.x:b.x+b.sx-edge})).filter(z=>z.fa>-4&&z.fa<=z.b.sx+3).sort((a,b)=>b.fa-a.fa)[0];
+    let want=o.arm||(m.arm==='inset'?'inset':'');if(want==='inset'&&p.fp){want='';c.warn.push(`${p.name}: под скосом дверь только накладная`)}
     if(want==='inset'){const l=Math.max(...vert.filter(b=>b.x+b.sx/2<mid&&b.y<p.y+p.sy/2&&b.y+b.sy>p.y+p.sy/2).map(b=>b.x+b.sx)),r=Math.min(...vert.filter(b=>b.x+b.sx/2>mid&&b.y<p.y+p.sy/2&&b.y+b.sy>p.y+p.sy/2).map(b=>b.x)),yc=p.y+p.sy/2,ov=b=>b.x<mid&&b.x+b.sx>mid;
       const lo=Math.max(...hor.filter(b=>ov(b)&&b.y+b.sy<=p.y+45&&b.y<yc).map(b=>b.y+b.sy)),up=Math.min(...hor.filter(b=>ov(b)&&b.y>=p.y+p.sy-45&&b.y>yc).map(b=>b.y));
       if([l,r,lo,up].every(isFinite)){const pair=/[ab]$/.test(p.key)&&P.some(z=>z.key===p.key.slice(0,-1)+(p.key.endsWith('a')?'b':'a')),half=(r-l-4-d.gM)/2;p.x=pair&&p.key.endsWith('b')?r-2-half:l+2;p.sx=pair?half:r-l-4;p.y=lo+2;p.sy=up-lo-4;p.z=d.f0-p.sz;D.hx=far?p.sx:0;re(p);if(far)D.hx=p.sx;p.arm='inset';p.inset=1;add(p,'вкладная');
@@ -129,9 +129,9 @@ function post(m,G,c){{const dp=dropOf(m,G),bad=(m.cols||[]).some(q=>q.rows.filte
   // ручки
   const lowSide=m.lvl==='up'?G.hsUp:m.lvl==='tall'?G.hsTall:G.hsLow;
   FR.forEach(p=>{const id=hdId(m,G,p),h=hdInfo(G,id),D=p.door,o=m.fo&&m.fo[p.key]||{};p.hd=id;p.hty=h.ty;if(D.fa){p.hty='none';return}const door=D.hx!==undefined||D.hz!==undefined;if(tipOf(m,G)&&(door||D.lift)&&!D.nh&&!o.hd){p.hty='none';return}if(p.or==='C'){p.he='';p.hl=0;return}if(h.ty==='none'||h.ty==='bar'||h.ty==='knob'||D.down&&!D.last)return;
-    const s=(D.fold&&o.hs==='side'?'':o.hs)||(D.pull||D.down?'top':D.lift?'bot':D.fold?(m.lvl==='up'?'bot':'top'):lowSide)||'side',e=s==='top'?'T':s==='bot'?'B':D.hz!==undefined?'Z':D.hx>0?'L':'R';p.he=e;p.hl=h.ty==='profile'?0:+h.len||0;const k=+h.ded||0;
+    const s=p.fp&&!D.pull?'side':(D.fold&&o.hs==='side'?'':o.hs)||(D.pull||D.down?'top':D.lift?'bot':D.fold?(m.lvl==='up'?'bot':'top'):lowSide)||'side',e=s==='top'?'T':s==='bot'?'B':D.hz!==undefined?'Z':D.hx>0?'L':'R';p.he=e;p.hl=h.ty==='profile'?0:+h.len||0;const k=+h.ded||0;
     if(h.mt&&p.T>h.mt)c.warn.push(`Ручка ${h.br} ${h.n} рассчитана на фронт 16–${h.mt} мм, а у вас ${p.T} мм`);
-    const len=e==='T'||e==='B'?(p.or==='R'?p.sz:p.sx):p.sy;if(p.hl>len&&!o.hd){const fm=(p.hd||'').replace(/\d+$/,''),alt=Object.entries(HANDLES).filter(([k,q])=>k.replace(/\d+$/,'')===fm&&q.len<=len).sort((a,b)=>b[1].len-a[1].len)[0];if(alt){p.hd=alt[0];p.hl=+alt[1].len}}if(p.hl>len){c.warn.push(`${p.name}: ручка ${p.hl} мм длиннее стороны фронта ${r1(len)} мм`);p.hl=0}
+    const len=e==='T'||e==='B'?(p.or==='R'?p.sz:p.sx):slEd(p);if(p.hl>len&&!o.hd){const fm=(p.hd||'').replace(/\d+$/,''),alt=Object.entries(HANDLES).filter(([k,q])=>k.replace(/\d+$/,'')===fm&&q.len<=len).sort((a,b)=>b[1].len-a[1].len)[0];if(alt){p.hd=alt[0];p.hl=+alt[1].len}}if(p.hl>len){c.warn.push(`${p.name}: ручка ${p.hl} мм длиннее стороны фронта ${r1(len)} мм`);p.hl=0}
     if(!k)return;p.hk=k;
     if(e==='T')p.sy-=k;else if(e==='B'){p.y+=k;p.sy-=k;if(D.lift)D.lift=p.sy}else if(e==='R')p.sx-=k;else if(e==='Z'){p.z+=k;p.sz-=k;D.hz=p.sz}else if(p.ry!==undefined){p.x+=k*Math.cos(p.ry);p.z-=k*Math.sin(p.ry);p.sx-=k;D.hx=p.sx}else{p.x+=k;p.sx-=k;D.hx=r1(p.sx)}
     re(p);if(D.hx>0)D.hx=p.sx;add(p,`под ручку −${k} мм ${({T:'сверху',B:'снизу',L:'слева',R:'справа',Z:'сбоку'})[e]}`)});
@@ -139,7 +139,7 @@ function post(m,G,c){{const dp=dropOf(m,G),bad=(m.cols||[]).some(q=>q.rows.filte
   c.hw=c.hw.filter(h=>h.n!=='Ручка'&&h.n!=='Профиль-ручка');
   if(!L2){const nm=Object.values(HINGES);c.hw=c.hw.filter(h=>!nm.includes(h.n))}
   FR.forEach(p=>{const D=p.door,o=m.fo&&m.fo[p.key]||{};if(!L2&&D.hx!==undefined&&!D.nh){p.fam=famOf(m,G,p);const n=+o.hn||hingeN(p.sy,p.sx,p.T).n;p.hn=n;const a=HART[p.fam]&&HART[p.fam][p.arm];HW(`${HINGES[p.fam]}, ${ARM[p.arm||'full']}`,n,a?'арт. '+a:'')}
-    if(p.hty==='none'||!p.hty||D.down&&!D.last)return;const h=hdInfo(G,p.hd);if(p.hty==='profile'){const l=p.he==='T'||p.he==='B'?(p.or==='R'?p.sz:p.sx):p.sy;HW(hdName(h),r1(l/1000),'м')}else HW(hdName(h),1)});
+    if(p.hty==='none'||!p.hty||D.down&&!D.last)return;const h=hdInfo(G,p.hd);if(p.hty==='profile'){const l=p.he==='T'||p.he==='B'?(p.or==='R'?p.sz:p.sx):slEd(p);HW(hdName(h),r1(l/1000),'м')}else HW(hdName(h),1)});
   if(m.wr&&FR.some(p=>p.needZ)&&FR.some(p=>p.needZ&&p.fam&&!/^(b155|b170|s165)$/.test(p.fam)))c.warn.push('За распашной дверью выдвижные ящики: нужна петля без выступа 155° или 165°, иначе ящик заденет дверь')}
 
 // ---------- купе как общие детали проекта

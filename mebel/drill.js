@@ -41,8 +41,8 @@ const thickAx=p=>{const s=[p.sx,p.sy,p.sz];let b=0;for(let i=1;i<3;i++)if(Math.a
 function inPoly(pts,x,z,m){const t=(x,z)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};return t(x-m,z-m)&&t(x+m,z-m)&&t(x-m,z+m)&&t(x+m,z+m)}
 function handlePos(p,up,y0,G){const t=p.hty||'none',d=p.door,D=G.dr;if(p.tip||(t!=='bar'&&t!=='knob')||!d||d.fa||d.down&&!d.last)return null;const kn=t==='knob';
   if(d.pull||d.lift||d.down){const cc=kn?0:[320,256,224,192,160,128,96,64,32].find(v=>v<=D.ccD&&v<=p.sx-60)||32,y=d.lift?D.hTop:p.sy-(p.sy<160?Math.min(D.hTop,p.sy/2):D.hTop),x=p.sx/2;return kn?[[x,y]]:[[x-cc/2,y],[x+cc/2,y]]}
-  const W=d.hz!==undefined?p.sz:p.sx,cc=kn?0:Math.min(D.cc,p.sy-80),x=(d.hz||d.hx)?D.hX:W-D.hX,yy=y0+p.y;
-  const y=up||yy>1500?D.hY:yy+p.sy<1100?p.sy-D.hY-cc:Math.min(Math.max(D.hY,1050-yy),p.sy-D.hY-cc);return kn?[[x,y]]:[[x,y],[x,y+cc]]}
+  const W=d.hz!==undefined?p.sz:p.sx;let x=(d.hz||d.hx)?D.hX:W-D.hX,PS=p.sy;const yy=y0+p.y;if(p.fp){const dx=d.hx?5:-5,nd=(kn?0:Math.min(D.cc,p.sy-80))+2*D.hY;while(slH(p,x)<nd&&(dx>0?x<W-70:x>70))x+=dx;PS=slH(p,x)}const cc=kn?0:Math.max(20,Math.min(D.cc,PS-80));
+  if(p.fp&&PS<cc+D.hY+20)return[[x,PS/2]];const y=up||yy>1500?D.hY:yy+PS<1100?PS-D.hY-cc:Math.min(Math.max(D.hY,1050-yy),PS-D.hY-cc);return kn?[[x,y]]:[[x,y],[x,y+cc]]}
 
 function drill(m,G,c){
   const D=G.dr,P=c.parts,f0=c.d.f0,up=m.lvl==='up';P.forEach(p=>{p.holes=[];p.gh=[];if(/^side/.test(p.key)){const t=thickAx(p),q=[c.d.W/2,c.d.H/2,m.corner==='L'||m.corner==='diag'?100:c.d.dc/2][t];p.inn=p[_A[t]]>q?-1:1}});if(!D.on)return;
@@ -64,10 +64,10 @@ function drill(m,G,c){
           const ctr=[c.d.W/2,c.d.H/2,c.d.dc/2][b],fs=b===1?(/^top/.test(B.key)?1:-1):b===2?-1:(ctr>mid?1:-1);add(B,b,fs,W3(a,end-e*34,b,fs>0?hi(B,b):lo(B,b),cx,v),15,12.5,'эксцентрик')}
         else{add(A,a,sf,w,7,A.T,'конфирмат',{thr:1});add(B,a,e,W3(a,end,b,mid,cx,v),5,40,'конфирмат, торец')}});
       dw.map(v=>c0+v).filter(ok).forEach(v=>{add(A,a,sf,W3(a,face,b,mid,cx,v),8,12,'шкант');add(B,a,e,W3(a,end,b,mid,cx,v),8,22,'шкант, торец')})}};
-  const body=P.filter(p=>p.grp==='body'&&p.mat==='c'&&!/^(plank|cp)/.test(p.key)),pl=k=>/^(tp|bp)/.test(k);
+  const body=P.filter(p=>p.grp==='body'&&p.mat==='c'&&!p.slt&&!/^(plank|cp)/.test(p.key)),pl=k=>/^(tp|bp)/.test(k);
   body.forEach(A=>body.forEach(B=>{if(A===B||/^sh/.test(A.key)||/^sh/.test(B.key)||pl(A.key)||pl(B.key)&&thickAx(A)===1)return;joint(A,B,D.joint)}));
   const g={};P.filter(p=>p.mat==='d').forEach(p=>(g[p.grp]=g[p.grp]||[]).push(p));Object.values(g).forEach(L=>L.forEach(A=>L.forEach(B=>{if(A!==B)joint(A,B,'conf')})));
-  const panels=P.filter(p=>p.grp==='body'&&p.mat==='c'&&thickAx(p)!==1&&!pl(p.key));
+  const panels=P.filter(p=>p.grp==='body'&&p.mat==='c'&&!p.slt&&thickAx(p)!==1&&!pl(p.key));
   // --- полкодержатели
   P.filter(p=>/^sh/.test(p.key)).forEach(s=>[0,2].forEach(i=>[-1,1].forEach(e=>{const end=e<0?lo(s,i):hi(s,i),j=2-i;
     const q=panels.find(p=>thickAx(p)===i&&Math.abs((e<0?hi(p,i):lo(p,i))-end)<2.2&&lo(p,1)<s.y&&hi(p,1)>s.y+s.sy&&Math.min(hi(p,j),hi(s,j))-Math.max(lo(p,j),lo(s,j))>80);if(!q)return;
@@ -81,10 +81,10 @@ function drill(m,G,c){
   P.filter(p=>p.door&&!p.door.nh&&(p.door.hx!==undefined||p.door.hz!==undefined)&&!p.glass&&!p.buy).forEach(p=>{
     const d=p.door,i=d.hz!==undefined?2:0,j=2-i,W=sz(p,i),far=i===2?d.hz>0:d.hx>0,hk=p.fam||hingeKey(m,G),pat=HPAT(hk),hchk=!(hk==='b110'||hk==='b107'||hk==='b170'),n=p.hn||hingeN(p.sy,W,p.T).n,back=i===0?-1:(m.side==='R'?1:-1);
     const edge=far?hi(p,i):lo(p,i);let q=null;
-    if(p.ry===undefined)q=panels.filter(b=>thickAx(b)===i&&lo(b,1)<=p.y+60&&hi(b,1)>=p.y+p.sy-60).map(b=>({b,fa:far?edge-lo(b,i):hi(b,i)-edge})).filter(z=>z.fa>(p.inset?-4:1)&&z.fa<=z.b.T+3).sort((a,b)=>b.fa-a.fa)[0];
+    if(p.ry===undefined)q=panels.filter(b=>thickAx(b)===i&&lo(b,1)<=p.y+60&&hi(b,1)>=p.y+slHY(p)-60).map(b=>({b,fa:far?edge-lo(b,i):hi(b,i)-edge})).filter(z=>z.fa>(p.inset?-4:1)&&z.fa<=z.b.T+3).sort((a,b)=>b.fa-a.fa)[0];
     let TB=5,cr=false;if(q){cr=q.fa<10&&!p.inset;TB=p.inset?4.5:r1(q.fa-(cr?1.5:11));if(TB<3||TB>7){c.warn.push(`${p.name}: накладка ${r1(q.fa)} мм, нужна другая площадка петли`);TB=Math.max(3,Math.min(7,TB))}}
     const obs=P.filter(b=>b.grp==='body'&&b.mat==='c'&&thickAx(b)===1&&/^(sh|fsh|ish)/.test(b.key)).map(b=>[b.y-6,b.y+b.sy]).concat((c.run||[]).map(r=>[r.row-3,r.row+3]));
-    const e0=Math.min(+D.hEnd,p.sy*.22);for(let k=0;k<n;k++){let y=p.y+e0+(p.sy-2*e0)*k/(n-1);const dir=k<n/2?1:-1;for(let t=0;t<8;t++){const o=obs.find(o=>y+22>o[0]&&y-22<o[1]);if(!o)break;y=dir>0?o[1]+23:o[0]-23}
+    const hy=slHY(p),e0=Math.min(+D.hEnd,hy*.22);for(let k=0;k<n;k++){let y=p.y+e0+(hy-2*e0)*k/(n-1);const dir=k<n/2?1:-1;for(let t=0;t<8;t++){const o=obs.find(o=>y+22>o[0]&&y-22<o[1]);if(!o)break;y=dir>0?o[1]+23:o[0]-23}
       y=r1(y);const cu=far?edge-TB-17.5:edge+TB+17.5,sg=far?-1:1,bf=back<0?lo(p,j):hi(p,j);
       add(p,j,back,W3(i,cu,1,y,j,bf),35,13,'чашка петли',{chk:hchk});[-1,1].forEach(v=>add(p,j,back,W3(i,cu+sg*pat[1],1,y+v*pat[0]/2,j,bf),D.hfix==='d8'?8:3,D.hfix==='d8'?13:3,'крепление петли',{chk:hchk}));
       if(q){const s=far?-1:1,x=s>0?hi(q.b,i):lo(q.b,i),fz=back<0?hi(q.b,j):lo(q.b,j);[-16,16].forEach(v=>add(q.b,i,s,W3(i,x,1,y+v,j,fz+back*(D.plate+(p.inset?p.T:0))),5,13,'площадка петли',{chk:hchk}))}}});
@@ -129,7 +129,7 @@ function drillView(p,fs){const T=thickAx(p),R=[0,1,2].filter(i=>i!==T),sz=[p.sx,
   const v=(i,k)=>{const a=[0,0,0];a[i]=k;return a},rt=v(L,1),u=v(B,up?1:-1),n=[rt[1]*u[2]-rt[2]*u[1],rt[2]*u[0]-rt[0]*u[2],rt[0]*u[1]-rt[1]*u[0]];
   const flipL=n[T]!==s;const l=o=>r1(flipL?sz[L]-o[L]:o[L]),b=o=>r1(up?sz[B]-o[B]:o[B]);
   const NM=[['лево','право'],['низ','верх'],['зад','перед']],SD={0:['левая','правая'],1:['нижняя','верхняя'],2:['задняя','передняя']};
-  return{T,L,B,s,l,b,w:sz[L],h:sz[B],left:NM[L][flipL?1:0],right:NM[L][flipL?0:1],top:up?NM[B][1]:NM[B][0],bot:up?NM[B][0]:NM[B][1],face:p.inn?(s===p.inn?'внутренняя':'наружная'):SD[T][s>0?1:0],back:p.inn?(s===p.inn?'наружная':'внутренняя'):SD[T][s>0?0:1],poly:p.poly&&p.poly.map(q=>{const o=[q[0]-p.x,0,q[1]-p.z];return[l(o),b(o)]})}}
+  return{T,L,B,s,l,b,w:sz[L],h:sz[B],left:NM[L][flipL?1:0],right:NM[L][flipL?0:1],top:up?NM[B][1]:NM[B][0],bot:up?NM[B][0]:NM[B][1],face:p.inn?(s===p.inn?'внутренняя':'наружная'):SD[T][s>0?1:0],back:p.inn?(s===p.inn?'наружная':'внутренняя'):SD[T][s>0?0:1],poly:p.fp?(T===2?p.fp.map(q=>{const o=[q[0],q[1],0];return[l(o),b(o)]}):undefined):p.poly&&p.poly.map(q=>{const o=[q[0]-p.x,0,q[1]-p.z];return[l(o),b(o)]})}}
 const holeTxt=h=>`Ø${h.d}${h.thr?' насквозь':'×'+r1(h.dep)}`;
 function drillLegend(p){const V=drillView(p),g={},kr=p.holes.filter(h=>h.k==='крепление петли'),cu=p.holes.find(h=>/^чашка/.test(h.k));p.holes.forEach(h=>{const sd=h.ax!==V.T?'торец':h.thr||h.s===V.s?'':'с обратной стороны';const k=`${holeTxt(h)} ${h.k}${sd&&sd!=='торец'?' ('+sd+')':''}${h.chk?' *':''}`;g[k]=(g[k]||0)+1});return Object.entries(g).map(([k,n])=>`${n} × ${k}`).concat(cu&&kr.length?(()=>{const c=p.holes.filter(h=>/^чашка/.test(h.k)).map(c=>{const a=kr.filter(h=>Math.hypot(...h.o.map((v,i)=>v-c.o[i]))<40);if(a.length<2)return'';const D=(i)=>Math.abs(a[0].o[i]-a[1].o[i]),ax=[0,1,2].sort((x,y)=>D(y)-D(x))[0],of=[0,1,2].filter(i=>i!==ax&&i!==c.ax)[0];return`крепление петли: два отверстия через ${r1(D(ax))} мм, на ${r1(Math.abs(a[0].o[of]-c.o[of]))} мм дальше от края, чем центр чашки`});return[...new Set(c.filter(Boolean))]})():[]).concat(p.cuts?[`${p.cuts.length} × вырез ${p.cuts[0].w}×${p.cuts[0].h} под навес *`]:[])}
 const KC={'навес':'#0f7f86','TIP-ON':'#b0457a','ответная':'#b0457a','конфирмат':'#1f5fa8','шкант':'#1f5fa8','болт':'#1f5fa8','эксцентрик':'#1f5fa8','полкодержатель':'#2d7d46','запас':'#2d7d46','направляющая':'#8a4bb0','подъёмник':'#b3540a','чашка':'#c7381f','крепление':'#c7381f','площадка':'#c7381f','ручка':'#a06a00','центр':'#555555'};
@@ -182,7 +182,7 @@ function mtText(p,s){const R=mtRuns(p,s),o=[],H=p.sy,seen={};R.forEach((g,i)=>{c
   if(R.length)o.push('Отверстия Ø5×12 под системный винт (евровинт) 6×14,5; под шуруп 4×16 достаточно наметки');Object.values(seen).filter(g=>g.src).forEach(g=>o.push(`${sysNm(g.id)}: ${g.src}`));
   mtLifts(p,s).forEach(g=>{if(!g.ys.length){o.push(`${g.nm}: ${g.src}`);return}o.push(`${g.nm}: ${g.ys.map(y=>`${y} мм от верха плиты (${r1(H-y)} от низа)`).join(' и ')}; от переднего края ${g.x1.join(', ')} мм; ${g.txt}${g.chk?' *':''}`);if(g.scr.length)o.push('Шурупы (от переда / от верха): '+g.scr.map(v=>v.join(' / ')).join('; '));o.push(`${g.nm}: ${g.src}${g.ld?`. Нужна глубина внутри от ${g.ld} мм`:''}`)});return o}
 const sysNm=id=>((SYS0[id]||{}).n||id).replace(/ \(.*/,'');
-const drilled=PR=>PR.mods.filter(o=>o.no).flatMap(o=>o.c.parts.filter(p=>p.holes&&!p.buy&&(p.holes.length||p.cuts||p.poly&&o.m.kind==='cab')).map(p=>({o,p})));
+const drilled=PR=>PR.mods.filter(o=>o.no).flatMap(o=>o.c.parts.filter(p=>p.holes&&!p.buy&&(p.holes.length||p.cuts||p.fp&&!p.slt&&thickAx(p)===2||p.poly&&o.m.kind==='cab')).map(p=>({o,p})));
 function drillPDF(PR){const doc=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});[['R','normal'],['B','bold']].forEach(([f,s])=>{doc.addFileToVFS(f+'.ttf',window['FONT_'+f]);doc.addFont(f+'.ttf','R',s)});
   let pg=0,occ=[1,1,1,1],cur=null;const G=PR.G;const page=o=>{if(pg)doc.addPage();pg++;occ=[0,0,0,0];cur=o.no;doc.setFont('R','bold');doc.setFontSize(14);doc.setTextColor('#222222');doc.text(`Присадка: №${o.no} ${o.m.name}`,12,13);doc.setFont('R','normal');doc.setFontSize(8);doc.text(`${G.name}. Размеры в мм, выносные линии от центров отверстий. Пунктир: торец или обратная сторона. Звёздочка *: сверить с картой производителя`,12,18);doc.text(String(pg),285,205,{align:'right'})};
   const box=(o,p,sub,L,ml,dr)=>{const V=drillView(p),tall=V.h>450&&V.h>V.w*1.12,find=()=>tall?[0,1].find(c=>!occ[c]&&!occ[c+2]):[0,1,2,3].find(c=>!occ[c]);if(cur!==o.no||find()===undefined)page(o);const c=find();occ[c]=1;if(tall)occ[c+2]=1;const x=12+(c%2)*139,y=22+Math.floor(c/2)*91,h=tall?179:88;doc.setDrawColor('#d8d3c9');doc.setLineWidth(.15);doc.setLineDashPattern([],0);doc.rect(x,y,135,h);
