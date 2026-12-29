@@ -1,6 +1,6 @@
 // Офлайн-работа: после первого открытия приложение хранится на устройстве.
-const CACHE = "mebel@8e2d4d1cc8";
-const FILES = ["./", "plus.js", "base2.js", "app.js", "apple-touch-icon.png", "data.js", "draw.js", "drill.js", "engine.js", "font.js", "icon-192.png", "icon-512.png", "import.js", "index.html", "manifest.webmanifest", "mount.js", "photo.js", "slope.js", "view3d.js", "wr.js", "wrcat.js", "wrui.js", "../lib/jspdf/jspdf.umd.min.js", "../lib/pdfjs/pdf.min.js", "../lib/pdfjs/pdf.worker.min.js", "../lib/three/OrbitControls.js", "../lib/three/three.min.js"];
+const CACHE = "mebel@0fb4363f79";
+const FILES = ["./", "wtui.js", "plus.js", "base2.js", "app.js", "apple-touch-icon.png", "data.js", "draw.js", "drill.js", "engine.js", "font.js", "icon-192.png", "icon-512.png", "import.js", "index.html", "manifest.webmanifest", "mount.js", "photo.js", "slope.js", "view3d.js", "wr.js", "wrcat.js", "wrui.js", "../lib/jspdf/jspdf.umd.min.js", "../lib/pdfjs/pdf.min.js", "../lib/pdfjs/pdf.worker.min.js", "../lib/three/OrbitControls.js", "../lib/three/three.min.js"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => null)))).then(() => self.skipWaiting()));
 });

@@ -153,7 +153,7 @@ const mHd=(m,G)=>m.hnd||(typeof m.hd==='string'?m.hd:'')||m.lvl==='up'&&G.handle
 const teleHd=m=>!!(m.hd&&typeof m.hd==='object'&&hoodOf(m.hd).t==='tele');
 const dropOf=(m,G)=>m.lvl!=='up'||m.kind==='gap'||m.kind==='plank'?0:has1(m.drop)?Math.max(0,+m.drop):teleHd(m)?0:Math.max(0,+G.dropU||0);
 // планка у высокого шкафа без нижних рядом: становится высокой, без столешницы. Сторона, где у мойки крыло: туда, где больше места
-const FTALL=new WeakMap(),SKSIDE=new WeakMap(),lowW=m=>m.lvl==='low'&&(m.kind==='cab'&&!m.bar&&!m.free2||m.kind==='gap'&&m.wtOver);
+const WTDP=new WeakMap(),FTALL=new WeakMap(),SKSIDE=new WeakMap(),lowW=m=>m.lvl==='low'&&(m.kind==='cab'&&!m.bar&&!m.free2||m.kind==='gap'&&m.wtOver);
 function nbPrep(S){for(const w of'ABC'){const I=S.items[w];if(!I)continue;const a=I.low||[],u=I.up||[];
   const side=(i,d)=>{for(let j=i+d;j>=0&&j<a.length;j+=d){if(a[j].kind==='filler')continue;return a[j]}return null},isT=m=>!!m&&(m.kind==='cab'&&m.lvl==='tall'&&!m.wr&&!m.rd);
   a.forEach((m,i)=>{if(m.kind==='filler'){const l=side(i,-1),r=side(i,1),t=[l,r].find(isT);if(t&&![l,r].some(q=>q&&(lowW(q)||q.kind==='cab'&&q.lvl==='low')))FTALL.set(m,{m:t});else if([l,r].some(q=>q&&q.kind==='gap'&&q.ref)&&[l,r].every(q=>!q||q.kind==='gap'&&q.ref))FTALL.set(m,{m:l&&l.ref?l:r,off:1});else FTALL.delete(m)}
@@ -559,6 +559,12 @@ function project(S){
     let A=or==='V'?[sy,sz,sx]:or==='B'?[sx,sy,sz]:[sx,sz,sy];const e=(S.edge&&S.edge[key])||(or==='V'?[1,0,0,0]:[1,0,1,1]);
     gen.push({key,name,mat,code,w,X:r1(X),x:0,y:r1(y),z:r1(z),sx:r1(sx),sy:r1(sy),sz:r1(sz),L:r1(A[0]),B:r1(A[1]),T:r1(A[2]),e,note:'',or})};
   const SH=2800-2*G.trim;const wl={A:'задняя',B:'левая',C:'правая'};
+  // столешницы: свои размеры каждой, G.wtE[ключ]={d глубина, l и r свесы, rl и rr радиусы, c декор, off убрана}
+  const wtE=k=>(G.wtE&&G.wtE[k])||{},wtDp=k=>{const v=+wtE(k).d;return v>0?Math.min(3000,Math.max(50,v)):+G.wtD},wtA={L:+G.wtD,R:+G.wtD},wtL=[],wtOff=[];let redo=false;
+  const wtPut=(g,ms,LL)=>{const E=wtE(g.key),own=+E.d>0?g.sz:null;if(E.off){wtOff.push({key:g.key,name:g.name,w:g.w,off:1});return}
+    ms.forEach(q=>{if((WTDP.get(q.m)||null)!==own){WTDP.set(q.m,own);if(q.m.sk||q.m.hob)redo=true}});g.fr=ms.length?r1(g.sz-Math.max(...ms.map(q=>q.c.d.front))):null;
+    if(own&&g.fr<-.5)warn.push(`${g.name}: глубина ${g.sz} мм, шкафы с фасадом выступают вперёд на ${r1(-g.fr)} мм`);
+    if((+E.l||+E.r)&&(g.X<-.5||g.X+g.sx>LL+.5))warn.push(`${g.name}: выходит за край стены на ${r1(Math.max(-g.X,g.X+g.sx-LL))} мм`);gen.push(g)};
   L.W.forEach(({w,L:LL})=>{const R=L.res[w];
     [['low',dl],['up',du]].forEach(([lv,d0])=>['L','R'].forEach(sd=>{const X=R['fill'+lv+sd];if(X===undefined)return;
       const list=R[lv],nb=sd==='L'?list[0]:list[list.length-1];if(!nb)return;
@@ -587,24 +593,27 @@ function project(S){
         dep=du.front-G.topPSet,upy=h.upY+h.upH;
       ext(adj(runs(R.up,q=>q.m.kind!=='gap'&&!q.m.rd&&!(q.m.kind==='plank'&&q.c.d.pl.y1>upy+1)),'up',dep),'up',dep).forEach((r,i)=>cut(r[0],r[1],(x,s,k)=>GP(`tp${w}${i}${k}`,`Цоколь верхний, стена ${w}${k}`,'u',w,x,upy,dep-G.ft,s,h.topP,G.ft,'B')));
       const td=dl.front-G.topPSet;runs(tal,()=>1).forEach((r,i)=>cut(r[0],r[1],(x,s,k)=>GP(`tt${w}${i}${k}`,`Цоколь верхний над пеналом, стена ${w}${k}`,'f',w,x,upy,Math.max(...r[2].map(q=>mdims(q.m,G).front))-G.topPSet-G.ft,s,h.topP,G.ft,'B')))}
-    if(G.wtOn&&h.wt>0){const over=G.wtD;const rn=runs(R.low,q=>q.m.lvl==='low'&&!FTALL.has(q.m)&&!q.m.free2&&!q.m.bar&&(q.m.kind!=='gap'||q.m.wtOver)&&!(q.m.kind==='plank'&&q.c.d.pl.y1>h.legs+h.lowH+1)).filter(r=>r[2].some(q=>q.m.kind==='cab'||q.m.kind==='gap'));
-      rn.forEach((r,i)=>{let a=r[0],b=r[1];if(R.filllowL!==undefined&&Math.abs(R.filllowL+G.fillT-a)<1)a=R.filllowL;if(R.filllowR!==undefined&&Math.abs(R.filllowR-b)<1)b+=G.fillT;
-        if(w!=='A'){const v=L.res.resv[w==='B'?'L':'R'].low;if(v){if(w==='B'&&Math.abs(b-(LL-v))<1)b=LL-over;if(w==='C'&&Math.abs(a-v)<1)a=over}
-          if(cvO(w==='B'?'L':'R','low')){if(w==='C'&&a<over)a=over;if(w==='B'&&b>LL-over)b=LL-over}}
+    if(G.wtOn&&h.wt>0){const rn=runs(R.low,q=>q.m.lvl==='low'&&!FTALL.has(q.m)&&!q.m.free2&&!q.m.bar&&(q.m.kind!=='gap'||q.m.wtOver)&&!(q.m.kind==='plank'&&q.c.d.pl.y1>h.legs+h.lowH+1)).filter(r=>r[2].some(q=>q.m.kind==='cab'||q.m.kind==='gap'));
+      if(w==='A'&&rn.length){if(!wtE('wtA0').off)wtA.L=wtDp('wtA0');if(!wtE('wtA'+(rn.length-1)).off)wtA.R=wtDp('wtA'+(rn.length-1))}
+      rn.forEach((r,i)=>{const key=`wt${w}${i}`,E=wtE(key),over=wtDp(key),oA=w==='B'?wtA.L:wtA.R;let a=r[0],b=r[1];if(R.filllowL!==undefined&&Math.abs(R.filllowL+G.fillT-a)<1)a=R.filllowL;if(R.filllowR!==undefined&&Math.abs(R.filllowR-b)<1)b+=G.fillT;
+        if(w!=='A'){const v=L.res.resv[w==='B'?'L':'R'].low;if(v){if(w==='B'&&Math.abs(b-(LL-v))<1)b=LL-oA;if(w==='C'&&Math.abs(a-v)<1)a=oA}
+          if(cvO(w==='B'?'L':'R','low')){if(w==='C'&&a<oA)a=oA;if(w==='B'&&b>LL-oA)b=LL-oA}}
+        const jl=w==='C'&&Math.abs(a-oA)<1,jr=w==='B'&&Math.abs(b-LL+oA)<1,b0=[a,b];
         const M=r[2],e0=M[0],e1=M[M.length-1],wr=G.wtR&&G.wtR[w]||{},fr=q=>q.c.d.front;let rl=0,rr=0; // скругления за торцевыми шкафами
         if(e1.m.rd&&e1.m.rd.type==='end'&&e1.m.rd.sd!=='L'&&Math.abs(b-e1.X-e1.wd)<1){const oh=Math.max(0,over-fr(e1));b=r1(b+oh);rr=rdForm(e1.m,e1.c.d).R+oh}
         if(e0.m.rd&&e0.m.rd.type==='end'&&e0.m.rd.sd==='L'&&Math.abs(a-e0.X)<1){const oh=Math.max(0,over-fr(e0));a=r1(a-oh);rl=rdForm(e0.m,e0.c.d).R+oh}
-        if(has1(wr.L)&&i===0)rl=+wr.L;if(has1(wr.R)&&i===rn.length-1)rr=+wr.R;rl=Math.max(0,Math.min(rl,over));rr=Math.max(0,Math.min(rr,over,b-a-rl));
+        if(!jl&&+E.l){a=r1(Math.min(a-E.l,b-50))}if(!jr&&+E.r){b=r1(Math.max(b+ +E.r,a+50))}if(has1(wr.L)&&i===0)rl=+wr.L;if(has1(wr.R)&&i===rn.length-1)rr=+wr.R;if(has1(E.rl))rl=+E.rl;if(has1(E.rr))rr=+E.rr;rl=Math.max(0,Math.min(rl,over));rr=Math.max(0,Math.min(rr,over,b-a-rl));
         const bw=M.filter(q=>q.m.rd&&q.m.rd.type!=='end'&&q.X>=a+rl-.6&&q.X+q.wd<=b-rr+.6).map(q=>{const f=rdForm(q.m,q.c.d);return{x0:r1(q.X-a),x1:r1(q.X+q.wd-a),s:f.s,bow:f.bow}}),sm=Math.max(0,...bw.filter(q=>q.bow).map(q=>q.s));
-        if(b-a>5){const g={key:`wt${w}${i}`,name:`Столешница, стена ${w}`,mat:'wt',code:G.mat.w,w,X:r1(a),x:0,y:h.legs+h.lowH,z:0,sx:r1(b-a),sy:h.wt,sz:over,L:r1(b-a),B:r1(over+sm),T:h.wt,e:[0,0,0,0],note:'покупная столешница',or:'H'};
-          if(rl||rr||bw.length){const o=wtOutline(g.sx,over,rl,rr,bw);g.poly=o.poly;g.sg=o.sg;g.rl=r1(rl);g.rr=r1(rr);g.sm=r1(sm);g.note+=[rl?`, слева R${g.rl}`:'',rr?`, справа R${g.rr}`:'',bw.length?', перед по дуге':''].join('')}gen.push(g)}});
-      if(w==='A')R.low.filter(q=>q.m.corner==='diag'&&q.m.lvl==='low'&&q.c.off&&!q.m.free2).forEach(q=>{ // вставка столешницы в скошенный или вогнутый угол
-        const W=q.wd,WB=q.m.WB||q.m.W,fk=q.c.off(-(over-q.c.d.front)),z=[];if(q.m.cc)fk.forEach(p=>{if(p[0]>=over-.5&&p[1]>=over-.5)z.push(p)});else{const[A,B]=fk,k=(B[1]-A[1])/(B[0]-A[0]);z.push([A[0]+(over-A[1])/k,over],[over,A[1]+k*(over-A[0])])}
-        if(z.length<2)return;let P=[[over,over],...z];const x1=Math.max(...P.map(p=>p[0])),z1=Math.max(...P.map(p=>p[1]));P=ptsR(P.map(p=>[q.m.side==='R'?x1-p[0]:p[0]-over,p[1]-over]));const X=q.m.side==='R'?q.X+W-x1:q.X+over;
-        gen.push({key:'wtc'+q.no,name:'Столешница: вставка в угол',mat:'wt',fil:1,code:G.mat.w,w,X:r1(X),x:0,y:h.legs+h.lowH,z:over,sx:r1(x1-over),sy:h.wt,sz:r1(z1-over),L:r1(x1-over),B:r1(z1-over),T:h.wt,e:[0,0,0,0],note:q.m.cc?'вогнутая кромка, на стяжках':'скос, на стяжках',or:'H',poly:P,sg:P.map((p,i)=>['l',...p,...P[(i+1)%P.length]])})});
-      if(w!=='A'&&!rn.length){const sd=w==='B'?'L':'R',ca=L.res.A.low.find(o=>o.m.corner==='L'&&o.m.side===sd);if(ca){const l=(ca.m.WB||ca.m.W)-over;if(l>5)gen.push({key:'wt'+w,name:`Столешница, стена ${w}`,mat:'wt',code:G.mat.w,w,X:w==='B'?LL-(ca.m.WB||ca.m.W):over,x:0,y:h.legs+h.lowH,z:0,sx:r1(l),sy:h.wt,sz:over,L:r1(l),B:over,T:h.wt,e:[0,0,0,0],note:'покупная столешница',or:'H'})}}}
+        if(b-a>5){const g={key,name:`Столешница${rn.length>1?' '+(i+1):''}, стена ${w}`,wn:rn.length>1?i+1:0,jl,jr,l0:r1(b0[1]-b0[0]),mat:'wt',code:E.c||G.mat.w,w,X:r1(a),x:0,y:h.legs+h.lowH,z:0,sx:r1(b-a),sy:h.wt,sz:over,L:r1(b-a),B:r1(over+sm),T:h.wt,e:[0,0,0,0],note:'покупная столешница',or:'H'};
+          if(rl||rr||bw.length){const o=wtOutline(g.sx,over,rl,rr,bw);g.poly=o.poly;g.sg=o.sg;g.rl=r1(rl);g.rr=r1(rr);g.sm=r1(sm);g.note+=[rl?`, слева R${g.rl}`:'',rr?`, справа R${g.rr}`:'',bw.length?', перед по дуге':''].join('')}wtPut(g,M.filter(q=>q.m.kind!=='gap'||q.m.hob||q.m.sk),LL)}});
+      if(w==='A')R.low.filter(q=>q.m.corner==='diag'&&q.m.lvl==='low'&&q.c.off&&!q.m.free2).forEach(q=>wtL.push(()=>{ // вставка столешницы в скошенный или вогнутый угол
+        const sB=q.m.side==='R'?'C':'B',Lb=gen.filter(g=>g.mat==='wt'&&g.w===sB&&!g.fil),oz=q.m.side==='R'?wtA.R:wtA.L,ox=Lb.length?Lb[sB==='C'?0:Lb.length-1].sz:+G.wtD,W=q.wd,WB=q.m.WB||q.m.W,fk=q.c.off(-(Math.min(ox,oz)-q.c.d.front)),z=[];if(q.m.cc)fk.forEach(p=>{if(p[0]>=ox-.5&&p[1]>=oz-.5)z.push(p)});else{const[A,B]=fk,k=(B[1]-A[1])/(B[0]-A[0]);z.push([A[0]+(oz-A[1])/k,oz],[ox,A[1]+k*(ox-A[0])])}
+        if(z.length<2||z.some(p=>p[0]<ox-.5||p[1]<oz-.5))return;let P=[[ox,oz],...z];const x1=Math.max(...P.map(p=>p[0])),z1=Math.max(...P.map(p=>p[1]));P=ptsR(P.map(p=>[q.m.side==='R'?x1-p[0]:p[0]-ox,p[1]-oz]));const X=q.m.side==='R'?q.X+W-x1:q.X+ox;
+        const key='wtc'+q.no;wtPut({key,jl:true,jr:true,name:'Столешница: вставка в угол',mat:'wt',fil:1,code:wtE(key).c||G.mat.w,w,X:r1(X),x:0,y:h.legs+h.lowH,z:r1(oz),sx:r1(x1-ox),sy:h.wt,sz:r1(z1-oz),L:r1(x1-ox),B:r1(z1-oz),T:h.wt,e:[0,0,0,0],note:q.m.cc?'вогнутая кромка, на стяжках':'скос, на стяжках',or:'H',poly:P,sg:P.map((p,i)=>['l',...p,...P[(i+1)%P.length]])},[],1e9)}));
+      if(w!=='A'&&!rn.length){const sd=w==='B'?'L':'R',ca=L.res.A.low.find(o=>o.m.corner==='L'&&o.m.side===sd);if(ca){const key='wt'+w,E=wtE(key),over=wtDp(key),oA=w==='B'?wtA.L:wtA.R,l0=(ca.m.WB||ca.m.W)-oA,ov=+(w==='B'?E.l:E.r)||0,l=Math.max(50,l0+ov);if(l0>5)wtPut({key,jl:w==='C',jr:w==='B',l0:r1(l0),nor:1,name:`Столешница, стена ${w}`,mat:'wt',code:E.c||G.mat.w,w,X:r1(w==='B'?LL-oA-l:oA),x:0,y:h.legs+h.lowH,z:0,sx:r1(l),sy:h.wt,sz:over,L:r1(l),B:over,T:h.wt,e:[0,0,0,0],note:'покупная столешница',or:'H'},[],LL)}}}
     if(G.ledUnder){const rn=runs(R.up,q=>q.m.kind==='cab'&&!q.m.hood&&!(q.m.rd&&q.m.rd.type==='end'));rn.forEach(r=>{const l=r[1]-r[0];gen.push({key:'led'+w+r[0],vis:'led',w,X:r[0]+10,x:0,y:h.upY-7,z:du.dc*+0+ (du.f0-60),sx:l-20,sy:6,sz:12});hw.push({n:'LED-лента под верхними шкафами',q:r1(l/1000),note:'м'})})}
   });
+  wtL.forEach(f=>f());
   {const pr={G,L,mods};slGen(S,pr,gen,hw,warn)}
   const hwSum=[];const addH=x=>{const e=hwSum.find(y=>y.n===x.n&&y.note===x.note);if(e)e.q=r1(e.q+x.q);else hwSum.push({...x})};
   mods.forEach(o=>o.c.hw.forEach(addH));hw.forEach(addH);
@@ -613,7 +622,7 @@ function project(S){
   mods.forEach(o=>o.c.parts.forEach((p,i)=>{p.no=`${o.no}.${i+1}`;p.pi=i+1;if(!p.buy)list.push({...p,mod:o.no,mid:o.m.id})}));
   gen.filter(p=>!p.vis).forEach((p,i)=>{p.no=`Общ.${i+1}`;if(p.mat!=='wt'&&!p.buy)list.push({...p,mod:0})});
   const wts=gen.filter(g=>g.mat==='wt');mods.forEach(o=>o.c.parts.filter(p=>p.wt).forEach(p=>wts.push(Object.assign(p,{w:o.w,cuts:[],bar:1,sx0:p.sz,sz0:p.sx}))));
-  return{L,G,h,mods,gen,hw:hwSum,warn,list,wts}}
+  return{L,G,h,mods,gen,hw:hwSum,warn,list,wts,wtOff,redo}}
 
 // ---------- раскрой (гильотинный) ----------
 function nestGroup(items,SW,SH,G,canRot){
