@@ -56,10 +56,16 @@ A('Маска','f',160,600,500,(x,y,z)=>{const f=PAT.poly(MASK),Z=2*z-1,Y=2*y-1,
 A('Сердце','f',300,600,600,(x,y,z)=>{const X=(2*z-1)*1.15,Y=(2*y-1)*1.15+.2,h=(X*X+Y*Y-1)**3-X*X*Y**3;return max(h*.2,abs(x)-.95*sqrt(max(0,min(1,-h*2))))});
 A('Шар-волна','f',500,500,500,(x,y,z)=>hypot(x,2*z-1,2*y-1)-1+.05*sin(y*25),'Шар с кольцевыми волнами.');
 A('Волна-скульптура','f',300,600,900,(x,y,z)=>{const s=.25+.6*sm(.1,.75,z)*(1-sm(.75,1,z)*.4),c=.3*sm(.6,.85,z);return max(y-s-c*sin(x*3),-y,abs(x)-.9)},'Застывшая волна на подставке.');
+/* ---------- своя модель из простых тел (её собирает ИИ) ---------- */
+// prim: {W,H,L,s:[{k:'e'|'b'|'c',p:[x,y,z],r:[..],q:[x,y,z],m:'+'|'-',g}]} в мм; x поперёк рёбер от середины, y вверх от пола, z от задней кромки
+const fixPrim=o=>{if(!o||typeof o!=='object'||!Array.isArray(o.s))return null;const n=(v,a,b,d)=>isFinite(+v)&&v!=null&&v!==''?max(a,min(b,+v)):d,v3=(a,d)=>Array.isArray(a)?[0,1,2].map(i=>n(a[i],-4000,4000,d)):[d,d,d];const s=o.s.slice(0,60).filter(a=>a&&typeof a==='object').map(a=>{const k=['e','b','c'].includes(a.k)?a.k:'e',r=Array.isArray(a.r)?a.r:[a.r,a.r,a.r],c={k,p:v3(a.p,0),r:[0,1,2].map(i=>n(r[i]??r[0],1,3000,30)),m:a.m==='-'?'-':'+',g:n(a.g,0,300,0)};if(k==='c')c.q=v3(a.q,0);if(k!=='c'&&a.a)c.a=n(a.a,-180,180,0);return c});return s.some(a=>a.m==='+')?{W:n(o.W,60,4000,300),H:n(o.H,60,3000,300),L:n(o.L,60,4000,300),s}:null};
+const primF=o=>{const S=o.s.map(a=>{const w=a.a*PI/180||0;return{...a,ca:cos(w),sa:sin(w)}}),one=(a,X,Y,Z)=>{if(a.k==='c'){const ex=a.q[0]-a.p[0],ey=a.q[1]-a.p[1],ez=a.q[2]-a.p[2],k=max(0,min(1,((X-a.p[0])*ex+(Y-a.p[1])*ey+(Z-a.p[2])*ez)/(ex*ex+ey*ey+ez*ez||1)));return hypot(X-a.p[0]-ex*k,Y-a.p[1]-ey*k,Z-a.p[2]-ez*k)-(a.r[0]+(a.r[1]-a.r[0])*k)}let x=X-a.p[0],y0=Y-a.p[1],z0=Z-a.p[2],z=z0*a.ca+y0*a.sa,y=y0*a.ca-z0*a.sa;const[p,q,r]=a.r;if(a.k==='e'){const k0=hypot(x/p,y/q,z/r),k1=hypot(x/p/p,y/q/q,z/r/r);return k1<1e-9?-min(p,q,r):k0*(k0-1)/k1}x=abs(x)-p;y=abs(y)-q;z=abs(z)-r;return hypot(max(x,0),max(y,0),max(z,0))+min(max(x,y,z),0)};
+  return(x,y,z)=>{const X=x*o.W/2,Y=y*o.H,Z=z*o.L;let d=1e6;for(const a of S){const v=one(a,X,Y,Z);if(a.m==='-')d=max(d,-v);else if(a.g>0){const h=max(0,min(1,.5+.5*(v-d)/a.g));d=d>1e5?v:v+(d-v)*h-a.g*h*(1-h)}else d=min(d,v)}return max(d,-Y)/o.H}};
+L.push({n:'Своя модель',gr:'ai',ai:1,W:300,H:300,L:300,s:'Собрана по вашему описанию.',f:()=>1});
 /* ---------- построение ---------- */
 function dims(S,k){const v=S.v[k],o=S.ob,big=max(o.W,o.H,o.L),q=k==='big'?1:min(1,v.L/big),W=o.W*q,H=o.H*q,Ln=o.L*q;return{k,q,W,H,L:Ln,D:Ln,A:W,B:H,t:v.t,gap:v.gap,tb:v.tb,cl:v.cl,e:max(.18,min(1.2,H/1000)),hb:0,sd:0,f:0,ts:0,st:0,z0:0,d:k==='a1'?0:v.tool.d,dog:'none',hz:false,raised:false,rod:k==='big'?(o.rod||8)+.5:3.4}}
-function sdf(S,d){const T=L[S.ob.t]||L[0],o=S.ob,bu=o.bulge/100*.07,P=(o.pts||[]).map(p=>({y:p.y,z:p.z,a:p.a/100*.16,r2:(p.r/100)**2}));K=d.L/d.H;
-  return(x,y,z)=>{let v=T.f(x,y,z)-bu;for(const p of P){const dy=y-p.y,dz=(z-p.z)*K;v-=p.a*exp(-(dy*dy+dz*dz)/p.r2)}return v}}
+function sdf(S,d){const T=L[S.ob.t]||L[0],o=S.ob,bu=o.bulge/100*.07,P=(o.pts||[]).map(p=>({y:p.y,z:p.z,a:p.a/100*.16,r2:(p.r/100)**2}));K=d.L/d.H;const F=T.ai&&o.prim?primF(o.prim):T.f;
+  return(x,y,z)=>{let v=F(x,y,z)-bu;for(const p of P){const dy=y-p.y,dz=(z-p.z)*K;v-=p.a*exp(-(dy*dy+dz*dz)/p.r2)}return v}}
 // изолинии на сетке: возвращает петли [[u=y,v=z],...] в мм
 function iso(G,ny,nz,ys,zs){const at=(j,i)=>G[j*nz+i],segs=[],P=new Map();
   const H=(j,i)=>{const k='h'+j+'_'+i;if(!P.has(k)){const a=at(j,i),b=at(j,i+1),t=a/(a-b);P.set(k,[ys[j],zs[i]+(zs[i+1]-zs[i])*t])}return k},Vv=(j,i)=>{const k='v'+j+'_'+i;if(!P.has(k)){const a=at(j,i),b=at(j+1,i),t=a/(a-b);P.set(k,[ys[j]+(ys[j+1]-ys[j])*t,zs[i]])}return k};
@@ -92,6 +98,6 @@ function build(S,k,fast){const d=dims(S,k),warn=[],{t,W,H}=d,f=sdf(S,d);let n=ma
   if(gap<(k==='a1'?1.6:3))warn.push('Просвет между рёбрами меньше 3 мм: втулки будут слишком короткими.');
   const holes=[],rl=rods.map(o=>({...o,x0:o.a*pitch-2*t,x1:o.b*pitch+3*t,len:(o.b-o.a)*pitch+t+4*t}));
   return{obj:true,d,n,pitch,gap,parts,bands:[],holes,rods:rl,warn,x0:0,LA:W,W,H,area:vol/t,Z:null}}
-return{L,dims,build,sdf}})();
+return{L,dims,build,sdf,fixPrim,AI:L.length-1}})();
 OBJ.thumb=(c,i)=>{const T=OBJ.L[i],x=c.getContext('2d'),w=c.width,h=c.height,s=Math.min(w/T.L,h/T.H)*.9,ox=(w-T.L*s)/2,oy=(h-T.H*s)/2,D=x.createImageData(w,h),S0={ob:{t:i,bulge:0,pts:[]}},f=OBJ.sdf(S0,{L:T.L,H:T.H});
   for(let py=0;py<h;py++)for(let px=0;px<w;px++){const z=(px-ox)/(T.L*s),y=1-(py-oy)/(T.H*s);if(z<0||z>1||y<0||y>1)continue;let v=1e9;for(const q of[-.85,-.4,0,.4,.85])v=Math.min(v,f(q,y,z));if(v<0){const k=(py*w+px)*4,sh=Math.max(0,Math.min(1,-v*6));D.data[k]=180+60*sh;D.data[k+1]=130+50*sh;D.data[k+2]=80+30*sh;D.data[k+3]=255}}x.putImageData(D,0,0)};

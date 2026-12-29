@@ -56,7 +56,7 @@ const circ=(x,y,r)=>{const p=[];for(let i=0;i<20;i++)p.push([x+r*Math.cos(i*Math
 function bones(cs,d,ax){if(d.dog==='none'||!d.d)return[];const r=d.d/2+.05;return cs.map(([u,v,a,b])=>d.dog==='diag'?circ(u+a*r*.7071,v+b*r*.7071,r):(d.dog==='side')===(ax==='u')?circ(u+a*r,v,r):circ(u,v+b*r,r))}
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
 /* ---------- сборка модели ---------- */
-function build(S,k,fast){if(S.type==='obj')return OBJ.build(S,k,fast);const d=dims(S,k),warn=[],{t,tb,A,B,cl}=d;let n=Math.max(3,Math.floor((A+d.gap)/(t+d.gap)));n=Math.min(n,260);const pitch=(A-t)/(n-1),gap=pitch-t;
+function build(S,k,fast){if(S.type==='con')return CON.build(S,k,fast);if(S.type==='obj')return OBJ.build(S,k,fast);const d=dims(S,k),warn=[],{t,tb,A,B,cl}=d;let n=Math.max(3,Math.floor((A+d.gap)/(t+d.gap)));n=Math.min(n,260);const pitch=(A-t)/(n-1),gap=pitch-t;
   let as=Array.from({length:n},(_,i)=>i*pitch+t/2);
   // где идут опорные пояса
   const sh=S.shape,fr=sh==='round'||sh==='hex'?[.4,.6]:sh==='arch'?[.18,.52]:B>1400*Math.max(.3,d.q)&&d.q>.6?(sh==='rect'?[.12,.5,.88]:[.21,.5,.79]):sh==='rect'?[.2,.8]:[.24,.76],half=S.mount==='lock'||S.mount==='panel'?d.hb*.55+d.f:d.hb*.6+d.f,bands=fr.map(q=>q*B);
@@ -109,7 +109,7 @@ function big(P){if(P.length<2)return P;let m=0;P.forEach((p,i)=>{if(C.area(p)>C.
 const fmt=v=>String(+(+v).toFixed(2)).replace('.',',');
 /* ---------- деление длинных деталей ---------- */
 function split(m,S,k){const v=S.v[k],d=m.d,mg=v.mg,Lx=Math.max(v.sw,v.sh)-2*mg-.5,Ly=Math.min(v.sw,v.sh)-2*mg-.5,out=[];let cuts=0;const rc=Math.max(.6,(d.d||1.2)/2+.1);
-  for(const p of m.parts){const b=C.bbox(p.polys),L=b[2]-b[0],h=b[3]-b[1];
+  for(const p of m.parts){if(p.kind==='con'){const q=CON.split(p,m,S,k);cuts+=q.length-1;out.push(...q);continue}const b=C.bbox(p.polys),L=b[2]-b[0],h=b[3]-b[1];
     if(p.kind==='panel'){const o=[[Lx,Ly],[Ly,Lx]].map(([x,y])=>[Math.ceil(L/x),Math.ceil(h/y),x,y]).sort((a,b)=>a[0]*a[1]-b[0]*b[1])[0];if(o[0]*o[1]===1){out.push(p);continue}
       const xs=[b[0]-1],ys=[b[1]-1];while(b[2]-xs[xs.length-1]>o[2]){const lim=xs[xs.length-1]+Math.min(o[2]-1,L/Math.max(1,o[0])+m.pitch);let q=0;for(let i=0;i<m.n-1;i++){const c=i*m.pitch+d.t+m.gap/2;if(c<lim)q=c}if(q<=xs[xs.length-1]+5)break;xs.push(q)}xs.push(b[2]+1);
       const ban=m.bands.map(y=>[y-d.hb/2-d.f*2-4,y+d.hb/2+d.f*3+4]);while(b[3]-ys[ys.length-1]>o[3]){let q=ys[ys.length-1]+Math.min(o[3]-1,h/o[1]+5);for(const[a,c]of ban)if(q>a&&q<c)q=a;if(q<=ys[ys.length-1]+5)break;ys.push(q)}ys.push(b[3]+1);let j=0;
@@ -126,7 +126,7 @@ function split(m,S,k){const v=S.v[k],d=m.d,mg=v.mg,Lx=Math.max(v.sw,v.sh)-2*mg-.
     out.push({...p,polys:big(rest),name:`${p.name}.${j+1}`,pc:j+1,of:p})}
   return{parts:out,cuts}}
 /* ---------- номера ---------- */
-function label(p,size,m){if(!(size>1))return;const st=m.d.st,s0=p.pc&&p.kind!=='panel'?p.no+'.'+p.pc:String(p.no),txt=p.kind==='rib'?s0:{beam:'Г',rail:'П',panel:'Щ',batten:'Р'}[p.kind]+(p.kind==='panel'&&p.pc?p.pc:s0),b=C.bbox(p.polys);
+function label(p,size,m){if(!(size>1)||p.same)return;const st=m.d.st,s0=p.pc&&p.kind!=='panel'?p.no+'.'+p.pc:String(p.no),txt=p.kind==='con'?p.lb||s0:p.kind==='rib'?s0:{beam:'Г',rail:'П',panel:'Щ',batten:'Р'}[p.kind]+(p.kind==='panel'&&p.pc?p.pc:s0),b=C.bbox(p.polys);
   for(let z=size;z>=Math.max(2.2,size*.4);z*=.8){const g=C.strokeText(txt,z,{}),q=C.bbox(g.paths.map(a=>a.p)),w=q[2]-q[0],h=q[3]-q[1],pad=z*.22;
     for(let i=0;i<60;i++){const u=b[0]+w/2+pad+(b[2]-b[0]-w-2*pad)*((i*.618+.07)%1);for(const v of p.kind==='rib'?[st+h/2+pad+1,(b[1]+b[3])/2]:[(b[1]+b[3])/2,b[1]+(b[3]-b[1])*.3]){const c=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]].map(([x,y])=>[u+x*(w/2+pad),v+y*(h/2+pad)]);if(c.every(a=>C.inside(a,p.polys))&&!p.polys.some(P=>P.some(a=>Math.abs(a[0]-u)<w/2+pad&&Math.abs(a[1]-v)<h/2+pad))){const ox=(q[0]+q[2])/2,oy=(q[1]+q[3])/2;p.txt=g.paths.map(a=>({c:a.c,p:a.p.map(e=>[e[0]-ox+u,e[1]-oy+v])}));p.txtS=z;return}}}}}
 /* ---------- раскладка по листам ---------- */
@@ -145,12 +145,12 @@ function nest1(parts,v,g,[ww,look,tn]){const SX=Math.max(v.sw,v.sh),SY=Math.min(
     if(!it.length){bad.push(Q[0]);Q=Q.slice(1);continue}Q=rem;const ar=it.reduce((s,i)=>s+Math.abs(C.areaAll(i.p.polys)),0);sheets.push({items:it,w:SX,h:SY,use:ar/(SX*SY),top:Math.max(...sky)})}
   return{sheets,bad}}
 function layout(S,k,m){const v=S.v[k],s=split(m,S,k),g=k==='a1'?2.5:v.tool.d+Math.max(1,v.tool.d*.35),lb=S.label?(k==='a1'?6:Math.max(5,Math.min(16,12*m.d.e+2))):0;s.parts.forEach(p=>label(p,lb,m));
-  const groups=k==='a1'?[0,1,2].map(c=>s.parts.filter(p=>p.col===c)):(v.t===v.tb&&!S.two?[s.parts]:S.two?[0,1,2].map(c=>s.parts.filter(p=>p.col===c)):[s.parts.filter(p=>p.kind==='rib'),s.parts.filter(p=>p.kind!=='rib')]);const sheets=[],bad=[];
+  const groups=k==='a1'?[0,1,2].map(c=>s.parts.filter(p=>p.col===c)):(m.con||v.t===v.tb&&!S.two?[s.parts]:S.two?[0,1,2].map(c=>s.parts.filter(p=>p.col===c)):[s.parts.filter(p=>p.kind==='rib'),s.parts.filter(p=>p.kind!=='rib')]);const sheets=[],bad=[];
   for(const q of groups)if(q.length){const r=nest(q,v,g);r.sheets.forEach(x=>{x.t=q[0].t;x.col=q[0].col;sheets.push(x)});bad.push(...r.bad)}
   return{parts:s.parts,cuts:s.cuts,sheets,bad}}
 // пробник посадки: полоска с пазами разного зазора и язычок
 function tester(S,k){const m=dims(S,k),{t,tb}=m,v=S.v[k],W=Math.max(10,t*2),o=[];const cls=[0,.05,.1,.15,.2,.3],step=t+Math.max(7,t),L=step*6+8,h=Math.max(20,t*2.5),dp=h*.45,cu=[];cls.forEach((c,i)=>{const x=8+i*step;cu.push(rect(x-c,h-dp,x+t+c,h+2));if(m.d)cu.push(...bones([[x-c,h-dp,1,1],[x+t+c,h-dp,-1,1]],{...m,dog:S.dog},'v'))});
   const P=big(C.diff([rect(0,0,L,h)],cu)),I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];const txt=[];cls.forEach((c,i)=>{const g=C.strokeText(String(Math.round(c*100)),Math.max(3.4,t*.9),{});g.paths.forEach(a=>txt.push({c:a.c,p:a.p.map(q=>[q[0]+8+i*step+t/2,q[1]+(h-dp)/2]) }))});
   o.push({kind:'beam',no:1,name:'Пробник: пазы',t:tb,polys:P,txt,M:I,col:2},{kind:'rib',no:1,name:'Пробник: язычок',t,polys:[rect(0,0,h*1.6,h)],M:I,col:0});return nest(o,v,k==='a1'?3:v.tool.d*1.5+1)}
-return{MOUNT,SHAPE,DOG,dims,build,layout,split,nest,surface,field,fmt,tester,extent,circ,image}})();
+return{MOUNT,SHAPE,DOG,bones,dims,build,layout,split,nest,surface,field,fmt,tester,extent,circ,image}})();
 if(typeof module!=='undefined')module.exports=M;

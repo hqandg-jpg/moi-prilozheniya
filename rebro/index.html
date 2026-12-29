@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="РеброКит">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>РеброКит</title>
-<meta name="claude:search" content="Конструктор параметрических панно из фанерных рёбер. 256 узоров по группам, свой рисунок, фото или STL, четыре способа крепления, 3D-вид, разбор, раскрой, PDF-инструкция, файлы для большого ЧПУ, FoxAlien 40×40 и печати на Bambu Lab A1.">
+<meta name="claude:search" content="Конструктор параметрических панно из фанерных рёбер. Лампы, столы и вазы из рёбер по кругу, винтовые полки, мебель на пазах, сборка по описанию. 256 узоров по группам, свой рисунок, фото или STL, четыре способа крепления, 3D-вид, разбор, раскрой, PDF-инструкция, файлы для большого ЧПУ, FoxAlien 40×40 и печати на Bambu Lab A1.">
 <style>
 /* Идея: гипсовая стена мастерской, на ней панно. Тёплый цвет только у дерева, красный — линия реза. Unbounded + Rubik. */
 :root{color-scheme:light dark;--bg:light-dark(#d3d4d3,#1d1e21);--pn:light-dark(#ffffff,#292a2e);--f:light-dark(#ebecec,#383a3f);--ink:light-dark(#1c1d22,#f2f2f0);--mut:light-dark(#5b5e66,#adb0b7);--ac:light-dark(#b3123a,#ff5c7f);--on:light-dark(#fff,#2a0410);--ln:light-dark(#d9dadb,#45474d)}
@@ -54,6 +54,7 @@ input[type=number],input[type=search],select{background:var(--f);border:0;border
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:8px 0}.row label{font-size:13.5px;color:var(--mut);display:grid;align-content:end;gap:3px}.row label>*{color:var(--ink)}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:4px 0;font-size:15px}.tg input{width:24px;height:24px;accent-color:var(--ac);flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:42px;font-size:14px;padding:0 12px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--pn)}.line{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.line button{flex:none}.find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.chips small{opacity:.65;font-size:12.5px;margin-left:3px}
+.cat img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--f);border-radius:10px;margin-bottom:4px}.cat button[aria-pressed=true] img{outline:3px solid var(--ac);outline-offset:1px}textarea{font:inherit;color:inherit;width:100%;background:var(--f);border:0;border-radius:10px;padding:10px 12px;font-size:16px;resize:vertical}
 .big{background:var(--ac)!important;color:var(--on);width:100%;font-weight:700;margin:6px 0;min-height:52px}.wide{width:100%;margin:4px 0}
 .cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px 8px}.cat button{background:none;padding:0;height:auto;text-align:left;font-size:13px;line-height:1.2;border-radius:8px;color:var(--mut)}.cat canvas{display:block;width:100%;aspect-ratio:1;background:var(--f);border-radius:8px;margin-bottom:4px}.cat button[aria-pressed=true]{color:var(--ink);font-weight:700}.cat button[aria-pressed=true] canvas{outline:3px solid var(--ac);outline-offset:-1px}
 .opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.opt button{height:auto;text-align:left;padding:10px 12px;font-size:13px;line-height:1.3;color:var(--mut);display:grid;align-content:start;gap:4px}.opt b{color:var(--ink);font-size:15px}.opt svg{width:100%;height:64px}.opt button[aria-pressed=true]{outline:3px solid var(--ac)}
@@ -75,11 +76,14 @@ table{border-collapse:collapse;width:100%;font-size:14px}td{padding:7px 4px;bord
 <script src="thumb.js"></script>
 <script src="model.js"></script>
 <script src="objects.js"></script>
+<script src="con.js"></script>
+<script src="conthumbs.js"></script>
 <script src="state.js"></script>
 <script src="view.js"></script>
 <script src="bambu3mf.js"></script>
 <script src="files.js"></script>
 <script src="pdf.js"></script>
+<script src="ai.js"></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){
 // новая версия: пока на странице ничего не нажато, включаем её сразу, иначе при следующем открытии
