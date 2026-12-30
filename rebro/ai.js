@@ -8,7 +8,7 @@ const spec=S=>{const v=S.v.big;if(S.type==='con'){const T=CON.L[S.co.t],o=S.co;r
   if(S.type==='obj'){const T=OBJ.L[S.ob.t],o=S.ob;return T.ai&&o.prim?{kind:'solid',name:S.name,W:o.W,H:o.H,L:o.L,t:v.t,gap:v.gap,base:{W:o.prim.W,H:o.prim.H,L:o.prim.L},s:o.prim.s}:{kind:'ribs',model:T.n,name:S.name,W:o.W,H:o.H,L:o.L,t:v.t,gap:v.gap,bulge:o.bulge}}
   return{kind:'panel',name:S.name,pattern:PAT.L[S.pat].n,W:S.W,H:S.H,D:S.D,shape:S.shape,orient:S.orient,t:v.t,gap:v.gap}};
 const prompt=(S,wish,photo,edit)=>`You design plywood objects for a CNC program. ${photo?'A photo is attached: recognise the object and reproduce its construction and proportions. ':''}Choose ONE "kind" that builds the request best and answer with ONE JSON object only, no other text.
-All sizes are millimetres. W = width (x), H = height (y), L = depth (z). "t" = plywood thickness (lamps and vases 6-9, furniture 15-18). "name" = short Russian name. "note" = one short Russian sentence about what you chose.
+All sizes are millimetres. W = width (x), H = height (y), L = depth (z). "t" = plywood thickness (lamps, linear lamps and vases 6-9, furniture 15-18). "name" = short Russian name. "note" = one short Russian sentence about what you chose.
 
 KINDS
 "radial": identical vertical ribs standing around a vertical axis and slotted onto horizontal rings (lamps, round tables, stools, vases, bowls). L=W.
@@ -17,6 +17,8 @@ KINDS
 "layers": horizontal plates stacked on three threaded rods, may twist. L=W.
  p: {"k":"lamp|table|bowl","pr":[six radii as above],"lb":lobes 0-12 (0 circle, 4 square-like),"am":lobe depth % 0-40,"tw":total twist degrees -720..720,"wl":wall % 12-80,"g":gap between layers mm 0-60}
 "spiral": spiral shelf of petals around a post. L=W. p: {"n":shelves 2-24,"tw":total turn degrees,"pw":petal width % 20-80,"po":post radius % 8-30,"ba":base disc % 50-120}
+"beam": long hanging linear lamp: vertical ribs in a row across the length, slotted onto two long strips, LED fixture in a channel below. W = length, H = height, L = width.
+ p: {"n":ribs 6-72,"fm":"oval|hex|boat|drop" cross-section,"am":side wave % 0-40,"wv":waves along the length 0-4,"sy":1 both sides breathe together, 0 snake,"tp":end taper % 0-80,"hs":strip height mm 20-90,"lw":LED width mm,"lh":LED thickness mm,"ly":LED height as % of H 8-60,"lip":0|1 ledges under the LED}
 "round": round wall/floor shelf: two rings, shelves, slats. H=W, L=depth. p: {"rows":shelves 1-8,"rim":rim width % 6-24,"sl":slats 0-120,"dv":0|1 dividers,"seg":0|1 rings from halves}
 "grid": cabinet or shelving on tabs. p: {"cols":1-8,"rows":1-8,"leg":leg height mm 0-400,"back":0|1}
 "frame": two identical side plates joined by boards with tabs (chairs, stools, benches, desks, ladder shelves, simple houses, racks).
@@ -27,7 +29,7 @@ KINDS
 "ribs": ready rib model. "model": one of ${OBJ.L.filter(o=>!o.ai).map(o=>o.n).join('; ')}. "bulge" -60..100, "gap".
 "panel": wall panel. "pattern": one of ${PAT.L.map(p=>p.n).join('; ')}. "D" depth 30-400, "shape" ${Object.keys(M.SHAPE).join('|')}, "orient" v|h, "gap".
 
-Prefer radial/layers/spiral/round/grid/frame when the object fits them, "ribs" or "panel" when a ready item matches, "solid" for everything else.
+Prefer beam/radial/layers/spiral/round/grid/frame when the object fits them, "ribs" or "panel" when a ready item matches, "solid" for everything else.
 EXAMPLES
 {"kind":"radial","name":"Лампа-капля","note":"Рёбра по кругу, низ шире верха.","W":420,"H":460,"L":420,"t":9,"p":{"k":"lamp","n":30,"wd":15,"pr":[0.5,0.92,1,0.8,0.55,0.4],"rg":2}}
 {"kind":"frame","name":"Скамья","note":"Две боковины и сиденье.","W":1000,"H":450,"L":360,"t":18,"p":{"side":[[4,0],[24,0],[34,26],[66,26],[76,0],[96,0],[90,100],[10,100]],"b":[{"y":100,"z0":0,"z1":100,"o":1}],"c":[{"z":46,"y0":48,"y1":86}]}}
