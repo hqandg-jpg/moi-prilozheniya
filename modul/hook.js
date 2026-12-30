@@ -26,11 +26,11 @@ const hHalf=h=>h.type==='clip'?Math.max(h.w/2,h.dia/2+h.th+1):h.w/2;
 const hMinPitch=h=>Math.ceil(2*hHalf(h)+(h.mount==='screw'?h.sd*2+4:h.mount==='magnet'?h.md+4:8));
 function fixHook(q){ const D=newHook(HKS[q?.preset]?q.preset:'fold'); q=q&&typeof q==='object'?q:{}; const R={...D,...q}, c=(k,a,b)=>R[k]=clamp(R[k],a,b,D[k]);
   if(!HT[R.type]) R.type='fold'; if(!['screw','tape','magnet','skadis'].includes(R.mount)) R.mount='screw'; if(!['print','rod'].includes(R.axis)) R.axis='print'; if(!['rhomb','comb','solid'].includes(R.fill)) R.fill='rhomb';
-  c('sd',3,6); c('md',6,12); c('mh',1,5); c('r',1,30); c('n',1,8); R.n|=0; c('tilt',0,45); c('dia',8,60); c('Dt',3,80); c('back',10,120); c('F',40,215); c('d1',8,90); c('d2',8,90); c('PH',30,160); c('mb',8,120); R.mb=Math.min(R.mb,R.PH-22);
-  if(R.type==='fold'){ c('L',30,150); c('H',28,150); c('T',8,20); R.T=Math.min(R.T,Math.floor(R.L/3.2)); R.T=Math.max(8,R.T); c('g',6,120); R.g=Math.min(R.g,Math.round(R.L-R.T/2-hLt(R)-9)); c('lip',8,140); R.lip=Math.min(R.lip,R.H-1); R.r=Math.min(R.r,10); while(R.n>1&&G.foldLen(R)>246) R.n--; }
+  c('sd',3,6); c('md',6,12); c('mh',1,5); c('r',1,30); c('n',1,12); R.n|=0; c('tilt',0,45); c('dia',8,60); c('Dt',3,80); c('back',10,120); c('F',40,215); c('d1',8,90); c('d2',8,90); c('PH',30,160); c('mb',8,120); R.mb=Math.min(R.mb,R.PH-22);
+  if(R.type==='fold'){ c('L',30,150); c('H',28,150); c('T',8,20); R.T=Math.min(R.T,Math.floor(R.L/3.2)); R.T=Math.max(8,R.T); c('g',6,120); R.g=Math.min(R.g,Math.round(R.L-R.T/2-hLt(R)-9)); c('lip',8,140); R.lip=Math.min(R.lip,R.H-1); R.r=Math.min(R.r,10); }
   else { c('w',R.type==='clip'?10:8,45); c('th',R.type==='clip'?2:3,20); c('L',12,180); c('lip',3,120); c('t',5,12); if(R.mount==='magnet') R.t=Math.max(R.t,R.mh+1.2);
     if(R.type==='s') R.th=Math.min(R.th,16); if(R.type==='j') R.L=Math.max(R.L,Math.ceil(R.th*1.5+8)); if(R.type==='door') R.L=Math.max(R.L,Math.ceil(2*R.th+8)); if(isPlate(R)){ if(R.type!=='clip') R.th=Math.min(R.th,(R.PH-R.mb)*.4);
-      c('side',R.mount==='magnet'?R.md+5:R.mount==='screw'?R.sd*2+5:8,60); if(R.mount==='skadis'&&R.n===1) R.side=Math.max(R.side,Math.ceil(28-hHalf(R))); c('pitch',hMinPitch(R),200); while(R.n>1&&hPlateW(R)>246) R.n--; R.side=Math.min(R.side,Math.max(8,(246-2*hHalf(R)-(R.n-1)*R.pitch)/2)); R.r=Math.min(R.r,R.PH/2-1); } }
+      c('side',R.mount==='magnet'?R.md+5:R.mount==='screw'?R.sd*2+5:8,60); if(R.mount==='skadis'&&R.n===1) R.side=Math.max(R.side,Math.ceil(28-hHalf(R))); c('pitch',hMinPitch(R),200); R.side=Math.min(R.side,Math.max(8,(246-2*hHalf(R))/2)); R.r=Math.min(R.r,R.PH/2-1); } }
   R.slot={...D.slot,...(q.slot||{})}; for(const k in R.slot) R.slot[k]=clamp(R.slot[k],0,3,0)|0; R.colors=[0,1,2,3].map(i=>/^#[0-9a-f]{6}$/i.test(R.colors?.[i])?R.colors[i]:D.colors[i]); return R; }
 const hLt=h=>Math.max(5,Math.min(12,h.L*.13)), hBt=h=>Math.max(6,h.H*.2);
 const hPlateW=h=>(h.n-1)*h.pitch+2*hHalf(h)+2*h.side;
@@ -41,7 +41,12 @@ const foldBase=h=>h.mount==='skadis'?4:h.mount==='magnet'?h.mh+1.2:3.4;
 
 // где поставить крючки SKÅDIS: шаг сетки, мимо занятых мест
 const skSlots=(W,p,busy,m)=>{ let best=null; for(let o=0;o<p;o+=.5){ const xs=[]; for(let x=o;x<W;x+=p) if(x>=m&&x<=W-m&&!busy.some(([a,b])=>x>a&&x<b)) xs.push(x); if(!xs.length) continue; const sp=xs[xs.length-1]-xs[0],sc=Math.min(xs.length,2)*1000+sp*2+xs.length-Math.abs((xs[0]+xs[xs.length-1])/2-W/2); if(!best||sc>best.sc) best={sc,xs}; } return best?best.xs:[]; };
-G.hookDims=S=>{ const h=S.hk,cl=S.cl,M=S.mount,nh=M.sh-9,d={mz:[0],hz:[],hx:[],xs:[],scr:[]};
+// не помещается на стол A1 — делим на несколько корпусов или планок, которые ставятся рядом
+const hSegs=h=>{ if(!hasMount(h)) return[1]; let m=h.n; while(m>1&&(h.type==='fold'?G.foldLen({...h,n:m},.4):hPlateW({...h,n:m}))>246) m--; const k=Math.ceil(h.n/m); return Array.from({length:k},(_,i)=>Math.floor(h.n/k)+(i<h.n%k?1:0)); };
+const segState=(S,i)=>{ const g=hSegs(S.hk); return{...S,hk:{...S.hk,n:hasMount(S.hk)?g[i]:S.hk.n},decor:i?{...S.decor,hook:[]}:S.decor}; };
+G.hookDims=S=>{ const N=hSegs(S.hk).length,D=Array.from({length:N},(_,i)=>segDims(segState(S,i))),p=S.mount.pitch,r={...D[0],xs:[],hx:[],scr:[],ox:[],D2:D,segs:N,minHx:Math.min(...D.map(d=>d.hx.length))}; let x=0;
+  D.forEach((d,i)=>{ if(i){ x+=.5; if(d.hx.length&&D[0].hx.length) x+=((D[0].hx[0]-d.hx[0]-x)%p+p)%p; } r.ox.push(x); r.xs.push(...d.xs.map(v=>v+x)); r.hx.push(...d.hx.map(v=>v+x)); r.scr.push(...d.scr.map(q=>[q[0]+x,q[1]])); x+=d.W; }); r.W=x; r.full=[x,r.D]; return r; };
+const segDims=S=>{ const h=S.hk,cl=S.cl,M=S.mount,nh=M.sh-9,d={mz:[0],hz:[],hx:[],xs:[],scr:[]};
   if(h.type==='fold'){ const c=foldCell(h,cl); d.b=foldBase(h); d.Hi=h.H+.8; d.H=d.Hi+2*HC.tw; d.W=+G.foldLen(h,cl).toFixed(3); d.zh=d.b+HC.gz+h.T/2; d.De=d.b+HC.gz+h.T+.6; d.c=c; d.D=d.b+HC.gz+h.T/2+h.L; d.reach=d.D;
     for(let i=0;i<h.n;i++){ const x0=HC.tw+i*c.step, xh=x0+.8+h.L; d.xs.push(xh); const a=x0+Math.max(7,h.md/2+1), b=xh-h.T/2-Math.max(6.5,h.md/2+1), y=d.Hi/2-Math.max(6.5,h.sd+2); d.scr.push(...(h.n===1?[[a,-y],[a,y],[b,-y],[b,y]]:[[a,-y],[b,y]])); }
     if(h.mount==='skadis'){ const busy=[]; d.xs.forEach(xh=>busy.push([xh+c.e-5,xh+c.e+HC.te+HC.fin+HC.tw+3.2])); d.hx=skSlots(d.W,M.pitch,busy,HC.tw+3.2); d.hz=[d.H/2+d.Hi/2-nh+3]; } }
@@ -51,7 +56,7 @@ G.hookDims=S=>{ const h=S.hk,cl=S.cl,M=S.mount,nh=M.sh-9,d={mz:[0],hz:[],hx:[],x
   else { const b=onePiece(h).b; d.W=h.w; d.D=b.max[0]-b.min[0]; d.H=b.max[1]-b.min[1]; d.b0=b.min; d.u1=b.max[0]; d.reach=h.type==='door'?h.L:d.D; }
   if(h.mount!=='skadis') { d.hx=[]; d.hz=[]; } d.full=[d.W,d.D]; return d; };
 G.hookState=S=>{ const h=S.hk; return{...S,colors:h.colors,slot:{...S.slot,...h.slot,hplate:h.slot.plate},mods:[{h:40,label:'',zones:[]}],mount:{...S.mount,type:hasMount(h)&&h.mount==='skadis'?'skadis':'none'},feet:false}; };
-G.hookSurf=S=>{ const h=S.hk; return isPlate(h)?[hPlateW(h),h.PH]:[100,50]; };
+G.hookSurf=S=>{ const h=S.hk; return isPlate(h)?[hPlateW({...h,n:hSegs(h)[0]}),h.PH]:[100,50]; };
 // занятые места на планке (x вправо, y вверх от центра)
 G.hookZones=(S,d)=>{ const h=S.hk,r=[],X=d.W/2; for(const x of d.xs) r.push(['r',x-X-h.w/2,h.mb-h.PH/2,x-X+h.w/2,h.PH/2]); if(h.mount==='screw') for(const [x,y] of d.scr) r.push(['c',x-X,y,h.sd+.2]); if(h.mount==='skadis'&&d.hz.length) for(const x of d.hx) r.push(['r',x-X-S.mount.sw/2-.2,d.hz[0]-18.9-h.PH/2,x-X+S.mount.sw/2+.2,d.hz[0]-7.5+S.mount.sh-9+4.4-h.PH/2]); return r; };
 
@@ -115,16 +120,17 @@ B.harm=(S,d)=>{ const h=S.hk,w=h.w,q1=h.t-hSkin(h)-.25,len=h.PH-h.mb-.3;
 B.hone=(S,d)=>{ const h=S.hk; return{bodies:[{slot:h.slot.arm,man:ext(onePiece(h).c,h.w),st:1}],A:[0,-1,0,0, 0,0,1,0, -1,0,0,0, h.w,d.u1,-d.b0[1],1]}; };
 Object.assign(NAMES,{hframe:'Корпус крючка',hfold:'Откидной крючок',haxis:'Ось',hplate:'Планка',harm:'Крючок',hone:'Крючок'});
 
-G.buildHook=S=>{ const h=S.hk,d=G.hookDims(S),{U,I,put}=putter(S,d,{hplate:[[0,.35,0],[0,-.3,0]]}); const {colors,preset,...geo}=h,D=[geo,S.cl,S.mount]; const piv=(x)=>I[I.length-1].piv=[x,d.D-d.zh];
-  if(h.type==='fold'){ put('hframe',{},D,tr(0,0,0),0,[0,0,0],'base'); d.xs.forEach((x,i)=>{ put('hfold',{},D,tr(x,0,0),0,[0,-.9,0],'arm'); piv(x); if(h.axis==='print') put('haxis',{},D,tr(x,0,0),0,[0,0,.7],'axis'); }); }
-  else if(isPlate(h)){ put('hplate',{},[D,S.decor.hook,S.ink,S.ci,S.print.q,JSON.stringify(S.decor.hook).includes('{label}')&&S.name],tr(0,0,0),0,[0,0,0],'base'); for(const x of d.xs) put('harm',{},D,tr(x,0,0),0,[0,-.35,.9],'arm'); }
+G.buildHook=S=>{ const h=S.hk,d=G.hookDims(S),{U,I,put,use}=putter(S,d,{hplate:[[0,.35,0],[0,-.3,0]]}); const piv=(x)=>I[I.length-1].piv=[x,d.D-d.zh];
+  const all=d; all.D2.forEach((d,si)=>{ const S1=segState(S,si),ox=all.ox[si],{colors,preset,...geo}=S1.hk,D=[geo,S.cl,S.mount]; use(S1,d);
+  if(h.type==='fold'){ put('hframe',{},D,tr(ox,0,0),0,[0,0,0],'base'); d.xs.map(x=>x+ox).forEach(x=>{ put('hfold',{},D,tr(x,0,0),0,[0,-.9,0],'arm'); piv(x); if(h.axis==='print') put('haxis',{},D,tr(x,0,0),0,[0,0,.7],'axis'); }); }
+  else if(isPlate(h)){ put('hplate',{},[D,S1.decor.hook,S.ink,S.ci,S.print.q,JSON.stringify(S1.decor.hook).includes('{label}')&&S.name],tr(ox,0,0),0,[0,0,0],'base'); for(const x of d.xs) put('harm',{},D,tr(x+ox,0,0),0,[0,-.35,.9],'arm'); }
   else put('hone',{},D,tr(0,0,0),0,[0,0,0],'arm');
-  if(d.hz.length) for(const x of d.hx) put('hook',{},[D],tr(x,0,d.hz[0]),0,[0,.6,0],'sk');
+  if(d.hz.length) for(const x of d.hx) put('hook',{},[S.mount,h.slot],tr(x+ox,0,d.hz[0]),0,[0,.6,0],'sk'); });
   return{parts:[...U.values()].sort((x,y)=>(x.kind==='ins')-(y.kind==='ins')),inst:I,d,S,hook:true}; };
 // пробник: один маленький крючок с теми же зазорами
 G.hookTest=S=>{ const h=S.hk; return{...S,mount:{...S.mount,type:'none'},decor:{...S.decor,hook:[]},hk:fixHook({...h,n:1,mount:'tape',...(h.type==='fold'?{L:30,H:28,T:Math.min(h.T,9),lip:12,g:9,r:6}:h.type==='clip'?{PH:30,mb:8,side:8}:{type:'j',L:Math.min(h.L,25),PH:30,mb:8,lip:6,th:5,side:8})})}; };
 // ориентир нагрузки на один крючок, кг: изгиб с запасом и предел крепления. Это расчёт, а не испытание
 G.hookLoad=S=>{ const h=S.hk,sg=7; const bend=(b,t,arm)=>sg*b*t*t/6/Math.max(4,arm)/9.81; let k;
   if(h.type==='fold'){ const f=h.fill==='solid'?1:.5; k=Math.min(bend(h.T,hBt(h),h.g*.5)*f*1.6,2.2*h.H/h.L*4); } else if(h.type==='clip') k=1.5; else if(h.type==='s') k=bend(h.w,h.th,Math.max(h.d1,h.d2)/2+h.th/2); else if(h.type==='door') k=bend(h.w,h.th,h.L/2); else k=bend(h.w,h.th,h.type==='coat'?h.L*.5:h.L*.45);
-  const cap=!hasMount(h)?10:h.mount==='screw'?10:{skadis:4,tape:1.5,magnet:1.5}[h.mount]/h.n; k=Math.min(k,cap); return k<1?Math.max(.1,Math.floor(k*10)/10):Math.floor(k*2)/2; };
-G.hookWarn=(S,m)=>{ const h=S.hk,d=m.d,w=[]; if(hasMount(h)&&h.mount==='skadis'){ if(!d.hx.length) w.push('Крючки SKÅDIS не помещаются. Сделайте планку шире или выше.'); else if(d.hx.length===1) w.push('Помещается только один крючок SKÅDIS, планка может качаться. Чтобы встали два, нужна ширина от 56 мм.'); } if(h.type==='door'&&h.th>4) w.push(`Сверху двери нужен зазор больше ${nf(h.th,1)} мм, иначе дверь не закроется.`); if(['basic','matte','gpla'].includes(S.print.mat)) w.push('PLA под постоянной нагрузкой со временем прогибается. Для тяжёлых вещей, машины и кухни выберите PETG.'); return w; };
+  const cap=!hasMount(h)?10:h.mount==='screw'?10:{skadis:4,tape:1.5,magnet:1.5}[h.mount]/hSegs(h)[0]; k=Math.min(k,cap); return k<1?Math.max(.1,Math.floor(k*10)/10):Math.floor(k*2)/2; };
+G.hookWarn=(S,m)=>{ const h=S.hk,d=m.d,w=[]; if(hasMount(h)&&h.mount==='skadis'){ if(!d.hx.length) w.push('Крючки SKÅDIS не помещаются. Сделайте планку шире или выше.'); else if(d.minHx<2) w.push('Помещается только один крючок SKÅDIS, планка может качаться. Чтобы встали два, нужна ширина от 56 мм.'); } if(h.type==='door'&&h.th>4) w.push(`Сверху двери нужен зазор больше ${nf(h.th,1)} мм, иначе дверь не закроется.`); if(['basic','matte','gpla'].includes(S.print.mat)) w.push('PLA под постоянной нагрузкой со временем прогибается. Для тяжёлых вещей, машины и кухни выберите PETG.'); return w; };
