@@ -26,7 +26,7 @@ const old=HTMLElement.prototype.click;HTMLAnchorElement.prototype.click=function
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(a&&a.href&&!(box&&box.contains(a))){e.preventDefault();give(a)}},true)})();
 </script>
 
-<meta name="claude:search" content="Конструктор модульных ящиков-органайзеров на перфопанель IKEA SKÅDIS и боксов с крышкой, петлями и защёлками. Меняются размеры, количество ящиков, цвета, надписи, линии и наполнение. Показывает 3D-модель, разбор по деталям, раскладку по столам Bambu Lab A1 и пошаговую сборку, сохраняет 3MF, STL и PDF-инструкцию.">
+<meta name="claude:search" content="Конструктор модульных ящиков-органайзеров на перфопанель IKEA SKÅDIS боксов с крышкой, петлями и защёлками, крючков: складных, на планке, на дверь. Меняются размеры, количество ящиков, цвета, надписи, линии и наполнение. Показывает 3D-модель, разбор по деталям, раскладку по столам Bambu Lab A1 и пошаговую сборку, сохраняет 3MF, STL и PDF-инструкцию.">
 <style>
 /* Идея: верстак. Серый пластик корпуса, белая рабочая панель, рыже-красный акцент деталей. Заголовки Russo One, текст Rubik. */
 :root{color-scheme:light dark;--bg:light-dark(#d9dbdf,#202225);--pn:light-dark(#ffffff,#2a2c30);--f:light-dark(#eceef0,#383b40);--ink:light-dark(#17191d,#f1f2f3);--mut:light-dark(#5a606a,#aab0b8);--ac:light-dark(#d93f0b,#ff6a33);--on:light-dark(#fff,#1a0c06);--ln:light-dark(#d5d8dc,#45494f)}
@@ -42,7 +42,7 @@ h1,h2,h3{font-family:'Russo One',Rubik,sans-serif;font-weight:400;margin:0;line-
 @media(min-width:860px){#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 420px;grid-template-areas:"h h" "v t" "v p"}}
 </style></head><body><div id="app">
 <style>
-#kinds{flex:1 0 100%;background:var(--f)}@media(min-width:860px){#kinds{flex:0 0 300px;order:1}}
+#kinds{flex:1 0 100%;background:var(--f)}@media(min-width:860px){#kinds{flex:0 0 370px;order:1}}
 header{grid-area:h;flex-wrap:wrap;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--pn)}
 header h1{font-size:20px;flex:none}header input{flex:1;background:none;border:0;min-height:40px;font-size:16px;text-overflow:ellipsis;border-bottom:1px solid transparent}header input:focus{border-color:var(--ac)}
 .ic{width:44px;padding:0;display:grid;place-items:center;flex:none}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}button:disabled{opacity:.35;cursor:default}
@@ -87,10 +87,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}td{padding:6px 4px;bord
 <script src="geom.js"></script>
 <script src="state.js"></script>
 <script src="case.js"></script>
+<script src="hook.js"></script>
 <script src="export.js"></script>
 <script src="view.js"></script>
 <script src="pdf.js"></script>
 <script src="case-ui.js"></script>
+<script src="hook-ui.js"></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){
 // новая версия: пока на странице ничего не нажато, включаем её сразу, иначе при следующем открытии

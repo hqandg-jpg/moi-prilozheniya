@@ -139,7 +139,7 @@ G.dims=S=>{
   return d;
 };
 const TH=h=>h-2*K.t-.9, FH=h=>h-2*K.t-1, sideH=(S,h)=>h-2*(S.ch+2.5);
-G.surf=(S,which,h)=>{ if(which==='case') return G.caseSurf(S); const d=G.dims(S); return which==='front'?[d.OW-1,FH(h)]:which==='side'?[d.sideL,sideH(S,h)]:[d.lidW,d.lidL]; };
+G.surf=(S,which,h)=>{ if(which==='case') return G.caseSurf(S); if(which==='hook') return G.hookSurf(S); const d=G.dims(S); return which==='front'?[d.OW-1,FH(h)]:which==='side'?[d.sideL,sideH(S,h)]:[d.lidW,d.lidL]; };
 
 /* профили «ласточкин хвост»: a — полуширина у горловины */
 const dt=(a,cl,dep,lip,grow)=>poly([[-a+cl,0],[a-cl,0],[a-cl,lip],[a-cl+grow,lip+grow],[a-cl+grow,dep],[-a+cl-grow,dep],[-a+cl-grow,lip+grow],[-a+cl,lip]]);
@@ -291,7 +291,7 @@ B.testD=(S)=>{ const o=oct(-19,-9,19,9,2); const q=decorate(bevel(o,K.fT,.8),K.f
 const mul=(a,b)=>{const r=new Array(16);for(let c=0;c<4;c++)for(let i=0;i<4;i++){r[c*4+i]=0;for(let k=0;k<4;k++)r[c*4+i]+=a[k*4+i]*b[c*4+k];}return r;};
 const tr=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1];
 G.mul=mul; G.tr=tr; G.cache=new Map();
-function mesh(b){ const m=b.man.getMesh(); const st=b.man.status?.(); if(b.man.isEmpty()) return null; const np=m.numProp,vp=m.vertProperties; let v=vp; if(np!==3){v=new Float32Array(vp.length/np*3);for(let i=0;i<v.length/3;i++)v.set(vp.subarray(i*np,i*np+3),i*3);} return{slot:b.slot,v:new Float32Array(v),t:new Uint32Array(m.triVerts),vol:b.man.volume(),area:b.man.surfaceArea()}; }
+function mesh(b){ const m=b.man.getMesh(); const st=b.man.status?.(); if(b.man.isEmpty()) return null; const np=m.numProp,vp=m.vertProperties; let v=vp; if(np!==3){v=new Float32Array(vp.length/np*3);for(let i=0;i<v.length/3;i++)v.set(vp.subarray(i*np,i*np+3),i*3);} return{slot:b.slot,st:b.st,v:new Float32Array(v),t:new Uint32Array(m.triVerts),vol:b.man.volume(),area:b.man.surfaceArea()}; }
 G.part=(kind,S,d,p,deps)=>{ const key=kind+JSON.stringify([p,deps]); let c=G.cache.get(key); if(!c){ const r=B[kind](S,d,p); const bodies=r.bodies.map(mesh).filter(Boolean); 
     let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9]; for(const b of bodies)for(let i=0;i<b.v.length;i++){const k=i%3;if(b.v[i]<mn[k])mn[k]=b.v[i];if(b.v[i]>mx[k])mx[k]=b.v[i];}
     c={key,kind,bodies,A:r.A||tr(0,0,0),min:mn,max:mx,size:mx.map((v,i)=>v-mn[i]),ins:(r.ins||[]).map(insMesh).filter(Boolean)}; flush(); G.cache.set(key,c); if(G.cache.size>160) G.cache.delete(G.cache.keys().next().value); } return c; };
@@ -305,7 +305,7 @@ const putter=(S,d,EX)=>{
     let u=U.get(c.key); if(!u){u={...c,qty:0,mods:new Set(),p};U.set(c.key,u);} u.qty++; u.mods.add(mod); I.push({part:u,kind,M:mul(M,c.A),mod,ex,grp:grp||kind}); };
   return{U,I,put}; };
 G.build=S=>{ // → {parts:[уникальные],inst:[{part,M,mod,ex}],d}
-  if(S.kind==='case') return G.buildCase(S); const d=G.dims(S); const N=S.mods.length, base=[S.W,S.D,S.bz,S.ch,S.cl,S.slot]; const q=S.print.q;
+  if(S.kind==='case') return G.buildCase(S); if(S.kind==='hook') return G.buildHook(S); const d=G.dims(S); const N=S.mods.length, base=[S.W,S.D,S.bz,S.ch,S.cl,S.slot]; const q=S.print.q;
   const {U,I,put}=putter(S,d,{face:[[0,-1.5,0],[0,-2.15,0]],side:[.52,.92],lid:[[0,0,.55],[0,0,1.05]],bezel:[[0,-.4,0],[0,-.75,0]]});
   const hd=[S.handle], dk=e=>[S.decor[e],S.ink,S.ci,q];
   S.mods.forEach((m,i)=>{ const z=d.mz[i],h=m.h,top=i===N-1,T=tr(0,0,z);
@@ -326,7 +326,9 @@ G.build=S=>{ // → {parts:[уникальные],inst:[{part,M,mod,ex}],d}
 
 /* ---------- масса и время (оценка) ---------- */
 G.DENS={matte:1.32,basic:1.26,petg:1.28,gpla:1.24,gpetg:1.27};
-G.grams=(b,S)=>{ const solid=Math.min(b.vol,b.area*(.45*S.print.walls+.14)); return (solid+(b.vol-solid)*S.print.infill/100)/1000*G.DENS[S.print.mat]; };
+// несущие детали (st) печатаются с толстыми стенками, см. G.STRONG
+G.STRONG={walls:6,infill:40};
+G.grams=(b,S)=>{ const q=b.st?{walls:Math.max(S.print.walls,G.STRONG.walls),infill:Math.max(S.print.infill,G.STRONG.infill)}:S.print; const solid=Math.min(b.vol,b.area*(.45*q.walls+.14)); return (solid+(b.vol-solid)*q.infill/100)/1000*G.DENS[S.print.mat]; };
 
 // скрытые детали можно печатать слоем 0,20: лицо остаётся качественным
 G.HIDDEN=['shell','tray','bin','holder','key','hook','foot','ctray','chold','cbase'];
