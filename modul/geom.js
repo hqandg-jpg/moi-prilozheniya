@@ -13,7 +13,8 @@ G.init=async()=>{
   G.trash=[]; const keep=o=>{ if(Array.isArray(o)) o.forEach(keep); else if(o&&typeof o==='object'&&typeof o.delete==='function') G.trash.push(o); return o; };
   const wrap=(o,names)=>names.forEach(n=>{ const f=o[n]; if(typeof f==='function') o[n]=function(...a){return keep(f.apply(this,a));}; });
   for(const c of [m.Manifold,m.CrossSection]){
-    wrap(c.prototype,['add','subtract','intersect','translate','rotate','scale','transform','mirror','warp','extrude','revolve','offset','simplify','hull','decompose','trimByPlane','asOriginal']);
+    // у самих объектов прототип на уровень глубже: если обернуть только c.prototype, память не освобождается
+    wrap(Object.getPrototypeOf(c.prototype),['_ToPolygons','add','subtract','intersect','translate','rotate','scale','transform','mirror','warp','extrude','revolve','offset','simplify','hull','decompose','trimByPlane','asOriginal']);
     wrap(c,['cube','cylinder','sphere','union','difference','intersection','hull','compose','square','circle','ofPolygons','extrude','ofMesh']);
   }
   G.M=m.Manifold; G.C=m.CrossSection; G.M.setCircularSegments?.(0); m.setCircularSegments(40); G.ready=true;
@@ -305,7 +306,7 @@ const putter=(S,d,EX)=>{ const use=(s,q)=>{S=s;d=q;};
     let u=U.get(c.key); if(!u){u={...c,qty:0,mods:new Set(),p};U.set(c.key,u);} u.qty++; u.mods.add(mod); I.push({part:u,kind,M:mul(M,c.A),mod,ex,grp:grp||kind}); };
   return{U,I,put,use}; };
 G.build=S=>{ // → {parts:[уникальные],inst:[{part,M,mod,ex}],d}
-  if(S.kind==='case') return G.buildCase(S); if(S.kind==='hook') return G.buildHook(S); const d=G.dims(S); const N=S.mods.length, base=[S.W,S.D,S.bz,S.ch,S.cl,S.slot]; const q=S.print.q;
+  if(S.kind==='case') return G.buildCase(S); if(S.kind==='hook') return G.buildHook(S); if(S.kind==='grid') return G.buildGrid(S); const d=G.dims(S); const N=S.mods.length, base=[S.W,S.D,S.bz,S.ch,S.cl,S.slot]; const q=S.print.q;
   const {U,I,put}=putter(S,d,{face:[[0,-1.5,0],[0,-2.15,0]],side:[.52,.92],lid:[[0,0,.55],[0,0,1.05]],bezel:[[0,-.4,0],[0,-.75,0]]});
   const hd=[S.handle], dk=e=>[S.decor[e],S.ink,S.ci,q];
   S.mods.forEach((m,i)=>{ const z=d.mz[i],h=m.h,top=i===N-1,T=tr(0,0,z);
