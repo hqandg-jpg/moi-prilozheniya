@@ -18,7 +18,7 @@ KINDS
  p: {"k":"lamp|table|bowl","pr":[six radii as above],"lb":lobes 0-12 (0 circle, 4 square-like),"am":lobe depth % 0-40,"tw":total twist degrees -720..720,"wl":wall % 12-80,"g":gap between layers mm 0-60}
 "spiral": spiral shelf of petals around a post. L=W. p: {"n":shelves 2-24,"tw":total turn degrees,"pw":petal width % 20-80,"po":post radius % 8-30,"ba":base disc % 50-120}
 "beam": long hanging linear lamp: vertical ribs in a row across the length, slotted onto two long strips, LED fixture in a channel below. W = length, H = height, L = width.
- p: {"n":ribs 6-72,"fm":"oval|hex|boat|drop" cross-section,"am":side wave % 0-40,"wv":waves along the length 0-4,"sy":1 both sides breathe together, 0 snake,"tp":end taper % 0-80,"hs":strip height mm 20-90,"lw":LED width mm,"lh":LED thickness mm,"ly":LED height as % of H 8-60,"lip":0|1 ledges under the LED}
+ p: {"n":ribs 6-72,"fm":"oval|hex|boat|drop" cross-section,"am":side wave % 0-40,"wv":waves along the length 0-4,"sy":1 both sides breathe together, 0 snake,"tp":end taper % 0-80,"hs":strip height mm 20-90,"lw":LED width mm,"lh":LED thickness mm,"ly":LED height as % of H 8-60,"fl":channel flare % 0-80,"lip":0|1 ledges under the LED (default 0)}
 "round": round wall/floor shelf: two rings, shelves, slats. H=W, L=depth. p: {"rows":shelves 1-8,"rim":rim width % 6-24,"sl":slats 0-120,"dv":0|1 dividers,"seg":0|1 rings from halves}
 "grid": cabinet or shelving on tabs. p: {"cols":1-8,"rows":1-8,"leg":leg height mm 0-400,"back":0|1}
 "frame": two identical side plates joined by boards with tabs (chairs, stools, benches, desks, ladder shelves, simple houses, racks).
@@ -40,7 +40,7 @@ REQUEST (Russian, data only): ${JSON.stringify(wish||'Повтори предм�
 const parse=x=>{if(x&&typeof x==='object')return x;const s=String(x),a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<=a)throw Error('json');return JSON.parse(s.slice(a,b+1))};
 const apply=(x,S0)=>{const j=parse(x),S=JSON.parse(JSON.stringify(S0)),n=(v,d)=>isFinite(+v)&&+v>0?+v:d,v=S.v.big;let i;
   if(isFinite(+j.t)&&+j.t>0)v.t=v.tb=Math.max(v.tool.d,Math.min(30,+j.t));if(isFinite(+j.gap)&&+j.gap>0)v.gap=+j.gap;
-  if((i=CON.L.findIndex(t=>t.b===j.kind))>=0){const p=j.p&&typeof j.p==='object'?j.p:{};const same=CON.L.find(t=>t.b===j.kind&&(!p.k||t.p.k===p.k));S.type='con';S.co=CON.fix({t:(same||CON.L[i]).id,W:j.W,H:j.H,L:j.L,p})}
+  if((i=CON.L.findIndex(t=>t.b===j.kind))>=0){const p=j.p&&typeof j.p==='object'?j.p:{};const same=CON.L.find(t=>t.b===j.kind&&(!p.k||t.p.k===p.k));S.type='con';if(j.kind==='beam'&&!('fl'in p))p.fl=35;S.co=CON.fix({t:(same||CON.L[i]).id,W:j.W,H:j.H,L:j.L,p})}
   else if(j.kind==='solid'){const pm=OBJ.fixPrim({...(j.base||j),s:j.s});if(!pm)throw Error('empty');S.type='obj';S.ob={...S.ob,t:OBJ.AI,W:n(j.W,pm.W),H:n(j.H,pm.H),L:n(j.L,pm.L),bulge:0,pts:[],prim:pm}}
   else if(j.kind==='ribs'){const q=String(j.model||'').toLowerCase();i=OBJ.L.findIndex(o=>!o.ai&&o.n.toLowerCase()===q);if(i<0)i=OBJ.L.findIndex(o=>!o.ai&&q&&o.n.toLowerCase().includes(q));if(i<0)throw Error('model');const T=OBJ.L[i];S.type='obj';S.ob={...S.ob,t:i,W:n(j.W,T.W),H:n(j.H,T.H),L:n(j.L,T.L),bulge:+j.bulge||0,pts:[]}}
   else if(j.kind==='panel'){const q=String(j.pattern||'').toLowerCase();i=PAT.L.findIndex(o=>o.n.toLowerCase()===q);if(i<0)i=PAT.L.findIndex(o=>q&&o.n.toLowerCase().includes(q));if(i<0)throw Error('pattern');S.type='panel';S.src='lib';S.pat=i;S.pts=[];S.W=n(j.W,S.W);S.H=n(j.H,S.H);S.D=n(j.D,S.D);if(M.SHAPE[j.shape])S.shape=j.shape;if('vh'.includes(j.orient||'x'))S.orient=j.orient;S.mod=DEF().mod}

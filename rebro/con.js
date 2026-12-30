@@ -48,14 +48,14 @@ A('s','frame','Лесенка-стеллаж',600,1500,420,{side:[[0,0],[100,0],
 A('s','frame','Письменный стол',1200,740,600,{side:[[4,0],[18,0],[24,66],[76,66],[82,0],[96,0],[96,100],[4,100]],b:[{y:100,z0:0,z1:100,o:1}],c:[{z:10,y0:52,y1:88}]},'Столешница, боковины и царга сзади.');
 A('s','frame','Детский стульчик',320,560,340,{side:[[0,0],[18,0],[26,22],[74,22],[82,0],[100,0],[96,50],[24,50],[14,100],[0,100]],b:[{y:50,z0:22,z1:100,o:1}],c:[{z:6,y0:66,y1:94},{z:72,y0:26,y1:42}]},'Сиденье и спинка, без железа.');
 // линейный светильник: рёбра на двух планках. n рёбер, fm форма, am волна %, wv волн, sy симметрично, tp сужение концов %, hs высота планки, lw×lh светильник, ly его высота %, lip полочки
-const LB=(n,W,H,Ln,p,s)=>A('h','beam',n,W,H,Ln,{n:30,fm:'oval',am:34,wv:1,sy:0,tp:12,hs:44,lw:55,lh:33,ly:30,lip:1,...p},s);
-LB('Светильник-волна',1200,230,300,{am:38},'Подвесной, как на видео: 30 рёбер на двух планках, снизу светодиодный светильник 1100×55×33.');
-LB('Светильник-кристалл',1200,210,340,{n:28,fm:'hex',am:0,wv:0,sy:1,tp:30},'Грани вместо скруглений, концы сужаются.');
-LB('Светильник-лодка',1000,190,300,{n:26,fm:'boat',am:0,wv:0,sy:1,tp:38,ly:32},'Плоский верх, низ как у лодки.');
+const LB=(n,W,H,Ln,p,s)=>A('h','beam',n,W,H,Ln,{n:30,fm:'oval',am:28,wv:1,sy:0,tp:8,hs:46,lw:55,lh:33,ly:30,fl:35,lip:0,...p},s);
+LB('Светильник-волна',1200,175,280,{am:30},'Как на видео: 30 рёбер A–AD надеваются снизу на две планки, светильник 1100×55×33 вставляется в открытый паз.');
+LB('Светильник-кристалл',1200,210,340,{n:28,fm:'hex',am:0,wv:0,sy:1,tp:18,ly:20,hs:38},'Грани вместо скруглений, концы сужаются.');
+LB('Светильник-лодка',1000,190,300,{n:26,fm:'boat',am:0,wv:0,sy:1,tp:28,ly:26,hs:38},'Плоский верх, низ как у лодки.');
 LB('Светильник-капля',900,240,260,{n:24,fm:'drop',am:26,wv:1.5,sy:1,tp:20,ly:26},'Широкий низ, бока дышат волной.');
 /* ---------- проверка параметров ---------- */
 const nu=(v,a,b,q)=>isFinite(+v)&&v!==''&&v!=null?cl(+v,a,b):q;
-const LP={n:[6,72],wd:[8,70],rg:[2,4],top:[40,140],lb:[0,12],am:[0,40],tw:[-720,720],wl:[12,80],g:[0,60],pw:[20,80],po:[8,30],ba:[50,120],rows:[1,8],cols:[1,8],leg:[0,400],rim:[6,24],sl:[0,120],wv:[0,4],tp:[0,80],hs:[20,90],lw:[10,150],lh:[5,100],ly:[8,60]},INT=['n','rg','lb','rows','cols','sl'];
+const LP={n:[6,72],wd:[8,70],rg:[2,4],top:[40,140],lb:[0,12],am:[0,40],tw:[-720,720],wl:[12,80],g:[0,60],pw:[20,80],po:[8,30],ba:[50,120],rows:[1,8],cols:[1,8],leg:[0,400],rim:[6,24],sl:[0,120],wv:[0,4],tp:[0,80],hs:[20,90],lw:[10,150],lh:[5,100],ly:[8,60],fl:[0,80]},INT=['n','rg','lb','rows','cols','sl'];
 const FORM={oval:'Овал',hex:'Грани',boat:'Лодка',drop:'Капля'};
 const KIND={lamp:'Лампа',table:'Стол, табурет',bowl:'Ваза, чаша'};
 const fix=c=>{c=c&&typeof c==='object'?c:{};const t=L[+c.t]?+c.t:0,T=L[t],p={},q=c.p&&typeof c.p==='object'?c.p:{};
@@ -65,7 +65,7 @@ const fix=c=>{c=c&&typeof c==='object'?c:{};const t=L[+c.t]?+c.t:0,T=L[t],p={},q
     else if(k==='c')p.c=(Array.isArray(q.c)?q.c:d).slice(0,8).filter(v=>v&&typeof v==='object').map(v=>{const a=nu(v.y0,1,95,20);return{z:nu(v.z,0,98,50),y0:a,y1:max(a+3,nu(v.y1,4,99,40))}});
     else if(['dv','seg','back','sy','lip'].includes(k))p[k]=(k in q?q[k]:d)?1:0;else{p[k]=nu(q[k],...LP[k],d);if(INT.includes(k))p[k]=round(p[k])}}
   if(T.b==='radial'&&!('top'in p))p.top=nu(q.top,40,140,100);
-  const o={t,W:nu(c.W,80,3000,T.W),H:nu(c.H,60,3000,T.H),L:nu(c.L,60,2000,T.L),p};if(T.f!=='s'&&T.b!=='beam')o.L=o.W;if(T.b==='round')o.H=o.W;return o};
+  if(T.b==='beam'&&!('fl'in q)&&'fm'in q)return fix({t});const o={t,W:nu(c.W,80,3000,T.W),H:nu(c.H,60,3000,T.H),L:nu(c.L,60,2000,T.L),p};if(T.f!=='s'&&T.b!=='beam')o.L=o.W;if(T.b==='round')o.H=o.W;return o};
 /* ---------- сборка ---------- */
 const I=(a,b,c,o)=>[...a,0,...b,0,...c,0,...o,1];
 const Mh=y=>I([1,0,0],[0,0,-1],[0,1,0],[0,y,0]),Mf=z=>I([1,0,0],[0,1,0],[0,0,1],[0,0,z]),Ms=x=>I([0,1,0],[0,0,1],[1,0,0],[x,0,0]);
@@ -107,35 +107,36 @@ function radial(x){const{d,p,t,cl:c,warn}=x,R=d.W/2,cx=R,H=d.H,tab=p.k==='table'
   if(tab)add(x,'top','Столешница','С',Mh(hr),[circ(cx,-cx,min(R*p.top/100,R*1.4))],[0,H*.55,0],{col:2});
   x.note.lamp=lamp;x.note.n=n;x.note.same=n;if(lamp)x.note.bulb=[cx,(G.RG[0].y+G.RG[G.RG.length-1].y)/2,cx,min(48*d.q,R*.24)]}
 /* --- светильник: рёбра на двух планках --- */
+const ABC=i=>{let s='';for(i++;i>0;i=floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
 // ребро: u вверх, v вглубь; планка: u вдоль, v вверх. Соединение вполдерева: планка входит в рёбра сверху.
-const SHP={oval:{m:2.35,c:.52},boat:{m:2,c:.72},drop:{m:2.1,c:.38},hex:{c:.5,P:[[.42,1],[1,.12],[.66,-.72],[.42,-1]]}};
-function beam(x){const{d,p,t,cl:c,warn}=x,W=d.W,H=d.H,Z=d.L,e=d.e,sc=min(1,d.q),n0=p.n,F=M.fmt,over=max(t,10*e);
-  const hole=max(x.k==='big'?4.2:2.2,d.d?d.d+.02:0),wall=max(x.k==='a1'?1.6:2.5,6*e),hs=max(p.hs*sc,2*(hole+2*wall)),cw=p.lw*sc+max(.6,3*e),lh=p.lh*sc+max(.4,2*e),lip=p.lip?max(1.4,5*e):0,lt=p.lip?max(2,10*e):0,web=max(3,t,10*e);
+const SHP={oval:{m:2.5,c:.5},boat:{m:2,c:.72},drop:{m:2.1,c:.38},hex:{c:.5,P:[[.42,1],[1,.12],[.66,-.72],[.42,-1]]}};
+function beam(x){const{d,p,t,cl:c,warn}=x,W=d.W,H=d.H,Z=d.L,e=d.e,sc=min(1,d.q),n0=p.n,F=M.fmt,over=0;
+  const hole=max(x.k==='big'?4.2:2.2,d.d?d.d+.02:0),sm=d.q<.98,wall=max(sm?1.2:2.5,6*e),hs=max(p.hs*sc,2*(hole+2*wall)),cw=p.lw*sc+max(.6,3*e),lh=p.lh*sc+max(.4,2*e),lip=p.lip?max(1.4,5*e):0,lt=p.lip?max(2,10*e):0,web=sm?max(1.6,t*.45):max(3,t,10*e);
   const need=t+max(d.d||0,3,t*.4);let n=min(n0,max(3,floor((W-2*over-t)/need)+1));if(n<n0)warn.push(`Рёбер ${n} вместо ${n0}: чаще не помещаются.`);const pitch=(W-2*over-t)/(n-1),X=i=>over+i*pitch;x.gap=pitch-t;
   const yl=max(p.ly/100*H,lt+web),yc=yl+lh,y0=yc+web+hs,f=SHP[p.fm],am=p.am/70,K=x.fast?14:40;
   // сечение: полуширины вправо и влево, общий размер k
   const raw=i=>{const s=i/(n-1),w=sin(2*PI*p.wv*s+.6);return{r:Z/2*(1-am*(1-w)/2),l:Z/2*(1-am*(1+(p.sy?-w:w))/2),k:1-p.tp/100*abs(2*s-1)**2.2,h:1-am*.36*(1-cos(2*PI*p.wv*s))/2}};
   const out=(q,k)=>{const C0=H*f.c,U=(H-C0)*k*q.h,D=C0*k,P=[];if(f.P){for(const[a,b]of f.P)P.push([C0+(b>0?U:D)*b,a*q.r*k]);for(const[a,b]of f.P.slice().reverse())P.push([C0+(b>0?U:D)*b,-a*q.l*k]);return orient([P])}
     const g=v=>Math.sign(v)*abs(v)**(2/f.m);for(let j=0;j<K*4;j++){const a=j/(K*4)*2*PI,y=g(sin(a)),z=g(cos(a));P.push([C0+(y>0?U:D)*y,z*(z>0?q.r:q.l)*k])}return orient([P])};
-  const R=Array.from({length:n},(_,i)=>raw(i)),am0=min(...R.map(q=>min(q.r,q.l))),zs=max(am0*.42,t*1.5),h=t/2+c,leg=max(4,t*.8,9*e),mg=max(3,t*.6);
+  const R=Array.from({length:n},(_,i)=>raw(i)),am0=min(...R.map(q=>min(q.r,q.l))),zs=max(am0*.55,t*1.5),h=t/2+c,leg=sm?max(2,t*.5):max(4,t*.8,9*e),mg=sm?max(1,t*.25):max(3,t*.6);
   const pts=[];for(const s of[-1,1]){for(const b of[-1,1])pts.push([y0,s*zs+b*(h+mg)]);pts.push([yl,s*(cw/2+leg)],[yc,s*(cw/2+leg)]);if(lip)pts.push([yl-lt,s*(cw/2+1)])}
   let grown=0,bad=0;const O=R.map(q=>{let k=q.k,P=out(q,k);const ok=()=>pts.every(a=>C.inside(a,P));while(!ok()&&k<1){k=min(1,k+.02);P=out(q,k)}if(!ok())bad++;else if(k>q.k+.05)grown++;return P});
   if(bad)warn.push(`Светильник ${F(p.lw)}×${F(p.lh)} и планки не помещаются в ${bad} рёбрах. Сделайте модель выше и шире, волну меньше или светильник тоньше.`);else if(grown)warn.push('Концы сделаны чуть больше заданного, чтобы поместились светильник и планки.');
   const top=P=>min(...[-1,1].flatMap(s=>[-1,0,1].map(b=>{const z=s*zs+b*h;let m=0;const q=P[0];for(let i=0;i<q.length;i++){const a=q[i],o=q[(i+1)%q.length];if(a[1]!==o[1]&&(a[1]-z)*(o[1]-z)<=0)m=max(m,a[0]+(o[0]-a[0])*(z-a[1])/(o[1]-a[1]))}return m}))),yt=max(y0,min(...O.map(top))),ym=yt-hs/2,cut=[],bn=[];
   for(const s of[-1,1]){cut.push(rect(ym-c,s*zs-h,H+9,s*zs+h));bn.push([ym-c,s*zs-h,1,1],[ym-c,s*zs+h,1,-1])}
   // гнездо светильника, полочки и раструб вниз
-  const w2=cw/2,o2=w2-lip,y1=yl-lt;cut.push(rect(yl,-w2,yc,w2));bn.push([yc,-w2,-1,1],[yc,w2,-1,-1]);if(lip)bn.push([yl,-w2,1,1],[yl,w2,1,-1]);const fl2=max(0,y1)*.28;cut.push([[yl+.01,-o2],[y1,-o2],[-9,-o2-fl2],[-9,o2+fl2],[y1,o2],[yl+.01,o2]]);
+  const w2=cw/2,o2=w2-lip,y1=yl-lt;cut.push(rect(yl,-w2,yc,w2));bn.push([yc,-w2,-1,1],[yc,w2,-1,-1]);if(lip)bn.push([yl,-w2,1,1],[yl,w2,1,-1]);const fl2=(max(0,y1)+9)*p.fl/100;cut.push([[yl+1,o2],[y1,o2],[-9,o2+fl2],[-9,-o2-fl2],[y1,-o2],[yl+1,-o2]]);
   const B=bones(x,bn,'u'),room=ym-yc,at=room>14*e?[(ym+yc)/2,0]:[(yl+yc)/2,-(cw/2+am0)/2];
-  O.forEach((P,i)=>add(x,'hr','Ребро '+(i+1),String(i+1),Ms(X(i)),C.diff(C.rdpC?P.map(q=>C.rdpC(q,x.fast?.3:.05)):P,cut.concat(B)),[(i-(n-1)/2)*pitch*.9,0,0],{at:C.inside(at,P)?at:null}));
+  O.forEach((P,i)=>add(x,'hr','Ребро '+ABC(i),ABC(i),Ms(X(i)),C.diff(C.rdpC?P.map(q=>C.rdpC(q,x.fast?.3:.05)):P,cut.concat(B)),[(i-(n-1)/2)*pitch*.9,0,0],{at:C.inside(at,P)?at:null}));
   // планки с пазами снизу и отверстиями под тросик
-  const st=[],sb=[];for(let i=0;i<n;i++){const a=X(i)-c,b=X(i)+t+c;st.push(rect(a,yt-hs-9,b,ym+c));sb.push([a,ym+c,1,-1],[b,ym+c,-1,-1])}
+  const st=[],sb=[];for(let i=0;i<n;i++){const a=i?X(i)-c:-9,b=i<n-1?X(i)+t+c:W+9;st.push(rect(a,yt-hs-9,b,ym+c));if(i)sb.push([a,ym+c,1,-1]);if(i<n-1)sb.push([b,ym+c,-1,-1])}
   const g0=max(0,round((n-1)*.17)),hx=[g0,n-2-g0].map(i=>X(i)+t+x.gap/2),hy=yt-hs/4;for(const a of hx)st.push(circ(a,hy,hole/2,24));if(x.gap<hole+2)warn.push('Просвет между рёбрами мал: тросик будет неудобно продеть.');
-  const SP=C.diff([rect(0,yt-hs,W,yt)],st.concat(bones(x,sb,'v')));[-1,1].forEach((s,i)=>add(x,'str','Планка '+'АБ'[i],'АБ'[i],Mf(Z/2+s*zs-t/2),SP,[0,H*1.1,0],{col:2}));
-  // заглушки гнезда в крайних рёбрах
-  const pc=max(.15,c*1.5),ph=max(x.k==='big'?8:3,d.d?d.d+.02:0),PP=[rect(yl+pc,-w2+pc,yc-pc,w2-pc)],hq=ph<min(lh,cw)*.55?C.diff(PP,[circ((yl+yc)/2,cw*.2,ph/2,24)]):PP;[0,n-1].forEach((q,i)=>add(x,'plug','Крышка гнезда '+(i+1),'К'+(i+1),Ms(X(q)),hq,[(i?1:-1)*((n-1)/2*pitch*.9+W*.12),0,0],{col:2,at:[(yl+yc)/2,-cw*.2]}));
+  const SP=C.diff([rect(0,yt-hs,W,yt)],st.concat(bones(x,sb,'v')));[-1,1].forEach((s,i)=>add(x,'str','Планка '+(i+1),'П'+(i+1),Mf(Z/2+s*zs-t/2),SP,[0,H*1.1,0],{col:2}));
+  // с полочками светильник вдвигается с торца, поэтому нужны крышки
+  if(lip){  const pc=max(.15,c*1.5),ph=max(x.k==='big'?8:3,d.d?d.d+.02:0),PP=[rect(yl+pc,-w2+pc,yc-pc,w2-pc)],hq=ph<min(lh,cw)*.55?C.diff(PP,[circ((yl+yc)/2,cw*.2,ph/2,24)]):PP;[0,n-1].forEach((q,i)=>add(x,'plug','Крышка гнезда '+(i+1),'К'+(i+1),Ms(X(q)),hq,[(i?1:-1)*((n-1)/2*pitch*.9+W*.12),0,0],{col:2,at:[(yl+yc)/2,-cw*.2]}))}
   // рёбра рисуются от середины глубины
   for(const q of x.parts)if(q.g!=='str')q.M[14]=Z/2;
-  const inr=X(n-1)-X(0)-t,LL=floor(inr-max(1,4*e));x.note={n,beam:1,led:[W/2,(yl+yc)/2,Z/2,LL,p.lh*sc,p.lw*sc],ledL:LL,wires:hx.flatMap(a=>[-1,1].map(s=>[a,hy,Z/2+s*zs])),full:d.q>.98,lw:p.lw,lh:p.lh,hole};
+  const inr=X(n-1)-X(0)-t,LL=floor(lip?inr-max(1,4*e):W);x.note={n,beam:1,lip:!!lip,led:[W/2,(yl+yc)/2,Z/2,lip?LL:W*11/12,p.lh*sc,p.lw*sc],ledL:LL,wires:hx.flatMap(a=>[-1,1].map(s=>[a,hy,Z/2+s*zs])),full:d.q>.98,lw:p.lw,lh:p.lh,hole};
   if(d.q<=.98)warn.push(`Это уменьшенный макет: гнездо ${F((p.lw*sc).toFixed(0))}×${F((p.lh*sc).toFixed(0))} мм, настоящий светильник в него не войдёт. Подойдёт светодиодная лента на 12 В.`);
   if(d.t>=15&&x.k==='big')warn.push('Для светильника лучше фанера 6–9 мм: он будет легче.')}
 /* --- слои на трёх шпильках --- */
@@ -219,9 +220,11 @@ function steps(m,S,parts){const T=L[S.co.t],n=m.note,d=m.d,F=M.fmt,pr=S.use==='a
     r.push({t:'Наденьте остальные рёбра',x:`Рёбра одинаковые, порядок не важен. Каждое надвигается снаружи к центру, пока паз ребра не упрётся в паз кольца. Чередуйте стороны, чтобы не перекосило. Всего рёбер: ${n.n}.`,show:is('ring','rib'),move:is('rib'),off:by(is('rib'),.8)});
     if(tb)r.push({t:'Прикрутите столешницу',x:`Положите столешницу лицом вниз, сверху по центру поставьте опору. Шесть саморезов через верхнее кольцо, длиной ${round(d.t*1.7)} мм: они не должны выйти наружу. Рёбра стоят торцами на столешнице и держат вес.`,show:all,move:is('top'),off:up(.5),dir:[-.7,.5,1]});
     if(n.lamp)r.push({t:'Поставьте патрон и лампу',x:'Отверстие 40,5 мм в верхнем кольце — под патрон E27 с кольцом-гайкой. Ставьте только светодиодную лампу до 9 Вт, не ближе 5 см к дереву. Подключение к сети доверьте электрику.',show:all,move:no,off:z})}
-  if(m.con==='beam'){r.push({t:'Наденьте рёбра на планки',x:`Положите планки А и Б на стол пазами вверх, буквами в одну сторону. Ребро 1 идёт в паз 1, ребро 2 в паз 2 и так до ${n.n}. Капля клея в каждый паз обязательна: в готовом светильнике рёбра висят на планках. Проверьте, что все стоят прямо, и дайте высохнуть.`,show:is('hr','str'),move:is('hr'),off:(p,q)=>{const s=1-q,a=(p.no-1)/n.n*.62;return[0,-H*1.5*(1-E3((s-a)/.38)),0]},dir:[-.8,.5,1]});
-    r.push({t:'Вставьте светильник и крышки',x:`${n.full?`Готовый линейный светодиодный светильник ${n.lw}×${n.lh} мм, длина до ${n.ledL} мм,`:`Светодиодная лента 12 В на полоске длиной до ${n.ledL} мм`} задвигается с торца${S.co.p.lip?' и лежит на полочках рёбер':' и крепится хомутами к рёбрам: полочек нет'}. Кабель выведите через отверстие в крышке. Крышки К1 и К2 ставьте без клея, чтобы светильник можно было достать.`,show:all,move:is('plug'),off:(p,q)=>[Math.sign(p.ex[0])*W*.16*q,0,0],rods:1,dir:[-1,-.12,.8]});
-    r.push({t:'Подвесьте',x:`Четыре стальных тросика толщиной 1–1,5 мм продеваются в отверстия планок и обжимаются гильзами. Крепите к потолку на анкеры, выровняйте по уровню. Нужен светодиодный светильник с закрытым корпусом, который можно ставить на дерево. Подключение к сети доверьте электрику.`,show:all,move:no,off:z,rods:1,dir:[-.75,-.1,1]})}
+  if(m.con==='beam'){r.push({t:'Наденьте рёбра на планки снизу',x:`Держите планки П1 и П2 пазами вниз. Ребро A надевается снизу в паз 1, ребро B в паз 2 и так до ${ABC(n.n-1)} в паз ${n.n}. Буквы смотрят в одну сторону. Планки входят в прорези сверху и становятся заподлицо с крайними рёбрами. ${pr?'Капля клея':'Капля столярного клея'} в каждый паз: на видео мягкий войлок держится сам, а твёрдые рёбра без клея могут соскользнуть.`,show:is('hr','str'),move:is('hr'),off:(p,q)=>{const s=1-q,a=(p.no-1)/n.n*.72;return[0,-H*1.7*(1-E3((s-a)/.28)),0]},dir:[-1,.55,.8]});
+    const L0=n.full?`Линейный светодиодный светильник ${n.lw}×${n.lh} мм`:'Полоску со светодиодной лентой на 12 В';
+    r.push(n.lip?{t:'Вставьте светильник и крышки',x:`${L0}, длина до ${n.ledL} мм, задвиньте с торца: он ляжет на полочки рёбер. Кабель выведите через отверстие в крышке. Крышки К1 и К2 ставьте без клея, чтобы светильник можно было достать.`,show:all,move:is('plug'),off:(p,q)=>[Math.sign(p.ex[0])*W*.16*q,0,0],led:q=>[-W*1.1*q,0,0],rods:1,dir:[-1,-.12,.8]}
+      :{t:'Вставьте светильник снизу',x:`${L0}, длина до ${n.ledL} мм, вставьте снизу в открытый паз до упора. В войлоке он держится трением, в твёрдом материале одного трения мало: наклейте в паз полоски войлока и подстрахуйте двумя петлями из тонкого тросика вокруг корпуса и планок. Или включите «Полочки снизу» во вкладке «Форма».`,show:all,move:no,off:z,led:q=>[0,-H*1.5*q,0],rods:1,dir:[-1,-.45,.8]});
+    r.push({t:'Подвесьте',x:`Четыре стальных тросика толщиной 1–1,5 мм проденьте в отверстия планок и обожмите гильзами. Крепите к потолку на анкеры, выровняйте по уровню. Нужен светодиодный светильник с закрытым корпусом, который можно ставить на дерево. Подключение к сети доверьте электрику.`,show:all,move:no,off:z,rods:1,dir:[-.8,-.3,1]})}
   if(m.con==='layers'){const g=n.glue;r.push({t:`Поставьте ${n.rods>1?'три шпильки':'шпильку'}`,x:`Шпильк${n.rods>1?'и':'а'} ${rod}, длина ${ceil(m.rods[0].len+(S.use==='big'?20:8))} мм. Вставьте в нижний слой, снизу шайба и гайка. Нижнюю гайку можно утопить в войлочную ножку.`,show:p=>p.no===1,move:no,off:z,rods:1});
     r.push({t:g?'Склейте слои по порядку':'Нанизайте слои и втулки',x:g?`Тонкий слой клея, следующий слой на шпильки, прижать. Номера по порядку снизу вверх. Стяните гайками и дайте высохнуть сутки.`:`Слой, потом втулка длиной ${F(m.gap.toFixed(1))} мм на каждую шпильку, потом следующий слой. Номера идут снизу вверх, поворот задают сами отверстия.`,show:p=>!(n.top&&p.no===n.n),move:p=>p.no>1,off:upq(p=>!(n.top&&p.no===n.n),H*.9),rods:1});
     if(n.top)r.push({t:'Стяните и приклейте верх',x:'Верхние гайки с шайбами прячутся в широкие отверстия предпоследнего слоя. Лишнюю шпильку отпилите вровень. Верх сажается на клей под груз.',show:all,move:p=>p.no===n.n,off:up(.4),rods:1});else r.push({t:'Стяните гайками',x:`Затяните равномерно по кругу. Удобны колпачковые гайки.${n.lamp?' Патрон E27 ставится в верхний слой. Только светодиодная лампа до 9 Вт, не ближе 5 см к дереву, подключение доверьте электрику.':''}`,show:all,move:no,off:z,rods:1})}
