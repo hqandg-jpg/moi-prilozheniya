@@ -54,7 +54,7 @@ G.elem=(e,w,h,ctx={},flip=false)=>{
   const s=e.s/100*h, L=(e.len||30)/100*w, t=e.t||1.2, n=Math.max(1,e.n||3), gap=e.gap||3; let P=[];
   const row=(k,step)=>Array.from({length:k},(_,i)=>(i-(k-1)/2)*step);
   switch(e.type){
-    case'text':{ const txt=String(e.txt||'').replace(/\{n\}/g,ctx.n??'01').replace(/\{label\}/g,ctx.label??''); P=textPolys(txt,e.font,s); let q=0; P.forEach(p=>p.forEach(v=>q=Math.max(q,Math.abs(v[0])))); const lim=w*.485-Math.abs(e.x)/100*w; if(!(e.a%180)&&q>lim&&lim>3){ const k=lim/q; P=P.map(p=>p.map(v=>[v[0]*k,v[1]*k])); } break; }
+    case'text':{ const txt=cap(e.txt,ctx); P=textPolys(txt,e.font,s); let q=0; P.forEach(p=>p.forEach(v=>q=Math.max(q,Math.abs(v[0])))); const lim=w*.485-Math.abs(e.x)/100*w; if(!(e.a%180)&&q>lim&&lim>3){ const k=lim/q; P=P.map(p=>p.map(v=>[v[0]*k,v[1]*k])); } break; }
     case'line': P=[[[-L/2,-t/2],[L/2,-t/2],[L/2,t/2],[-L/2,t/2]]]; break;
     case'jog':{ const k=s/2; P=ribbon([[-L/2,-k],[-k,-k],[k,k],[L/2,k]],t); break; }
     case'stripes':{ const sl=(e.sl??0)/100*s; P=row(n,t+gap).map(x=>[[x-t/2-sl/2,-s/2],[x+t/2-sl/2,-s/2],[x+t/2+sl/2,s/2],[x-t/2+sl/2,s/2]]); break; }
@@ -80,7 +80,8 @@ const LH=S=>({fine:.12,hq:.16,opt:.16,std:.2,str:.2})[S.print.q]||.2;
 const layers=(z,S)=>+(.2+Math.round((z-.2)/LH(S))*LH(S)).toFixed(3); // высота, кратная слою
 const TN={line:'линия',jog:'ломаная',stripes:'полоска',chev:'шеврон',frame:'рамка',rect:'плашка',circle:'круг',ring:'кольцо',tri:'треугольник',hex:'шестигранник',icon:'значок',comb:'сота',dots:'точка'};
 const hits=(a,b,min=.02)=>!!(a&&b)&&a.intersect(b).area()>min;
-const cap=(txt,ctx)=>String(txt||'').replace(/\{n\}/g,ctx.n??'01').replace(/\{label\}/g,ctx.label??'');
+// {n} — номер, {label} — название ящика, {t1}, {t2}… — другие надписи, свои у каждого ящика
+const cap=(txt,ctx)=>String(txt||'').replace(/\{(n|label|t\d+)\}/g,(_,k)=>k==='n'?ctx.n??'01':k==='label'?ctx.label??'':ctx.t?.[k]??'');
 /* План рисунка. Цвет не печатается внутри панели: каждый цветной элемент — отдельная вставка.
    back  — буквы и фигуры на общей основе, вставляются сзади в окна и зажаты корпусом;
    front — вставка в карман с лица (большие фигуры, рамки, соприкасающиеся цвета). */
@@ -217,20 +218,20 @@ const handleDims=(S,d,h)=>{ const H=S.handle, type=H.type; let hh=Math.max(7,Mat
 G.handleDims=handleDims;
 // язычки фасада: ищем места, свободные от вставок, одинаковые для всех ящиков этой высоты
 const padCache=new Map();
-G.pads=(S,d,h)=>{ const key=JSON.stringify([S.decor.front,S.ink,S.fch,S.handle,S.print.q,S.slot.face,d.OW,h,S.mods.map((m,i)=>m.h===h?[i,m.label]:0)]); if(padCache.has(key)) return padCache.get(key);
+G.pads=(S,d,h)=>{ const key=JSON.stringify([S.decor.front,S.ink,S.fch,S.handle,S.print.q,S.slot.face,d.OW,h,S.mods.map((m,i)=>m.h===h?[i,m.label,m.t]:0)]); if(padCache.has(key)) return padCache.get(key);
   const w=d.OW-1,H=FH(h),Hn=handleDims(S,d,h),z0=K.t+.1+2.2-h/2,z1=Math.min(K.t+.1+TH(h),K.t+.5+H)-.4-h/2; const X0=-Math.ceil(w/2),nx=-2*X0,Y0=-Math.ceil(H/2),ny=-2*Y0,g=new Uint8Array(nx*ny);
   const fill=(P,g)=>{ for(let j=0;j<ny;j++){ const y=Y0+j+.5; for(const poly of P){ const xs=[]; for(let i=0;i<poly.length;i++){ const a=poly[i],b=poly[(i+1)%poly.length]; if((a[1]>y)!==(b[1]>y)) xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1])); } xs.sort((p,q)=>p-q); for(let k=0;k+1<xs.length;k+=2) for(let i=Math.max(0,Math.floor(xs[k]-X0));i<=Math.min(nx-1,Math.floor(xs[k+1]-X0));i++) g[j*nx+i]=1; } } };
-  if(S.ink==='parts') S.mods.forEach((m,i)=>{ if(m.h!==h) return; const f=faceArgs(S,d,h,i+1,m.label||''); const p=plan(f.out,S.decor.front,w,H,f.ctx,S,S.slot.face,f.o); p.base.forEach(b=>fill(b.base.toPolygons().map(q=>q.map(([x,y])=>[x,-y])),g)); });
+  if(S.ink==='parts') S.mods.forEach((m,i)=>{ if(m.h!==h) return; const f=faceArgs(S,d,h,i+1,m.label||'',m.t); const p=plan(f.out,S.decor.front,w,H,f.ctx,S,S.slot.face,f.o); p.base.forEach(b=>fill(b.base.toPolygons().map(q=>q.map(([x,y])=>[x,-y])),g)); });
   const hb=new Uint8Array(nx*ny); if(Hn.type!=='none') for(const q of [g,hb]) fill([Hn.type==='notch'?[[Hn.x-Hn.hw/2-1,H/2-Hn.hh-1],[Hn.x+Hn.hw/2+1,H/2-Hn.hh-1],[Hn.x+Hn.hw/2+1,H],[Hn.x-Hn.hw/2-1,H]]:[[Hn.x-Hn.hw/2-3.4,Hn.y-Hn.hh/2-1],[Hn.x+Hn.hw/2+3.4,Hn.y-Hn.hh/2-1],[Hn.x+Hn.hw/2+3.4,Hn.y+Hn.hh/2+1],[Hn.x-Hn.hw/2-3.4,Hn.y+Hn.hh/2+1]]],q);
   const free=(x,a,b,g)=>{ for(let j=Math.max(0,Math.floor(a-.4-Y0));j<=Math.min(ny-1,Math.floor(b+.4-Y0));j++) for(let i=Math.floor(x-5-X0);i<=Math.floor(x+5-X0);i++) if(g[j*nx+i]) return false; return true; };
   const out=[], full=z1-z0; for(const s of [-1,1]){ let B=null; for(const gr of [g,hb]) if(!B) for(let q=6;q<=d.TW/2-6.5;q+=1) for(const L of [full,18,12,8,6]) if(L<=full+.01) for(let z=z0;z+L<=z1+.01;z+=1.5){ const x=s*q; const sc=Math.min(L,20)*1.6-Math.abs(q-.32*w)*.45-(z-z0)*.03; if((!B||sc>B.sc)&&free(x,z,z+L,gr)) B={x,z0:z,z1:z+L,sc}; }
     if(!B){ B={x:s*.32*w,z0,z1:z0+9,forced:1}; } out.push({x:+B.x.toFixed(2),z0:+B.z0.toFixed(2),z1:+B.z1.toFixed(2)}); let C=null; for(const L of [18,12,8]) for(let z=z0;z+L<=z1+.01;z+=1) if((z>=B.z1+2||z+L<=B.z0-2)&&(!C||L>C.z1-C.z0+.1)&&free(B.x,z,z+L,g)) C={x:+B.x.toFixed(2),z0:+z.toFixed(2),z1:+(z+L).toFixed(2)}; if(C) out.push(C); }
   flush(); if(padCache.size>60) padCache.clear(); padCache.set(key,out); return out; };
-const faceArgs=(S,d,h,n,label)=>{ const w=d.OW-1,H=FH(h),Hn=handleDims(S,d,h),o={cutIn:3}; if(Hn.type==='notch') o.hole=notch2(Hn,H/2).scale([1,-1]); else if(Hn.type!=='none'){ o.hole=box2(Hn.x-Hn.hw/2-.15,-Hn.y-Hn.hh/2-.15,Hn.x+Hn.hw/2+.15,-Hn.y+Hn.hh/2+.15); o.holeM=3.6; } return{out:oct(-w/2,-H/2,w/2,H/2,S.fch),o,ctx:{n:String(n).padStart(2,'0'),label}}; };
+const faceArgs=(S,d,h,n,label,t)=>{ const w=d.OW-1,H=FH(h),Hn=handleDims(S,d,h),o={cutIn:3}; if(Hn.type==='notch') o.hole=notch2(Hn,H/2).scale([1,-1]); else if(Hn.type!=='none'){ o.hole=box2(Hn.x-Hn.hw/2-.15,-Hn.y-Hn.hh/2-.15,Hn.x+Hn.hw/2+.15,-Hn.y+Hn.hh/2+.15); o.holeM=3.6; } return{out:oct(-w/2,-H/2,w/2,H/2,S.fch),o,ctx:{n:String(n).padStart(2,'0'),label,t}}; };
 const notch2=(H,yTop)=>{ const r=H.hw/2,dep=Math.min(H.hh,r*.9); return poly([[-r,yTop+1],[-r,yTop],[-r*.72,yTop-dep],[r*.72,yTop-dep],[r,yTop],[r,yTop+1]]).translate([H.x,0]); };
 
-B.face=(S,d,{h,n,label,pads})=>{
-  const w=d.OW-1,H=FH(h),cl=S.cl,Hn=handleDims(S,d,h),f=faceArgs(S,d,h,n,label); const s=bevel(f.out,K.fT,.8),add=[];
+B.face=(S,d,{h,n,label,t,pads})=>{
+  const w=d.OW-1,H=FH(h),cl=S.cl,Hn=handleDims(S,d,h),f=faceArgs(S,d,h,n,label,t); const s=bevel(f.out,K.fT,.8),add=[];
   for(const p of pads) add.push(exY(dt(3,cl,1.55,.2,1.3).translate([p.x,K.fT]),p.z1-p.z0,-p.z1), cube(p.x-2.5,-p.z1,K.fT-.5,p.x+2.5,-p.z0,K.fT+.1)); // v→-y
   if(S.ink==='parts') f.o.reserve=uni2(pads.map(p=>box2(p.x-4.8,-p.z1-.3,p.x+4.8,-p.z0+.3)));
   const {bodies,ins}=decorate(s,K.fT,f.out,S.decor.front,w,H,f.ctx,S,S.slot.face,f.o);
@@ -315,8 +316,8 @@ G.build=S=>{ // → {parts:[уникальные],inst:[{part,M,mod,ex}],d}
     put('side',{h,left:true},[base,...dk('side')],T,i,[-.7,0,0]); put('side',{h,left:false},[base,...dk('side')],T,i,[.7,0,0]);
     put('bezel',{h},[base,S.bezel,S.bezelC,S.ink,S.ci,q],T,i,[0,-.55,0]);
     if(top&&S.lid) put('lid',{},[base,...dk('lid'),S.brand,N],tr(0,0,z+h),i,[0,0,.75]);
-    const lab=m.label||''; const usesN=JSON.stringify(S.decor.front).includes('{n}'),usesL=JSON.stringify(S.decor.front).includes('{label}');
-    const pads=G.pads(S,d,h); put('tray',{h,pads},[base,hd,S.fch],T,i,[0,-1.15,0],'dr'); put('face',{h,n:usesN?i+1:0,label:usesL?lab:'',pads},[base,...dk('front'),hd,S.fch],T,i,[0,-1.75,0],'dr');
+    const lab=m.label||''; const usesN=JSON.stringify(S.decor.front).includes('{n}'),usesL=JSON.stringify(S.decor.front).includes('{label}'),usesT=/\{t\d+\}/.test(JSON.stringify(S.decor.front));
+    const pads=G.pads(S,d,h); put('tray',{h,pads},[base,hd,S.fch],T,i,[0,-1.15,0],'dr'); put('face',{h,n:usesN?i+1:0,label:usesL?lab:'',...(usesT?{t:m.t}:{}),pads},[base,...dk('front'),hd,S.fch],T,i,[0,-1.75,0],'dr');
     if(!['none','notch'].includes(S.handle.type)) put('handle',{h},[base,hd],T,i,[0,-1.45,0],'dr');
     for(const f of G.fill(S,d,m)){ const {type,x,y,...p}=f; put(type,p,[S.slot,base[4]],tr((S.W-d.TW)/2+x,-1+y,z+K.t+.1+1.6),i,[0,-1.15,.62],'dr'); }
     if(i>0) for(const x of [d.kx,S.W-d.kx]) put('key',{},[base],tr(x,0,z),i,[0,1.1,0]);
