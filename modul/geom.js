@@ -59,6 +59,7 @@ G.elem=(e,w,h,ctx={},flip=false)=>{
     case'stripes':{ const sl=(e.sl??0)/100*s; P=row(n,t+gap).map(x=>[[x-t/2-sl/2,-s/2],[x+t/2-sl/2,-s/2],[x+t/2+sl/2,s/2],[x-t/2+sl/2,s/2]]); break; }
     case'chev': P=row(n,t+gap).map(x=>{const k=s/2;return[[x-t/2-k/2,-k],[x+t/2-k/2,-k],[x+t/2+k/2,0],[x+t/2-k/2,k],[x-t/2-k/2,k],[x-t/2+k/2,0]];}); break;
     case'rect': P=[[[-L/2,-s/2],[L/2,-s/2],[L/2,s/2],[-L/2,s/2]]]; break;
+    case'icon': P=G.icon(e.ic,s); break;
     case'tri': P=[ngon(3,s*.58)]; break;
     case'circle': P=[ngon(36,s/2)]; break;
     case'ring': P=[ngon(36,s/2),ngon(36,Math.max(.3,s/2-t)).reverse()]; break;
@@ -76,7 +77,7 @@ G.elem=(e,w,h,ctx={},flip=false)=>{
 const inkDepth=S=>({fine:.56,hq:.52,opt:.52,std:.6,str:.6})[S.print.q]||.6;
 const LH=S=>({fine:.12,hq:.16,opt:.16,std:.2,str:.2})[S.print.q]||.2;
 const layers=(z,S)=>+(.2+Math.round((z-.2)/LH(S))*LH(S)).toFixed(3); // высота, кратная слою
-const TN={line:'линия',jog:'ломаная',stripes:'полоска',chev:'шеврон',frame:'рамка',rect:'плашка',circle:'круг',ring:'кольцо',tri:'треугольник',hex:'шестигранник',comb:'сота',dots:'точка'};
+const TN={line:'линия',jog:'ломаная',stripes:'полоска',chev:'шеврон',frame:'рамка',rect:'плашка',circle:'круг',ring:'кольцо',tri:'треугольник',hex:'шестигранник',icon:'значок',comb:'сота',dots:'точка'};
 const hits=(a,b,min=.02)=>!!(a&&b)&&a.intersect(b).area()>min;
 const cap=(txt,ctx)=>String(txt||'').replace(/\{n\}/g,ctx.n??'01').replace(/\{label\}/g,ctx.label??'');
 /* План рисунка. Цвет не печатается внутри панели: каждый цветной элемент — отдельная вставка.
@@ -138,7 +139,7 @@ G.dims=S=>{
   return d;
 };
 const TH=h=>h-2*K.t-.9, FH=h=>h-2*K.t-1, sideH=(S,h)=>h-2*(S.ch+2.5);
-G.surf=(S,which,h)=>{ const d=G.dims(S); return which==='front'?[d.OW-1,FH(h)]:which==='side'?[d.sideL,sideH(S,h)]:[d.lidW,d.lidL]; };
+G.surf=(S,which,h)=>{ if(which==='case') return G.caseSurf(S); const d=G.dims(S); return which==='front'?[d.OW-1,FH(h)]:which==='side'?[d.sideL,sideH(S,h)]:[d.lidW,d.lidL]; };
 
 /* профили «ласточкин хвост»: a — полуширина у горловины */
 const dt=(a,cl,dep,lip,grow)=>poly([[-a+cl,0],[a-cl,0],[a-cl,lip],[a-cl+grow,lip+grow],[a-cl+grow,dep],[-a+cl-grow,dep],[-a+cl-grow,lip+grow],[-a+cl,lip]]);
@@ -261,7 +262,7 @@ B.hook=(S,d)=>{ const M=S.mount,th=M.sw-.4,nh=M.sh-9,g=M.th+.35; const p=poly([[
 B.foot=(S,d)=>{ const p=keyF(),c=S.cl; const s=ext(oct(-8,0,8,24,2),4).add(exY(poly([[-3+c,3.9],[3-c,3.9],[3-c,4.2],[4.4-c,5.5],[-4.4+c,5.5],[-3+c,4.2]]),24)); return{bodies:[{slot:S.slot.key,man:s}],A:[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,-4,1]}; };
 
 /* ---------- наполнение ---------- */
-const ITEMS={bit:{n:'Биты ¼″ (6,35 мм)',k:'hex',d:7.6,dep:14},aa:{n:'Батарейки AA',k:'c',d:14.9,dep:22},aaa:{n:'Батарейки AAA',k:'c',d:10.9,dep:20},b18650:{n:'Аккумуляторы 18650',k:'c',d:19,dep:25},cr2032:{n:'Таблетки CR2032',k:'slot',w:21,t:3.9,dep:13},sd:{n:'Карты SD',k:'slot',w:25,t:2.9,dep:18},msd:{n:'Карты microSD',k:'slot',w:12,t:1.6,dep:9},drill:{n:'Свёрла (Ø свой)',k:'c',d:6.4,dep:20,own:1},noz:{n:'Сопла M6',k:'c',d:6.4,dep:7},slot:{n:'Пазы (размер свой)',k:'slot',w:30,t:4,dep:16,own:1}};
+const ITEMS={bit:{n:'Биты ¼″ (6,35 мм)',k:'hex',d:7.6,dep:14},aa:{n:'Батарейки AA',k:'c',d:14.9,dep:22},aaa:{n:'Батарейки AAA',k:'c',d:10.9,dep:20},b18650:{n:'Аккумуляторы 18650',k:'c',d:19,dep:25},cr2032:{n:'Таблетки CR2032',k:'slot',w:21,t:3.9,dep:13},sd:{n:'Карты SD',k:'slot',w:25,t:2.9,dep:18},msd:{n:'Карты microSD',k:'slot',w:12,t:1.6,dep:9},drill:{n:'Свёрла (Ø свой)',k:'c',d:6.4,dep:20,own:1},noz:{n:'Сопла M6',k:'c',d:6.4,dep:7},pen:{n:'Маркеры, карандаши (Ø свой)',k:'c',d:11.4,dep:35,own:1},slot:{n:'Пазы (размер свой)',k:'slot',w:30,t:4,dep:16,own:1}};
 G.ITEMS=ITEMS;
 // раскладка зон ящика: [{type,x,y,w,d,...}] в координатах лотка
 G.fill=(S,d,mod)=>{ const X0=1.6+.3,Y0=3.2+.3,IW=d.TW-3.2-.6,ID=d.TD-4.8-.6,iH=TH(mod.h)-1.6; const Z=mod.zones||[]; const sum=Z.reduce((a,z)=>a+(+z.w||1),0)||1; let x=X0; const out=[];
@@ -296,13 +297,16 @@ G.part=(kind,S,d,p,deps)=>{ const key=kind+JSON.stringify([p,deps]); let c=G.cac
     c={key,kind,bodies,A:r.A||tr(0,0,0),min:mn,max:mx,size:mx.map((v,i)=>v-mn[i]),ins:(r.ins||[]).map(insMesh).filter(Boolean)}; flush(); G.cache.set(key,c); if(G.cache.size>160) G.cache.delete(G.cache.keys().next().value); } return c; };
 // вставка: сдвигаем в ноль и снимаем «отпечаток» формы, чтобы одинаковые считались одной деталью
 function insMesh(i){ const b=mesh(i); if(!b) return null; const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9]; for(let k=0;k<b.v.length;k++){const a=k%3;mn[a]=Math.min(mn[a],b.v[k]);mx[a]=Math.max(mx[a],b.v[k]);} for(let k=0;k<b.v.length;k++) b.v[k]-=mn[k%3]; const size=mx.map((v,k)=>v-mn[k]); let m=[0,0,0,0,0]; for(let t=0;t<b.t.length;t+=3){ const p=[0,1,2].map(k=>b.t[t+k]*3).map(q=>[b.v[q],b.v[q+1],b.v[q+2]]); const V=(p[0][0]*(p[1][1]*p[2][2]-p[1][2]*p[2][1])-p[0][1]*(p[1][0]*p[2][2]-p[1][2]*p[2][0])+p[0][2]*(p[1][0]*p[2][1]-p[1][1]*p[2][0]))/6; const x=(p[0][0]+p[1][0]+p[2][0])/4,y=(p[0][1]+p[1][1]+p[2][1])/4; m[0]+=V*x;m[1]+=V*y;m[2]+=V*x*y;m[3]+=V*x*x*y;m[4]+=V*x*y*y; } const R=Math.hypot(size[0],size[1])||1,v=b.vol||1; return{slot:i.slot,type:i.type,name:i.name,bodies:[b],min:[0,0,0],max:size,size,sig:[b.vol/ (b.area||1)*8,b.area/60,...size.map(q=>q/1),m[0]/v/R*20,m[1]/v/R*20,m[2]/v/R/R*30,m[3]/v/R/R/R*40,m[4]/v/R/R/R*40],M:mul(i.M,tr(mn[0],mn[1],mn[2]))}; }
-const NAMES={ins:'Вставка',shell:'Корпус',bezel:'Рамка',side:'Боковая панель',lid:'Крышка',face:'Фасад',tray:'Ящик',handle:'Ручка',key:'Замок-шпонка',hook:'Крючок SKÅDIS',foot:'Ножка',bin:'Лоток',holder:'Ложемент'}; G.NAMES=NAMES;
+const NAMES={ins:'Вставка',shell:'Корпус',bezel:'Рамка',side:'Боковая панель',lid:'Крышка',face:'Фасад',tray:'Ящик',handle:'Ручка',key:'Замок-шпонка',hook:'Крючок SKÅDIS',foot:'Ножка',bin:'Лоток',holder:'Ложемент',cbase:'Корпус',clid:'Крышка',latch:'Защёлка',pin:'Штифт',ctray:'Вкладыш с отсеками',chold:'Ложемент'}; G.NAMES=NAMES;
 
-G.build=S=>{ // → {parts:[уникальные],inst:[{part,M,mod,ex}],d}
-  const d=G.dims(S),U=new Map(),I=[]; const N=S.mods.length, base=[S.W,S.D,S.bz,S.ch,S.cl,S.slot]; const q=S.print.q;
-  const INS=[]; const EX={face:[[0,-1.5,0],[0,-2.15,0]],side:[.52,.92],lid:[[0,0,.55],[0,0,1.05]],bezel:[[0,-.4,0],[0,-.75,0]]};
+const putter=(S,d,EX)=>{
+  const U=new Map(),I=[],INS=[];
   const put=(kind,p,deps,M,mod,ex,grp)=>{ const c=G.part(kind,S,d,p,deps); for(const n of c.ins){ let q=INS.find(z=>z.slot===n.slot&&z.type===n.type&&(z.sig.every((v,k)=>Math.abs(v-n.sig[k])<.06)||n.type==='front'&&n.name.join()==='круг'&&z.name.join()==='круг'&&z.size.every((v,k)=>Math.abs(v-n.size[k])<.25))); if(!q){ q={...n,key:'ins'+INS.length+c.key,kind:'ins',qty:0,mods:new Set(),A:tr(0,0,0),p:{name:[...new Set(n.name)],par:kind,type:n.type}}; INS.push(q); U.set(q.key,q); } q.qty++; q.mods.add(mod); const e=EX[kind][n.type==='front'?1:0]; I.push({part:q,kind:'ins',par:kind,type:n.type,name:n.name,M:mul(mul(M,c.A),n.M),mod,ex:kind==='side'?[p.left?-e:e,0,0]:e,grp:grp||kind}); }
     let u=U.get(c.key); if(!u){u={...c,qty:0,mods:new Set(),p};U.set(c.key,u);} u.qty++; u.mods.add(mod); I.push({part:u,kind,M:mul(M,c.A),mod,ex,grp:grp||kind}); };
+  return{U,I,put}; };
+G.build=S=>{ // → {parts:[уникальные],inst:[{part,M,mod,ex}],d}
+  if(S.kind==='case') return G.buildCase(S); const d=G.dims(S); const N=S.mods.length, base=[S.W,S.D,S.bz,S.ch,S.cl,S.slot]; const q=S.print.q;
+  const {U,I,put}=putter(S,d,{face:[[0,-1.5,0],[0,-2.15,0]],side:[.52,.92],lid:[[0,0,.55],[0,0,1.05]],bezel:[[0,-.4,0],[0,-.75,0]]});
   const hd=[S.handle], dk=e=>[S.decor[e],S.ink,S.ci,q];
   S.mods.forEach((m,i)=>{ const z=d.mz[i],h=m.h,top=i===N-1,T=tr(0,0,z);
     put('shell',{h,top,hz:d.hz[i]},[base,S.light,S.backWin,S.mount,top&&S.lid],T,i,[0,0,0]);
@@ -325,7 +329,7 @@ G.DENS={matte:1.32,basic:1.26,petg:1.28,gpla:1.24,gpetg:1.27};
 G.grams=(b,S)=>{ const solid=Math.min(b.vol,b.area*(.45*S.print.walls+.14)); return (solid+(b.vol-solid)*S.print.infill/100)/1000*G.DENS[S.print.mat]; };
 
 // скрытые детали можно печатать слоем 0,20: лицо остаётся качественным
-G.HIDDEN=['shell','tray','bin','holder','key','hook','foot'];
+G.HIDDEN=['shell','tray','bin','holder','key','hook','foot','ctray','chold','cbase'];
 G.fast=(S,u)=>S.print.fast&&(S.print.q==='fine'||S.print.q==='hq'||S.print.q==='opt')&&G.HIDDEN.includes(u.kind);
 const RATE={fine:[11,12,19],hq:[15,16,26],opt:[18,20,27],std:[21,23.5,30],str:[19,21,28]}; // г/ч: корпуса, лотки, плоские — по пробной нарезке
 /* ---------- раскладка по столам 256×256 ---------- */
