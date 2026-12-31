@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="СолидКит">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>СолидКит</title>
+<meta name="claude:search" content="CAD-программа для телефона и компьютера: эскиз пальцем, выдавливание, вращение, отверстия, скругления, фаски, оболочка, массивы. Размеры задаются параметрами и формулами, операции видны лентой и меняются в любой момент. Сохраняет STEP, 3MF для Bambu Lab A1, STL, DXF и чертёж PDF. Похожа на Fusion 360 и SolidCraft.">
+<script id="ios-save">
+// iPhone и iPad: с иконки обычное скачивание не работает, поэтому файл отдаём через меню «Поделиться» → «Сохранить в Файлы»
+(()=>{const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;if(!ios||window.claude)return;
+const T={pdf:'application/pdf',zip:'application/zip',json:'application/json',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',svg:'image/svg+xml',csv:'text/csv',txt:'text/plain',html:'text/html','3mf':'model/3mf',stl:'model/stl',step:'model/step',dxf:'image/vnd.dxf'};let box;
+const el=(t,s,x)=>{const e=document.createElement(t);e.style.cssText=s;if(x)e.textContent=x;return e},close=()=>{box&&box.remove();box=null};
+const sheet=(name,file,err)=>{close();box=el('div','position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;font:16px/1.4 -apple-system,sans-serif');const c=el('div','background:#fff;color:#16181d;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))');c.setAttribute('role','dialog');
+c.append(el('div','font-weight:700;font-size:18px;margin-bottom:4px',err?'Файл не загрузился':file?'Файл готов':'Загружаю файл…'),el('div','color:#5b5e66;word-break:break-word;margin-bottom:14px',err||name));const B='display:block;width:100%;min-height:52px;border:0;border-radius:12px;font:inherit;font-weight:600;margin-top:8px;';
+if(file){let ok=false;try{ok=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+if(ok){const b=el('button',B+'background:#0b6f6c;color:#fff','Сохранить');b.onclick=async()=>{try{await navigator.share({files:[file]});close()}catch(e){if(e.name!=='AbortError')h.textContent='Меню не открылось. Нажмите «Сохранить» ещё раз.'}};c.append(b)}
+else{const a=el('a',B+'background:#0b6f6c;color:#fff;text-align:center;line-height:52px;text-decoration:none','Открыть файл');a.href=URL.createObjectURL(file);a.target='_blank';c.append(a)}
+const h=el('div','color:#5b5e66;font-size:14px;margin-top:10px',ok?'В меню выберите «Сохранить в Файлы» или отправьте файл себе в Telegram или на почту.':'Когда файл откроется, нажмите «Поделиться» и «Сохранить в Файлы».');c.append(h)}
+const x=el('button',B+'background:#ebecec;color:#16181d','Закрыть');x.onclick=close;c.append(x);box.append(c);box.onclick=e=>{if(e.target===box)close()};['click','pointerdown','keydown','input','change'].forEach(k=>box.addEventListener(k,e=>e.stopPropagation()));document.body.append(box)};
+const give=async a=>{const u=a.href,web=!u.startsWith('blob:')&&!u.startsWith('data:');const name=a.getAttribute('download')||decodeURIComponent(u.split('/').pop().split('?')[0]);if(web)sheet(name);try{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.blob();if(web&&!box)return;sheet(name,new File([b],name,{type:T[(name.split('.').pop()||'').toLowerCase()]||'application/octet-stream'}))}catch(e){sheet(name,null,'Проверьте интернет и попробуйте ещё раз.')}};
+const old=HTMLElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.hasAttribute('download')&&this.href)give(this);else old.call(this)};
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[download]');if(a&&a.href&&!(box&&box.contains(a))){e.preventDefault();give(a)}},true)})();
+</script>
+<style>
+/* Идея: чертёжная доска. Холодный серый стол, зелёно-синие тела, оранжевый только для выбранного. */
+:root{color-scheme:light dark;--bg:light-dark(#dfe4e7,#1a1f22);--pn:light-dark(#fff,#262c30);--f:light-dark(#edf0f2,#353d42);--ink:light-dark(#12191d,#eef2f4);--mut:light-dark(#54616a,#a5b1b9);--ac:light-dark(#0b6f6c,#4fc0b8);--on:light-dark(#fff,#06201f);--ln:light-dark(#d2d9dd,#424b51);--hot:#ff7a1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--pn);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:var(--f);border-radius:10px;min-height:44px;padding:0 14px}
+:is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+h1,h2{font-family:'Russo One',Rubik,sans-serif;font-weight:400;margin:0;line-height:1.15}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#app{display:grid;height:100dvh;padding-top:env(safe-area-inset-top);grid-template:auto minmax(0,54fr) auto auto minmax(0,46fr)/minmax(0,1fr);grid-template-areas:"h" "v" "s" "t" "p"}
+@media(min-width:860px){#app{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) 420px;grid-template-areas:"h h" "v t" "v p" "s p"}}
+header{grid-area:h;display:flex;align-items:center;gap:8px;padding:5px 12px;background:var(--pn)}header h1{font-size:20px;flex:none}header input{flex:1;background:none;border:0;border-bottom:1px solid transparent;min-height:40px;text-overflow:ellipsis}header input:focus{border-color:var(--ac)}
+.ic{width:42px;min-height:42px;padding:0;display:grid;place-items:center;flex:none}svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ic svg{width:21px;height:21px}button:disabled{opacity:.35;cursor:default}.ic.on{background:var(--ink);color:var(--pn)}.pn{background:var(--pn)}.pn.on{background:var(--ink);color:var(--pn)}
+#view{grid-area:v;position:relative;overflow:hidden;background:var(--bg)}#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#sk{position:absolute;inset:0;width:100%;height:100%;background:light-dark(#f7f9fa,#14191c);touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}#sk[hidden]{display:none}
+#sk path,#sk circle{vector-effect:non-scaling-stroke}#sk .gr path{stroke:light-dark(#e3e8eb,#222a2e);stroke-width:1}#sk .gr .b{stroke:light-dark(#cdd6db,#323c42)}#sk .ax{stroke-width:1.4;opacity:.75}#sk .rax{stroke:#e0a400;stroke-width:3;stroke-dasharray:9 6}
+#sk .und{stroke:var(--mut);stroke-width:1.4;stroke-dasharray:5 4;pointer-events:none}#sk .sh{fill:light-dark(#0b6f6c2e,#4fc0b833);stroke:var(--ac);stroke-width:2;cursor:move}#sk .sh.m{fill:light-dark(#d8452f22,#ff7a6a2b);stroke:#d8452f}#sk .sh.on{stroke-width:3.4}
+#sk .hd{fill:#fff;stroke:var(--ink);stroke-width:2;pointer-events:none}#sk .hd.mid{fill:var(--hot);r:5}#sk .hd.first{fill:var(--hot)}#sk [data-h]{cursor:grab;stroke:none}#sk .lb{font:500 13px Rubik,sans-serif;fill:var(--ink);stroke:light-dark(#f7f9fa,#14191c);stroke-width:4;paint-order:stroke;text-anchor:middle;pointer-events:none}
+#modes{position:absolute;left:8px;top:8px;z-index:1}.seg{display:flex;gap:2px;background:var(--pn);border-radius:12px;padding:3px}.seg button{background:none;min-height:38px;padding:0 11px;font-size:14px;border-radius:9px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
+#facts{position:absolute;left:14px;top:58px;font-size:13px;line-height:1.35;white-space:pre;pointer-events:none}.sketch #facts{display:none}
+#sub{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:8px;align-items:center;justify-content:center;pointer-events:none;z-index:1}#sub>*{pointer-events:auto}#sub>button{flex:none}.card{background:var(--pn);border-radius:12px;padding:8px 12px;font-size:14.5px;line-height:1.3;flex:0 1 460px}.card.sel{padding:4px 6px 8px 12px;flex:0 1 520px}.si{display:flex;gap:8px;align-items:center}.si span{flex:1;color:var(--mut)}.si .ic{background:none;min-height:36px}.acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-right:-6px}.acts button{flex:none;font-size:14.5px;min-height:42px;padding:0 12px}.acts button:first-child,.go{background:var(--ac);color:var(--on);font-weight:700}.card.cut{display:flex;gap:10px;align-items:center;padding:5px 12px 5px 5px}.card.cut .chips{margin:0;flex-wrap:nowrap}.card.cut input{flex:1;accent-color:var(--ac)}
+#busy{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);z-index:2;padding:20px}#busy.min{inset:8px 8px auto auto;background:var(--pn);padding:6px 12px;border-radius:10px;font-size:13.5px;display:flex;gap:10px;align-items:center}#busy.min button{min-height:34px}#busy[hidden]{display:none}
+#strip{grid-area:s;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:var(--pn);padding:6px 8px;border-bottom:1px solid var(--ln)}.nostrip #strip{display:none}#strip button{flex:none;width:68px;min-height:50px;padding:3px 3px 2px;border-radius:9px;background:none;color:var(--mut);display:grid;justify-items:center;border-bottom:3px solid transparent}#strip svg{width:22px;height:22px}#strip span{font-size:11.5px;line-height:1.15;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#strip .on{background:var(--f);color:var(--ink);border-color:var(--ac)}#strip .hid{opacity:.4}#strip .bad{color:#d3341d}
+#tabs{grid-area:t;display:flex;overflow-x:auto;background:var(--pn);border-bottom:1px solid var(--ln);scrollbar-width:none;padding:0 4px}#tabs>button{background:none;border-radius:0;flex:1 0 auto;padding:0 9px;color:var(--mut);border-bottom:3px solid transparent;font-size:14.5px}#tabs>button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
+#tabs.ed{padding:5px 8px 5px 12px;gap:5px;align-items:center;overflow:visible}#tabs.ed input{flex:1;border:0;background:none;font-weight:700;font-size:16.5px;min-height:42px;padding:0;text-overflow:ellipsis}#tabs.ed .ic{background:none;width:34px;flex:none;border:0}#tabs.ed .ic.on{background:var(--f);color:var(--ink)}#tabs.ed .go{flex:none;border:0;border-radius:10px;min-height:42px;padding:0 13px;font-size:15px;background:var(--ac);color:var(--on)}
+#panel{grid-area:p;background:var(--pn);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 70px}#panel h2{font-size:17.5px;margin:22px 0 9px}#panel h2:first-of-type{margin-top:0}#panel p{margin:7px 0;color:var(--mut);font-size:14px}#panel p.ok{color:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.tool{display:grid;align-content:start;justify-items:start;text-align:left;height:auto;padding:9px 10px 10px;gap:1px}.tool svg{width:26px;height:26px;color:var(--ac);margin-bottom:3px}.tool b{font-size:14.5px;font-weight:700}.tool small{font-size:12px;line-height:1.2;color:var(--mut)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:0 12px;align-items:center;margin:8px 0}.r label{grid-column:1/-1;font-size:15px}.r input[type=range],.par input[type=range]{width:100%;accent-color:var(--ac);height:36px;margin:0}small{color:var(--mut)}small.er{color:#d3341d}
+input[type=text],select{background:var(--f);border:0;border-radius:9px;min-height:42px;padding:0 10px;width:100%;font-size:16px}input[type=color]{width:100%;height:46px;padding:3px;border:0;border-radius:10px;background:var(--f);flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row>label{flex:1 1 130px;font-size:14px;color:var(--mut)}.row select{color:var(--ink);margin-top:3px}.row>button{flex:1}.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px}.tg input{width:24px;height:24px;accent-color:var(--ac);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:40px;font-size:14px;padding:0 12px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--pn)}.lb{font-size:15px;margin-top:12px}
+.big{background:var(--ac);color:var(--on);width:100%;font-weight:700;margin:6px 0;min-height:52px}.wide{width:100%;margin:4px 0}details{margin:12px 0}summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--ac);font-weight:700;font-size:15px}
+.mod{background:var(--f);border-radius:14px;padding:8px 12px;margin:8px 0}.hd{display:flex;gap:8px;align-items:center}.hd b{flex:1}.sws{display:flex;gap:9px}.sw{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--ln)}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--f),0 0 0 4px var(--ac)}
+.par{display:grid;grid-template-columns:86px 1fr 42px;gap:4px 8px;align-items:center;margin:12px 0}.par .pn{font-weight:700;background:var(--f)}.par input[type=range]{grid-column:1/3}.par small{grid-column:2/4}.par small:empty{display:none}
+.warn{background:light-dark(#ffe7df,#4d251b);color:var(--ink)!important;border-radius:10px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--pn);padding:10px 16px;border-radius:10px;max-width:90vw;font-size:15px;z-index:5}#toast[hidden]{display:none}
+</style></head><body><div id="app">
+<header><h1>СолидКит</h1><input id="pname" aria-label="Название детали" maxlength="60" spellcheck="false">
+<button class="ic" id="undo" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/></svg></button>
+<button class="ic" id="redo" aria-label="Вернуть"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12H10a5 5 0 0 0 0 10h2"/></svg></button></header>
+<section id="view" aria-label="Модель"><svg id="sk" hidden role="img" aria-label="Эскиз"></svg><div id="modes"></div><div id="facts"></div><div id="sub"></div><div id="busy">Загружаю…</div></section>
+<nav id="strip" aria-label="Лента операций"></nav><nav id="tabs" role="tablist" aria-label="Разделы"></nav><main id="panel"></main></div><div id="toast" role="status" hidden></div>
+<script src="vendor/libs.js"></script>
+<script src="vendor/fonts.js"></script>
+<script src="vendor/bambu-a1.js"></script>
+<script src="state.js"></script>
+<script src="cad.js"></script>
+<script src="view.js"></script>
+<script src="sketch.js"></script>
+<script src="bambu3mf.js"></script>
+<script src="files.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){
+// новая версия: пока на странице ничего не нажато, включаем её сразу, иначе при следующем открытии
+const sw=navigator.serviceWorker,had=!!sw.controller;let used=false,done=false;
+['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{used=true},{capture:true}));
+sw.addEventListener('controllerchange',()=>{if(had&&!used&&!done){done=true;location.reload()}});
+sw.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){r.update().catch(()=>{})}})).catch(()=>{});
+}</script>
+</body></html>

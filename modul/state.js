@@ -29,7 +29,7 @@ const STYLES={
     lid:[el('line',0,36,{len:92,t:3,c:2}),el('line',0,32,{len:92,t:3,c:3}),el('circle',0,-4,{s:44,c:2}),tx('{label}',0,-4,6.5,{font:'play',c:1}),el('line',0,-40,{len:92,t:3,c:3})]}},
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
-const newState=()=>{ const s=STYLES.unit; return{v:1,kind:'rack',box:newCase('tool'),hk:newHook('fold'),gf:newGrid('desk'),name:'Мой органайзер',style:'unit',brand:'MODUL',W:138,D:140,bz:9,ch:4,fch:4,cl:.15,light:true,backWin:true,lid:true,feet:false,ink:'parts',ci:.1,
+const newState=()=>{ const s=STYLES.unit; return{v:1,kind:'rack',box:newCase('tool'),hk:newHook('fold'),gf:newGrid('desk'),tx:fixWord(),name:'Мой органайзер',style:'unit',brand:'MODUL',W:138,D:140,bz:9,ch:4,fch:4,cl:.15,light:true,backWin:true,lid:true,feet:false,ink:'parts',ci:.1,
   mods:[{h:40,label:'БИТЫ',zones:[{type:'holder',item:'bit',w:1,cols:1,rows:1},{type:'bins',w:1,cols:1,rows:2}]},{h:40,label:'БОЛТЫ',zones:[{type:'bins',w:1,cols:3,rows:2}]},{h:40,label:'ГАЙКИ',zones:[{type:'bins',w:1,cols:1,rows:2},{type:'empty',w:1.6,cols:1,rows:1}]},{h:40,label:'РАЗНОЕ',zones:[{type:'empty',w:1,cols:1,rows:1}]}],
   mount:{type:'skadis',pitch:40,sw:5,sh:15,th:5,many:false},
   handle:{type:'none',x:0,y:0,w:36,h:12},bezel:s.bezel,bezelC:s.bezelC,colors:[...s.colors],
@@ -38,7 +38,7 @@ const newState=()=>{ const s=STYLES.unit; return{v:1,kind:'rack',box:newCase('to
 const clamp=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d;};
 function fix(S){ const D=newState(); S=S&&typeof S==='object'?S:{}; const R={...D,...S}; for(const k of ['mount','handle','slot','print']) R[k]={...D[k],...(S[k]||{})};
   R.decor={}; for(const k of ['front','side','lid','case','hook']) R.decor[k]=Array.isArray(S.decor?.[k])?S.decor[k].slice(0,60):D.decor[k];
-  R.kind=['case','hook','grid'].includes(R.kind)?R.kind:'rack'; R.box=fixCase(S.box); R.hk=fixHook(S.hk); R.gf=fixGrid(S.gf);
+  R.kind=['case','hook','grid','word'].includes(R.kind)?R.kind:'rack'; R.box=fixCase(S.box); R.hk=fixHook(S.hk); R.gf=fixGrid(S.gf); R.tx=fixWord(S.tx);
   R.W=clamp(R.W,80,244,150);R.D=clamp(R.D,80,244,140);R.bz=clamp(R.bz,5,20,9);R.ch=clamp(R.ch,1,8,4);R.fch=clamp(R.fch,0,12,4);R.cl=clamp(R.cl,.03,.4,.15);R.ci=clamp(R.ci,.02,.3,.1); if(!['parts','ams','eng'].includes(S.ink)) R.ink=S.ams===false?'eng':'parts'; delete R.ams;
   R.mods=(Array.isArray(R.mods)&&R.mods.length?R.mods:D.mods).slice(0,12).map(m=>({label:String(m.label??'').slice(0,24),...(m.t&&typeof m.t==='object'?{t:Object.fromEntries(Object.entries(m.t).filter(([k])=>/^t\d+$/.test(k)).slice(0,20).map(([k,v])=>[k,String(v??'').slice(0,24)]))}:{}),h:clamp(m.h,30,120,40),zones:(Array.isArray(m.zones)&&m.zones.length?m.zones:[{type:'empty'}]).slice(0,4).map(z=>({type:['empty','bins','holder'].includes(z.type)?z.type:'empty',w:clamp(z.w,.3,5,1),cols:clamp(z.cols,1,8,1)|0,rows:clamp(z.rows,1,8,1)|0,item:z.item||'bit',dia:z.dia}))}));
   R.ch=Math.min(R.ch,(Math.min(...R.mods.map(m=>m.h))-13)/2-2.5>1?R.ch:3); const minH=Math.min(...R.mods.map(m=>m.h)); R.ch=Math.max(1,Math.min(R.ch,(minH-5-14)/2));

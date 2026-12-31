@@ -307,7 +307,7 @@ const putter=(S,d,EX)=>{ const use=(s,q)=>{S=s;d=q;};
     let u=U.get(c.key); if(!u){u={...c,qty:0,mods:new Set(),p};U.set(c.key,u);} u.qty++; u.mods.add(mod); I.push({part:u,kind,M:mul(M,c.A),mod,ex,grp:grp||kind}); };
   return{U,I,put,use}; };
 G.build=S=>{ // → {parts:[уникальные],inst:[{part,M,mod,ex}],d}
-  if(S.kind==='case') return G.buildCase(S); if(S.kind==='hook') return G.buildHook(S); if(S.kind==='grid') return G.buildGrid(S); const d=G.dims(S); const N=S.mods.length, base=[S.W,S.D,S.bz,S.ch,S.cl,S.slot]; const q=S.print.q;
+  if(S.kind==='case') return G.buildCase(S); if(S.kind==='hook') return G.buildHook(S); if(S.kind==='grid') return G.buildGrid(S); if(S.kind==='word') return G.buildWord(S); const d=G.dims(S); const N=S.mods.length, base=[S.W,S.D,S.bz,S.ch,S.cl,S.slot]; const q=S.print.q;
   const {U,I,put}=putter(S,d,{face:[[0,-1.5,0],[0,-2.15,0]],side:[.52,.92],lid:[[0,0,.55],[0,0,1.05]],bezel:[[0,-.4,0],[0,-.75,0]]});
   const hd=[S.handle], dk=e=>[S.decor[e],S.ink,S.ci,q];
   S.mods.forEach((m,i)=>{ const z=d.mz[i],h=m.h,top=i===N-1,T=tr(0,0,z);

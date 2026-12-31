@@ -1,0 +1,8 @@
+СолидКит — своя программа. Внутри используются открытые библиотеки:
+- OpenCascade (сборка replicad-opencascadejs 1.2.1) — LGPL-2.1, https://github.com/sgenoud/replicad
+- replicad 1.2.2 — MIT, https://github.com/sgenoud/replicad
+- three.js — MIT, https://threejs.org
+- jsPDF — MIT, opentype.js — MIT, fflate — MIT, manifold — Apache-2.0
+- Шрифты Rubik и Russo One — SIL Open Font License 1.1
+- Профили печати Bambu Lab A1 — https://github.com/bambulab/BambuStudio
+Файл engine.js собран esbuild из replicad и кода СолидКита; ядро лежит отдельно в cad.js, его можно заменить своей сборкой.

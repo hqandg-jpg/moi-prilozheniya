@@ -1,10 +1,10 @@
 // МодульКит — вкладка «Боксы»: панели настроек, редактор отсеков, шаги сборки
 'use strict';
-const BX=()=>S.kind==='case', E=()=>BX()?G.caseState(S):HK()?G.hookState(S):GF()?G.gridState(S):S, TT=()=>BX()?S.box:HK()?S.hk:GF()?S.gf:S;
+const BX=()=>S.kind==='case', E=()=>BX()?G.caseState(S):HK()?G.hookState(S):GF()?G.gridState(S):WD()?G.wordState(S):S, TT=()=>BX()?S.box:HK()?S.hk:GF()?S.gf:WD()?S.tx:S;
 const CTABS={cready:'Наборы',csize:'Размер',cells:'Отсеки',design:'Крышка',color:'Цвета',print:'Печать'};
 const CPN={cbase:'Корпус',clid:'Крышка',latch:'Защёлки',pin:'Штифты',bin:'Ложементы',tray:'Вкладыш'};
-const setKind=k=>{ if(S.kind===k) return; picked=null; V.sel=null; V.open={}; V.openT={}; V.step=V.plate=0; const T=k==='case'?CTABS:k==='hook'?HTABS:k==='grid'?GTABS:TABS; if(!(tab in T)) tab=Object.keys(T)[0]; surf=k==='rack'?'front':k; if(k==='hook') V.openT.arm=1; selEl=0; set(()=>S.kind=k,{panel:true}); };
-const kinds=()=>$('kinds').replaceChildren(...[['rack','Ящики'],['case','Боксы'],['hook','Крючки'],['grid','Сетка']].map(([k,t])=>h('button',{'aria-pressed':String(S.kind===k),text:t,onclick:()=>setKind(k)})));
+const setKind=k=>{ if(S.kind===k) return; picked=null; V.sel=null; V.open={}; V.openT={}; V.step=V.plate=0; const T=k==='case'?CTABS:k==='hook'?HTABS:k==='grid'?GTABS:k==='word'?WTABS:TABS; if(!(tab in T)) tab=Object.keys(T)[0]; surf=k==='rack'?'front':k; if(k==='hook') V.openT.arm=1; selEl=0; set(()=>S.kind=k,{panel:true}); };
+const kinds=()=>$('kinds').replaceChildren(...[['rack','Ящики'],['case','Боксы'],['hook','Крючки'],['grid','Сетка'],['word','Словами']].map(([k,t])=>h('button',{'aria-pressed':String(S.kind===k),text:t,onclick:()=>setKind(k)})));
 const CU={sel:[0,0]}, CP={};
 CP.cready=()=>[H2('Готовые боксы'),h('div',{class:'sts'},Object.entries(CASES).map(([k,q])=>{ const b=h('button',{'aria-pressed':String(S.box.preset===k),onclick:()=>{CU.sel=[0,0];selEl=0;set(()=>{const o=S.box;S.box={...newCase(k),pin:o.pin,div:o.div,seal:o.seal};S.decor.case=clone(q.decor);},{panel:true});}}); if(G.ready){ const w=q.box.L,d=q.box.D; b.innerHTML=svgSurf(q.decor,'case',w,d,{label:S.name},q.colors[0],q.colors); } b.append(q.n); return b; })),P('Набор меняет размеры, отсеки, рисунок и цвета. Дальше всё можно поправить под себя.')];
 CP.csize=()=>{ const b=S.box,side=2*b.t+2*CK.fl,R=b.r,mx=maxN(b,R); return[H2('Размеры внутри'),sl('Длина, мм',S,'box.L',50,Math.floor(246-side)),sl('Ширина, мм',S,'box.D',30,Math.floor(246-side-17.6)),sl('Глубина корпуса, мм',S,'box.hb',16,200),sl('Глубина крышки, мм',S,'box.hl',10,100),P('Пределы длины и ширины такие, чтобы бокс печатался целиком на столе A1.'),

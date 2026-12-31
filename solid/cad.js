@@ -1,0 +1,12 @@
+// СолидКит — связь с CAD-ядром: отдельный поток, а если нельзя — прямо на странице
+'use strict';
+const CAD=(()=>{ let w=null,main=false,seq=0,ready=null; const wait=new Map(); const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const add=src=>new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(Error('Файлы программы не загрузились. Проверьте интернет и откройте ещё раз.')); document.head.append(s); });
+  const send=(fn,a,tr)=>new Promise((ok,no)=>{ const id=++seq; wait.set(id,{ok,no}); w.postMessage({id,fn,a},tr||[]); });
+  const res=r=>{ if(r.ok) return r.r; const e=Error(r.err); e.raw=r.raw; console.warn(r.raw); throw e; };
+  let wasm=null; const bin=async()=>{ if(wasm) return wasm; if(typeof CAD_GZ==='undefined') await add('vendor/cad.js'); if(typeof DecompressionStream==='undefined') throw Error('Нужен браузер новее: обновите iOS (от 16.4) или Chrome.'); wasm=await new Response(new Blob([u8(CAD_GZ)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); try{ CAD_GZ=''; }catch(e){} return wasm; };
+  const spawn=()=>{ const inl=document.getElementById('eng-src'); let url='vendor/engine.js'; if(inl) url=URL.createObjectURL(new Blob([inl.textContent],{type:'text/javascript'})); const k=new Worker(url); k.onmessage=e=>{ const q=wait.get(e.data.id); if(!q) return; wait.delete(e.data.id); try{ q.ok(res(e.data)); }catch(x){ q.no(x); } }; return k; };
+  const boot=async()=>{ const b=await bin(),font=u8(FONTS.rubikb.data).buffer; if(!main){ try{ w=spawn(); await Promise.race([send('init',{wasm:b,font}),new Promise((_,no)=>{ w.onerror=e=>no(Error('worker')); setTimeout(()=>no(Error('worker')),45000); })]); w.onerror=null; return; }catch(e){ console.warn('без отдельного потока',e); try{w.terminate();}catch(_){} w=null; wait.clear(); main=true; } }
+    if(typeof SOLID==='undefined'){ const inl=document.getElementById('eng-src'); if(inl){ const s=document.createElement('script'); s.textContent=inl.textContent; document.head.append(s); } else await add('vendor/engine.js'); } res(await SOLID.call('init',{wasm:b,font})); };
+  return{ start:()=>ready??=boot().catch(e=>{ ready=null; throw e; }), call:async(fn,a)=>{ await CAD.start(); return main?res(await SOLID.call(fn,a)):send(fn,a); }, canStop:()=>!main,
+    stop:()=>{ if(main||!w) return; w.terminate(); w=null; for(const q of wait.values()) q.no(Error('stop')); wait.clear(); ready=null; } }; })();

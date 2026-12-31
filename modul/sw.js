@@ -1,6 +1,6 @@
 // Офлайн-работа: после первого открытия приложение хранится на устройстве.
-const CACHE = "modul@ff853e4d87";
-const FILES = ["./", "app.js", "apple-touch-icon.png", "case.js", "case-ui.js", "export.js", "geom.js", "hook.js", "hook-ui.js", "grid.js", "grid-ui.js", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pdf.js", "state.js", "vendor/assets.js", "vendor/bambu-a1.js", "vendor/libs.js", "view.js"];
+const CACHE = "modul@ef85c1b6ee";
+const FILES = ["./", "app.js", "apple-touch-icon.png", "case-ui.js", "case.js", "export.js", "geom.js", "grid-ui.js", "grid.js", "hook-ui.js", "hook.js", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "pdf.js", "state.js", "vendor/assets.js", "vendor/bambu-a1.js", "vendor/libs.js", "vendor/sculta.js", "view.js", "words-ui.js", "words.js"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => null)))).then(() => self.skipWaiting()));
 });
