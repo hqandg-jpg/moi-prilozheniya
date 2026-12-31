@@ -39,6 +39,7 @@ h1,h2,h3{font-family:'Russo One',Rubik,sans-serif;font-weight:400;margin:0;line-
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{display:grid;height:100dvh;grid-template:auto minmax(0,52fr) auto minmax(0,48fr)/minmax(0,1fr);grid-template-areas:"h" "v" "t" "p"}
 @media(max-width:859px){#app[data-mode=steps]{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"h" "v"}#app[data-mode=steps] :is(#tabs,#panel){display:none}}
+@media(max-width:859px){#app[data-big]{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"h" "v"}#app[data-big] :is(#tabs,#panel){display:none}}
 @media(min-width:860px){#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 420px;grid-template-areas:"h h" "v t" "v p"}}
 </style></head><body><div id="app">
 <style>
@@ -60,7 +61,7 @@ header h1{font-size:20px;flex:none}header input{flex:1;background:none;border:0;
 #busy{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:15px;background:var(--bg)}#busy.min{inset:auto 12px auto auto;top:62px;background:var(--pn);padding:4px 10px;border-radius:8px;font-size:13px}#busy[hidden]{display:none}
 .sw{display:inline-block;width:30px;height:30px;border-radius:50%;border:2px solid var(--ln);padding:0;min-height:0;vertical-align:middle}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--pn),0 0 0 5px var(--ac)}
 </style>
-<section id="view" aria-label="3D-модель"><div class="seg" id="modes"></div><div id="facts"></div><div id="sub"></div><div id="busy">Загружаю мастерскую…</div></section>
+<section id="view" aria-label="3D-модель"><div class="seg" id="modes"></div><div id="facts"></div><div id="dims"></div><div id="sub"></div><div id="busy">Загружаю мастерскую…</div></section>
 <style>
 #tabs{grid-area:t;display:flex;overflow-x:auto;background:var(--pn);border-bottom:1px solid var(--ln);scrollbar-width:none;padding:0 4px}#tabs button{background:none;border-radius:0;flex:1 0 auto;padding:0 8px;color:var(--mut);border-bottom:3px solid transparent;font-size:14.5px}#tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ac)}
 #panel{grid-area:p;background:var(--pn);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 60px}
@@ -73,6 +74,12 @@ input[type=number],input[type=text],select{background:var(--f);border:0;border-r
 .mod{background:var(--f);border-radius:14px;padding:10px 12px;margin:10px 0}.mod input,.mod select{background:var(--pn)}.mod .hd{display:flex;gap:8px;align-items:center}.mod .no{font:400 22px 'Russo One';width:34px;flex:none}.mod .ic{background:none;width:38px}
 .zone{border-top:1px solid var(--ln);margin-top:8px;padding-top:4px}
 .nm{display:flex;gap:10px;align-items:center;margin:6px 0}.nm b{width:28px;flex:none;font:400 18px 'Russo One'}.nm input{flex:1;min-width:0;font-size:16px}
+#dims{position:absolute;inset:0;pointer-events:none;overflow:hidden}.wh{position:absolute;width:0;height:0}.wh>*{position:absolute;pointer-events:auto}
+.wh .grip{width:44px;height:44px;min-height:0;left:-22px;top:-22px;padding:9px;border-radius:50%;background:none;touch-action:none;cursor:grab}.wh .grip svg{display:block;width:26px;height:26px;padding:3px;border-radius:50%;background:var(--ac);fill:none;stroke:var(--on);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;box-shadow:0 0 0 2px var(--pn),0 1px 5px rgba(0,0,0,.4)}.wh.bar .grip svg{background:var(--pn);stroke:var(--ink)}.wh.on .grip svg{background:var(--ink);stroke:var(--pn)}.wh.on{z-index:2}
+.wh input{left:-31px;top:17px;width:62px;min-height:32px;height:32px;padding:0 4px;text-align:center;font-size:16px;font-weight:700;background:var(--pn);border-radius:9px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.wh.left input{left:-84px;top:-16px}.wh.side input{left:22px;top:-16px}
+#sub{white-space:nowrap}#sub .card{white-space:normal}.wh.cell button{transform:translate(-50%,-50%);min-height:26px;padding:0 6px;font-size:12.5px;white-space:nowrap;border-radius:7px;background:rgba(0,0,0,.5);color:#fff}.wh.cell.sel button{background:var(--ink);color:var(--pn);outline:2px solid var(--ac)}
+#sub .wcell{padding:8px 10px}.wrow{display:flex;gap:8px;align-items:flex-end}.wrow label{flex:1;font-size:13px;color:var(--mut)}.wrow label input{display:block;color:var(--ink);font-size:16px;min-height:40px}.wrow button{min-height:40px;padding:0 12px;font-size:14px;flex:none}.wrow.acts{overflow-x:auto;scrollbar-width:none;margin:8px -10px 0;padding:0 10px}
 .whd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}#panel .whd h2{margin:0}.winfo{display:flex;align-items:center;gap:8px;font-size:14.5px;padding:0 12px 0 8px}.winfo b{width:26px;height:26px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-size:16px}
 .whelp{border:0;border-radius:18px;background:var(--pn);color:var(--ink);padding:20px 18px;width:min(460px,calc(100vw - 32px));max-height:85dvh;overflow-y:auto}.whelp::backdrop{background:rgba(0,0,0,.5)}.whelp h2{font-size:20px}.whelp ul{margin:14px 0 16px;padding-left:20px}.whelp li{margin:10px 0;line-height:1.45}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{min-height:40px;font-size:14px;padding:0 12px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--pn)}
@@ -92,6 +99,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td{padding:6px 4px;bord
 <script src="case.js"></script>
 <script src="hook.js"></script>
 <script src="grid.js"></script>
+<script src="tray.js"></script>
 <script src="words.js"></script>
 <script src="export.js"></script>
 <script src="view.js"></script>
@@ -100,6 +108,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td{padding:6px 4px;bord
 <script src="hook-ui.js"></script>
 <script src="grid-ui.js"></script>
 <script src="words-ui.js"></script>
+<script src="handles.js"></script>
 <script src="app.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){
 // новая версия: пока на странице ничего не нажато, включаем её сразу, иначе при следующем открытии
