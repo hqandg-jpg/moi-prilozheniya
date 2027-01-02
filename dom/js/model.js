@@ -78,7 +78,7 @@ function geo(b,f){let g=_geo.get(f);if(g)return g;
  g={nodes,edges,rooms,outs:outer};_geo.set(f,g);return g}
 const wallById=(f,id)=>f.walls.find(w=>w.id===id);
 const wallLen=w=>dist(w.ax,w.ay,w.bx,w.by);
-function baseY(b,i){let y=b.found.h;for(let k=0;k<i;k++)y+=b.floors[k].h+SLAB;return y}
+function baseY(b,i){if(b.ug){let y=0;for(let k=b.floors.length-1;k>=i;k--)y-=(b.floors[k].gap||0)+SLAB+b.floors[k].h;return y}let y=b.found.h;for(let k=0;k<i;k++)y+=b.floors[k].h+SLAB;return y}
 const toWorld=(b,x,y)=>{const a=b.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[b.x+x*c-y*s,b.y+x*s+y*c]};
 const toLocal=(b,x,y)=>{const a=-b.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);x-=b.x;y-=b.y;return[x*c-y*s,x*s+y*c]};
 function bOutline(b,i=0){const r=[];for(const o of (b.floors[i]?geo(b,b.floors[i]).outs:[]))r.push(o.outer.map(p=>toWorld(b,...p)));return r}
