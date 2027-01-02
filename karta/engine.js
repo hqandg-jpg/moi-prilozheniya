@@ -302,10 +302,17 @@ function nest(P,o,tick,warn){const W=o.fw-2*o.mg,H=o.fh-2*o.mg,c=Math.min(3.6,Ma
 const place=(t,p)=>turn(p,t.a).map(q=>[q[0]+t.dx,q[1]+t.dy]);
 
 /* ---------- траектории и G-code ---------- */
-const CAM={zc:5,cut:{doc:1,feed:600,plunge:200,rpm:10000},v:{feed:700,plunge:250,rpm:10000,zb:.8,zt:.6,zr:.4,ang:30,tip:.2},tabs:true,tabW:4,tabH:1.2,extra:.2,skin:0,zero:'corner',ramp:14};
+const CAM={zc:5,cut:{doc:1,feed:600,plunge:200,rpm:10000},v:{feed:700,plunge:250,rpm:10000,zb:.8,zt:.6,zr:.4,ang:30,tip:.2,type:'v',dia:1,doc:1},order:'two',zch:30,tabs:true,tabW:4,tabH:1.2,extra:.2,skin:0,zero:'corner',ramp:14};
+/* гравировка: глубина не глубже, чем толщина минус 1 мм; ширина линии на дереве зависит от фрезы */
+const engZ=(k,cam,T)=>Math.min(k==='b'?cam.v.zb:k==='r'?cam.v.zr:cam.v.zt,Math.max(.1,T-1));
+const engW=(k,cam,T)=>cam.v.type==='end'?cam.v.dia:cam.v.tip+2*engZ(k,cam,T)*Math.tan(cam.v.ang/2*RAD);
+const engTool=cam=>cam.v.type==='end'?'end mill D'+cam.v.dia:'V-bit '+cam.v.ang+' deg, tip '+cam.v.tip+' mm';
+/* файлы одного стола: изнанка отдельно (лист переворачивается), гравировка всегда раньше вырезки */
+function files(R,s,cam){const nn='stol-'+String(s.n).padStart(2,'0'),a={n:s.n,f:[],time:0},O=s.ops=ops(R,s,cam),g=(k,sf)=>{const x=gcode(R,s,cam,k);a.f.push({name:nn+sf+'.nc',k,t:x.t,time:x.time,te:x.te,len:x.len});a.time+=x.time};
+  if(O.back.length)g('back','_0_iznanka');if(O.eng.length&&cam.order!=='two')g('all','_1_gravirovka_i_vyrezka');else{if(O.eng.length)g('eng','_1_gravirovka');g('cut','_2_vyrezka')}delete s.ops;return a}
 function ops(R,sh,cam){const o=R.o,r=o.d/2,ix=new Map(R.parts.map(p=>[p.id,p])),eng=[],pock=[],cutp=[],back=[],T=sh.T;
   for(const t of sh.it){const p=ix.get(t.id),S=p.S.map(q=>place(t,q)),f=q=>place(t,q);
-    p.E.forEach(e=>eng.push({p:e.c?f(e.p).concat([f([e.p[0]])[0]]):f(e.p),z:e.k==='b'?cam.v.zb:e.k==='r'?cam.v.zr:cam.v.zt}));
+    p.E.forEach(e=>eng.push({p:e.c?f(e.p).concat([f([e.p[0]])[0]]):f(e.p),z:engZ(e.k,cam,T)}));
     p.front.forEach(z=>pock.push(...rings(z.map(f),r).map(q=>({p:q,z:T/2}))));p.back.forEach(z=>back.push(...rings(z.map(f),r).map(q=>({p:q.map(v=>[o.fw-v[0],v[1]]),z:T/2}))));
     const inn=[],out=[];p.D.forEach(d=>{const c=f([d])[0];inn.push({p:d[2]/2-r>.12?circ(c[0],c[1],d[2]/2-r,28):[c],hole:1})});
     fine(S,r).forEach(q=>{const k={p:C.rdpC(q,.012).reverse(),a:area(q)};k.a<0?inn.push({...k,hole:1}):out.push(k)});cutp.push({inn,out,x:t})}
@@ -314,21 +321,22 @@ function ops(R,sh,cam){const o=R.o,r=o.d/2,ix=new Map(R.parts.map(p=>[p.id,p])),
   const G=[];const cs=cutp.sort((a,b)=>Math.max(...a.out.map(q=>q.a),0)-Math.max(...b.out.map(q=>q.a),0));cs.forEach(c=>G.push(...c.inn));cs.forEach(c=>G.push(...c.out));
   return{eng:near(eng),pock,cut:G,back}}
 function rings(Z,r){const o=[];let P=fine(Z,-r);let g=0;while(P.length&&g++<60){P.forEach(p=>o.push(p.concat([p[0]])));P=fine(P,-r*.9)}return o.reverse()}
-function gcode(R,sh,cam,kind){const o=R.o,T=sh.T,O=sh.ops||(sh.ops=ops(R,sh,cam)),L=[],f=v=>{const s=v.toFixed(3).replace(/\.?0+$/,'');return s==='-0'?'0':s},cx=cam.zero==='center'?o.fw/2:0,cy=cam.zero==='center'?o.fh/2:0;let x=0,y=0,z=cam.zc,F=0,time=0,len=0;
-  const eg=kind==='eng',V=eg?cam.v:cam.cut,go=(a,b,c,q)=>{let s='';if(Math.abs(a-x)>5e-4)s+=' X'+f(a-cx);if(Math.abs(b-y)>5e-4)s+=' Y'+f(b-cy);if(Math.abs(c-z)>5e-4)s+=' Z'+f(c);if(!s)return;const d=hyp(a-x,b-y,c-z);time+=d/(q||1500);len+=q?d:0;if(q&&q!==F){s+=' F'+Math.round(q);F=q}L.push((q?'G1':'G0')+s);x=a;y=b;z=c};
-  const nm={eng:'engraving, V-bit '+cam.v.ang+' deg',cut:'cutting, end mill D'+o.d,back:'BACK SIDE pockets, mirror over X, end mill D'+o.d}[kind];
+function gcode(R,sh,cam,kind){const o=R.o,T=sh.T,O=sh.ops||(sh.ops=ops(R,sh,cam)),L=[],f=v=>{const s=v.toFixed(3).replace(/\.?0+$/,'');return s==='-0'?'0':s},cx=cam.zero==='center'?o.fw/2:0,cy=cam.zero==='center'?o.fh/2:0;let x=0,y=0,z=cam.zc,F=0,time=0,len=0,te=0;
+  const all=kind==='all';let eg=kind==='eng'||all,V=eg?cam.v:cam.cut;const go=(a,b,c,q)=>{let s='';if(Math.abs(a-x)>5e-4)s+=' X'+f(a-cx);if(Math.abs(b-y)>5e-4)s+=' Y'+f(b-cy);if(Math.abs(c-z)>5e-4)s+=' Z'+f(c);if(!s)return;const d=hyp(a-x,b-y,c-z);time+=d/(q||1500);len+=q?d:0;if(q&&q!==F){s+=' F'+Math.round(q);F=q}L.push((q?'G1':'G0')+s);x=a;y=b;z=c};
+  const nm={all:'1: engraving, '+engTool(cam)+'. 2: tool change. 3: cutting, end mill D'+o.d,eng:'engraving, '+engTool(cam),cut:'cutting, end mill D'+o.d,back:'BACK SIDE pockets, mirror over X, end mill D'+o.d}[kind];
   L.push(`(KartaKit: ${C.ascii(o.name)}, sheet ${sh.n} of ${R.sheets.length})`,`(${nm})`,`(Stock ${o.fw} x ${o.fh} x ${T} mm, zero: ${cam.zero==='center'?'center':'front left corner'}, Z0 = stock top)`,'G21','G90','G17','G94','G0 Z'+f(cam.zc),'M3 S'+Math.round(V.rpm),'G4 P3');
-  const lift=()=>go(x,y,cam.zc),line=(p,d)=>{const n=Math.max(1,Math.ceil(d/(eg?9:V.doc)-1e-6));if(eg&&hyp(x-p[0][0],y-p[0][1])<.02&&z<0){}else{lift();go(p[0][0],p[0][1],cam.zc)}for(let i=1;i<=n;i++){const Z=-d*i/n,q=i%2?p:p.slice().reverse();if(hyp(x-q[0][0],y-q[0][1])>.02){lift();go(q[0][0],q[0][1],cam.zc)}go(q[0][0],q[0][1],Z,V.plunge);for(let j=1;j<q.length;j++)go(q[j][0],q[j][1],Z,V.feed)}};
+  const lift=()=>go(x,y,cam.zc),line=(p,d)=>{const n=Math.max(1,Math.ceil(d/V.doc-1e-6));if(eg&&hyp(x-p[0][0],y-p[0][1])<.02&&z<0){}else{lift();go(p[0][0],p[0][1],cam.zc)}for(let i=1;i<=n;i++){const Z=-d*i/n,q=i%2?p:p.slice().reverse();if(hyp(x-q[0][0],y-q[0][1])>.02){lift();go(q[0][0],q[0][1],cam.zc)}go(q[0][0],q[0][1],Z,V.plunge);for(let j=1;j<q.length;j++)go(q[j][0],q[j][1],Z,V.feed)}};
   if(eg)O.eng.forEach(e=>line(e.p,e.z));
-  else if(kind==='back'){if(sh.dow)for(const Y of[o.mg+3.5,o.fh-o.mg-3.5]){loop(circ(o.fw/2,Y,Math.max(.05,3-o.d/2),24),T+6,0)}O.back.forEach(e=>line(e.p,e.z))}
+  if(all){lift();te=time*1.12;L.push('M5','G0 Z'+f(Math.max(cam.zch,cam.zc)),'G0 X0 Y0',`(MSG, CHANGE TOOL: end mill D${o.d}, then resume)`,...(cam.order==='m6'?['T2 M6']:['M0']),'G21','G90','G17','G94','G0 Z'+f(Math.max(cam.zch,cam.zc)),'M3 S'+Math.round(cam.cut.rpm),'G4 P3','(STAGE 2: cutting)');x=cx;y=cy;z=Math.max(cam.zch,cam.zc);F=0;eg=false;V=cam.cut}
+  if(eg);else if(kind==='back'){if(sh.dow)for(const Y of[o.mg+3.5,o.fh-o.mg-3.5]){loop(circ(o.fw/2,Y,Math.max(.05,3-o.d/2),24),T+6,0)}O.back.forEach(e=>line(e.p,e.z))}
   else{O.pock.forEach(e=>line(e.p,e.z));O.cut.forEach(e=>e.p.length<2?peck(e.p[0]):loop(e.p,T+cam.extra-(e.hole?0:cam.skin),cam.tabs&&(!e.hole||-e.a>900)?1:0))}
   function peck(p){lift();go(p[0],p[1],cam.zc);for(let d=V.doc;d<T+cam.extra+V.doc;d+=V.doc){go(p[0],p[1],-Math.min(d,T+cam.extra),V.plunge);go(p[0],p[1],.5)}}
   function loop(p,D,tab){const l=lens(p,1),P=l[l.length-1],rp=Math.min(P,cam.ramp),n=Math.max(1,Math.ceil(D/V.doc-1e-6)),tz=-(T-cam.tabH),w=cam.tabW+o.d;const tb=[];if(tab&&P>w*2.6){const k=Math.max(2,Math.min(10,Math.round(P/150)));for(let i=0;i<k;i++){const c=P*(i+.6)/k;tb.push([c-w/2,c+w/2])}}
     const br=[...new Set([0,rp,...l,...tb.flat()])].filter(s=>s>=0&&s<=P+1e-6).sort((a,b)=>a-b),at=s=>{let i=1;while(i<l.length-1&&l[i]<s)i++;const a=p[i-1],b=p[i%p.length],k=(s-l[i-1])/((l[i]-l[i-1])||1);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]},pt=br.map(at);
     lift();go(p[0][0],p[0][1],cam.zc);go(p[0][0],p[0][1],0.3);let pv=0;const run=(z0,z1,end)=>{for(let i=1;i<br.length;i++){if(end&&br[i]>end+1e-6)break;const m=(br[i]+br[i-1])/2,on=tb.some(t=>m>t[0]&&m<t[1]),zz=s=>z0+(z1-z0)*Math.min(1,s/rp);let a=zz(br[i-1]),b=zz(br[i]);if(on){a=Math.max(a,tz);b=Math.max(b,tz)}if(Math.abs(a-z)>1e-3)go(pt[i-1][0],pt[i-1][1],a,V.plunge);go(pt[i][0],pt[i][1],b,V.feed)}};
     for(let i=1;i<=n;i++){const c=-D*i/n;run(pv,c);pv=c}run(pv,pv,rp)}
-  lift();L.push('M5','G0 X0 Y0','M2');return{t:L.join('\n')+'\n',time:time*1.12,len,n:L.length}}
+  lift();L.push('M5','G0 X0 Y0','M2');return{t:L.join('\n')+'\n',time:time*1.12,te,len,n:L.length}}
 
-const api={labels,labBox,labT,build,cut,nest,place,ops,gcode,DEF,CAM,pole,perim,circ,rect,clipLines,flat,GN};
+const api={labels,labBox,labT,build,cut,nest,place,ops,gcode,files,engZ,engW,DEF,CAM,pole,perim,circ,rect,clipLines,flat,GN};
 root.ENG=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof self!=='undefined'?self:globalThis);
